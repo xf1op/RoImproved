@@ -6,8 +6,8 @@
 
   const AVATAR = 'https://avatar.roblox.com';
   const THUMBS = 'https://thumbnails.roblox.com';
-  const DELAY_MS = 0;
-  const KNOWN = ['UpdateAssets', 'UpdateBodyColors', 'UpdateScales', 'UpdateBackground', 'UpdatePlayerAvatarType'];
+  const DELAY_MS = 1000;
+  const KNOWN = ['UpdateAssets', 'UpdateBodyColors', 'UpdateScales', 'UpdatePlayerAvatarType'];
   const nativeFetch = window.fetch;
   const owned = new Set();
   const info = new Map();
@@ -93,7 +93,7 @@
       bodyColors: colorKey(next.bodyColors) !== colorKey(server.bodyColors),
       scales: scaleKey(next.scales) !== scaleKey(server.scales),
       playerAvatarType: next.playerAvatarType !== server.playerAvatarType,
-      background: next.background !== server.background
+      background: false
     };
   }
 
@@ -118,7 +118,7 @@
     const body = { thumbnailConfig: { thumbnailId: 1, thumbnailType: type, size: '420x420' }, avatarDefinition: definition };
     let last = '';
     for (let attempt = 0; attempt < attempts; attempt++) {
-      if (attempt) await sleep(attempt < 8 ? 450 : 1000);
+      if (attempt) await sleep(500);
       if (token !== renderToken) return null;
       try {
         const res = await send('POST', `${AVATAR}/v1/avatar/render`, body);
@@ -135,7 +135,39 @@
     return { error: last };
   }
 
-  const currentMode = () => (document.querySelector('#UserAvatar .thumbnail-3d-container') ? '3d' : '2d');
+  const currentMode = () => {
+    // The toggle offers the other view: "2D" means 3D is showing. It stays mounted while the 3D viewer reloads.
+    const label = document.querySelector('#UserAvatar .toggle-three-dee')?.textContent.trim();
+    if (label === '2D') return '3d';
+    if (label === '3D') return '2d';
+    return document.querySelector('#UserAvatar .thumbnail-3d-container') ? '3d' : '2d';
+  };
+  const draftKey = () => JSON.stringify([assetKey(draft.assets), colorKey(draft.bodyColors), scaleKey(draft.scales), draft.playerAvatarType]);
+
+  // Renders the 3D model for the current draft (also when the viewer is waiting on it) and hands it to the viewer's poll.
+  function ensure3d() {
+    if (!draft || !armed || !support3d) return;
+    const token = renderToken;
+    const key = draftKey();
+    const entry = cache.get(key) || {};
+    cache.set(key, entry);
+    if (entry.solid) { preview3d = shown3d = entry.solid; fresh3d = true; return; }
+    if (entry.solidBusy || failed.has(key + '3d')) return;
+    entry.solidBusy = true;
+    renderOnce('3d', definitionOf(), token, 24).then((result) => {
+      entry.solidBusy = false;
+      if (result?.url) {
+        entry.solid = result.url;
+        hard3d = 0;
+        if (token === renderToken) { preview3d = shown3d = result.url; fresh3d = true; ui(); }
+      } else if (result && token === renderToken) {
+        failed.add(key + '3d');
+        modeError = `3D preview failed: ${result.error}`;
+        ui();
+      }
+    });
+  }
+  const otherOf = { '2d': '3d', '3d': '2d' };
   let armed = false;
   let rendering = -1;
   let modeError = '';
@@ -143,7 +175,28 @@
   let reloading = false;
   let fresh3d = false;
   let polled3d = false;
-  const backgrounds = new Map();
+  let nativeChangeAt = 0;
+  const bgUrls = new Map();
+
+  // The render API returns a transparent avatar: paint the saved background behind it while a draft is shown.
+  async function bgFrame() {
+    const root = document.documentElement;
+    const id = server?.background;
+    if (!hold || !id) { root.style.removeProperty('--roimpr-bg'); return; }
+    if (!bgUrls.has(id)) {
+      bgUrls.set(id, '');
+      try {
+        const res = await nativeFetch(`${THUMBS}/v1/batch`, {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([{ requestId: `Asset:${id}:420x420:webp::::`, type: 'Asset', targetId: id, size: '420x420', format: 'webp' }])
+        });
+        const url = (await res.json().catch(() => null))?.data?.[0]?.imageUrl || '';
+        if (/^https:\/\//.test(url)) bgUrls.set(id, url); else bgUrls.delete(id);
+      } catch { bgUrls.delete(id); }
+    }
+    const url = bgUrls.get(id);
+    if (url && server?.background === id && hold) root.style.setProperty('--roimpr-bg', `url("${url}")`);
+  }
   let served3dAt = 0;
   let refetchedAt = 0;
   const failed = new Set();
@@ -208,8 +261,15 @@
       const readyAt = Date.now();
       ui();
       setTimeout(() => {
-        if (fresh3d && !polled3d && served3dAt < readyAt && currentMode() === '3d' && token === renderToken) reload3d();
-      }, 1500);
+        if (fresh3d && served3dAt < readyAt && currentMode() === '3d' && token === renderToken) reload3d();
+      }, 250);
+    }
+    // Render the other view in the background so switching 2D/3D is instant.
+    const other = otherOf[mode];
+    const otherField = other === '2d' ? 'flat' : 'solid';
+    if (!entry[otherField] && !failed.has(key + other) && !(other === '3d' && !support3d) && token === renderToken) {
+      if (other === '3d') ensure3d();
+      else renderOnce(other, definitionOf(), token, 24).then((result) => { if (result?.url) entry[otherField] = result.url; });
     }
   }
 
@@ -250,7 +310,8 @@
     draft = Object.values(changes(next)).some(Boolean) ? next : null;
     dirty = Boolean(draft);
     hold = true;
-    schedule(DELAY_MS);
+    const cached = draft && cache.get(JSON.stringify([assetKey(draft.assets), colorKey(draft.bodyColors), scaleKey(draft.scales), draft.playerAvatarType]));
+    schedule(!draft || cached?.flat ? 0 : DELAY_MS);
     window.postMessage({ __roImprDraftEvent: 'changed', source }, location.origin);
   }
 
@@ -274,7 +335,14 @@
     let body;
     try { body = JSON.parse(await bodyText(input, init)); } catch { return nativeFetch.apply(window, args); }
     const types = Array.isArray(body?.updateTypes) ? body.updateTypes : [];
-    if (!types.length || types.some((t) => !KNOWN.includes(t)) || !await ensureServer()) return nativeFetch.apply(window, args);
+    if (!types.length || types.some((t) => !KNOWN.includes(t)) || !await ensureServer()) {
+      nativeChangeAt = Date.now();
+      if (types.includes('UpdateBackground') && server) {
+        server.background = body.avatarDefinition?.updateAvatarConfig?.backgroundRequestModel?.id || null;
+        bgFrame();
+      }
+      return nativeFetch.apply(window, args);
+    }
 
     const model = body.avatarDefinition?.updateAvatarModel || {};
     const next = clone(draft || server);
@@ -290,12 +358,25 @@
       const type = model.playerAvatarType?.playerAvatarType || model.playerAvatarType;
       if (typeof type === 'string') next.playerAvatarType = type;
     }
-    if (types.includes('UpdateBackground')) {
-      next.background = body.avatarDefinition?.updateAvatarConfig?.backgroundRequestModel?.id ?? null;
-    }
     commit(next, 'native');
     return reply({ success: true, validation: null });
   }
+
+  // Saving an outfit while a draft is pending: Roblox builds the request from the saved avatar, so swap in the draft.
+  async function outfitSave(input, init, args, url, method) {
+    let body;
+    try { body = JSON.parse(await bodyText(input, init)); } catch { return nativeFetch.apply(window, args); }
+    const model = body?.outfitDefinition?.updateOutfitModel;
+    if (!draft || !model) return nativeFetch.apply(window, args);
+    if (model.assets) model.assets = draft.assets.map((a) => (a.meta ? { id: Number(a.id), meta: a.meta } : { id: Number(a.id) }));
+    if (model.bodyColors) model.bodyColors = Object.fromEntries(Object.entries(draft.bodyColors).map(([k, v]) => [k, hex(v)]));
+    if (model.scale) model.scale = { ...draft.scales };
+    if (model.playerAvatarType) model.playerAvatarType = draft.playerAvatarType;
+    const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+    return nativeFetch(url, { method, credentials: 'include', headers, body: JSON.stringify(body) });
+  }
+
+  const isOwnDone = (d) => String(d?.requestId).startsWith(`Avatar:${userId()}:`) && d.state === 'Completed' && d.imageUrl;
 
   async function avatarBatch(input, init, args) {
     let items;
@@ -303,29 +384,41 @@
     const uid = userId();
     const mine = Array.isArray(items) ? items.filter((i) => i?.type === 'Avatar' && String(i.targetId) === uid) : [];
     if (!mine.length) return nativeFetch.apply(window, args);
-    const image = preview.state === 'ready' ? preview.url : shown;
-    if (!image) {
-      // Nothing known yet: let the real (unchanged) avatar thumbnail through once and remember it.
-      const res = await nativeFetch.apply(window, args);
-      res.clone().json().then((payload) => {
-        const own = (payload?.data || []).find((d) => String(d.requestId).startsWith(`Avatar:${uid}:`) && d.state === 'Completed' && d.imageUrl);
-        if (own) baseImage = shown = own.imageUrl;
-      }).catch(() => {});
+    const known = hold && preview.state === 'ready' ? preview.url : shown;
+
+    if (hold && known) {
+      // Pending draft: the real thumbnail is never requested; answer with the image we already have.
+      const out = mine.map((i) => ({
+        requestId: i.requestId, errorCode: 0, errorMessage: '', targetId: Number(i.targetId),
+        state: 'Completed', imageUrl: known, version: 'TN3'
+      }));
+      const rest = items.filter((i) => !mine.includes(i));
+      let data = [];
+      if (rest.length) {
+        const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+        const res = await nativeFetch(`${THUMBS}/v1/batch`, { method: 'POST', credentials: 'include', headers, body: JSON.stringify(rest) });
+        data = (await res.json().catch(() => null))?.data || [];
+      }
+      return reply({ data: [...data, ...out] });
+    }
+
+    const res = await nativeFetch.apply(window, args);
+    let payload = null;
+    try { payload = await res.clone().json(); } catch { return res; }
+    const done = (payload?.data || []).find(isOwnDone);
+    if (done) {
+      baseImage = shown = done.imageUrl;
+      nativeChangeAt = 0;
       return res;
     }
-    const state = 'Completed';
-    const out = mine.map((i) => ({
-      requestId: i.requestId, errorCode: 0, errorMessage: '', targetId: Number(i.targetId),
-      state, imageUrl: image, version: 'TN3'
-    }));
-    const rest = items.filter((i) => !mine.includes(i));
-    let data = [];
-    if (rest.length) {
-      const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
-      const res = await nativeFetch(`${THUMBS}/v1/batch`, { method: 'POST', credentials: 'include', headers, body: JSON.stringify(rest) });
-      data = (await res.json().catch(() => null))?.data || [];
+    // Only "Completed" may change the thumbnail: hide Pending/other states behind the last good image,
+    // except while Roblox itself is expected to produce a new one (redraw, background change).
+    if (known && Date.now() - nativeChangeAt > 25000 && Array.isArray(payload?.data)) {
+      const data = payload.data.map((d) => (String(d?.requestId).startsWith(`Avatar:${uid}:`) && d.state !== 'Completed'
+        ? { ...d, errorCode: 0, errorMessage: '', state: 'Completed', imageUrl: known, version: 'TN3' } : d));
+      return reply({ ...payload, data });
     }
-    return reply({ data: [...data, ...out] });
+    return res;
   }
 
   function collect(url, res) {
@@ -359,10 +452,20 @@
       url = String(input instanceof Request ? input.url : input);
       method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
     } catch { return nativeFetch.apply(window, args); }
+    if (method !== 'GET' && url.startsWith(AVATAR)) {
+      try {
+        const token = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined)).get('x-csrf-token');
+        if (token) csrf = token;
+      } catch {}
+      if (method === 'POST' && /\/v1\/avatar\/redraw-thumbnail/.test(url)) nativeChangeAt = Date.now();
+    }
+    if (draft && ((method === 'POST' && /^https:\/\/avatar\.roblox\.com\/v4\/outfits\/create\/?(?:\?|$)/.test(url))
+      || (method === 'PATCH' && /^https:\/\/avatar\.roblox\.com\/v4\/outfits\/\d+\/?(?:\?|$)/.test(url)))) return outfitSave(input, init, args, url, method);
     if (method === 'PATCH' && /^https:\/\/avatar\.roblox\.com\/v4\/avatar\/?(?:\?|$)/.test(url)) return stage(input, init, args);
-    if (hold && method === 'POST' && url.startsWith(`${THUMBS}/v1/batch`)) return avatarBatch(input, init, args);
+    if (method === 'POST' && url.startsWith(`${THUMBS}/v1/batch`)) return avatarBatch(input, init, args);
     if (hold && method === 'GET' && /^https:\/\/thumbnails\.roblox\.com\/v1\/users\/avatar-3d\?/.test(url)) {
       polled3d = true;
+      ensure3d();
       const waiting = draft && !fresh3d && support3d && !modeError;
       const image = fresh3d ? preview3d : shown3d || preview3d;
       if (waiting || image) {
@@ -375,17 +478,35 @@
       if (method === 'GET') collect(url, res);
       else if (!hold && method === 'GET' && /^https:\/\/thumbnails\.roblox\.com\/v1\/users\/avatar-3d\?/.test(url)) {
         res.clone().json().then((payload) => { if (payload?.state === 'Completed' && payload.imageUrl) base3d = shown3d = payload.imageUrl; }).catch(() => {});
-      } else if (!hold && method === 'POST' && url.startsWith(`${THUMBS}/v1/batch`)) {
-        res.clone().json().then((payload) => {
-          const mine = (payload?.data || []).find((d) => String(d.requestId).startsWith(`Avatar:${userId()}:`) && d.state === 'Completed' && d.imageUrl);
-          if (mine) baseImage = shown = mine.imageUrl;
-        }).catch(() => {});
       }
     } catch {}
     return res;
   };
 
   // ---------- apply / reset ----------
+  let realToken = 0;
+  // After Apply: poll the real avatar thumbnail every 500ms and swap it in once Roblox returns the new one.
+  async function refreshReal(old) {
+    const uid = userId();
+    const mine = ++realToken;
+    if (!uid) return;
+    const body = JSON.stringify([{ requestId: `Avatar:${uid}:352x352:webp:::bg:`, type: 'Avatar', targetId: Number(uid), size: '352x352', format: 'webp', includeBackground: true }]);
+    for (let i = 0; i < 40; i++) {
+      await sleep(500);
+      if (mine !== realToken || hold) return;
+      try {
+        const res = await nativeFetch(`${THUMBS}/v1/batch`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body });
+        const d = (await res.json().catch(() => null))?.data?.[0];
+        if (d?.state === 'Completed' && d.imageUrl && d.imageUrl !== old) {
+          baseImage = shown = d.imageUrl;
+          preview = { state: 'ready', url: d.imageUrl, error: '' };
+          ui();
+          return;
+        }
+      } catch {}
+    }
+  }
+
   async function apply() {
     if (!draft || applying) return;
     applying = true;
@@ -403,9 +524,6 @@
           avatarDefinition: { updateAvatarModel: { assets: draft.assets.map((a) => (a.meta ? { id: Number(a.id), meta: a.meta } : { id: Number(a.id) })) } }
         });
       }
-      if (diff.background && draft.background != null) {
-        jobs.push({ updateTypes: ['UpdateBackground'], avatarDefinition: { updateAvatarConfig: { backgroundRequestModel: { id: draft.background } } } });
-      }
       for (const job of jobs) {
         const res = await send('PATCH', `${AVATAR}/v4/avatar`, job);
         const payload = await res.json().catch(() => null);
@@ -413,6 +531,7 @@
           throw new Error(payload?.errors?.[0]?.message || `Roblox rejected the change (HTTP ${res.status}).`);
         }
       }
+      const oldReal = baseImage;
       server = clone(draft);
       draft = null;
       dirty = false;
@@ -421,6 +540,7 @@
       base3d = preview3d || shown3d || base3d;
       hold = false;
       window.postMessage({ __roImprDraftEvent: 'applied' }, location.origin);
+      refreshReal(oldReal);
     } catch (error) {
       note = error?.message || 'Could not apply changes.';
     } finally {
@@ -537,25 +657,9 @@ html.RoImpr-hold #UserAvatar *{transition:none!important;animation:none!importan
     });
   }
 
-  async function applyBackground() {
-    const id = (draft || server)?.background;
-    const root = document.documentElement;
-    if (!hold || !id) { root.classList.remove('RoImpr-hold'); return; }
-    root.classList.add('RoImpr-hold');
-    if (!backgrounds.has(id)) {
-      backgrounds.set(id, '');
-      try {
-        const res = await send('POST', `${THUMBS}/v1/batch`, [{ requestId: `Asset:${id}:420x420:webp::::`, type: 'Asset', targetId: id, size: '420x420', format: 'webp' }]);
-        const url = (await res.json().catch(() => null))?.data?.[0]?.imageUrl || '';
-        if (/^https:\/\//.test(url)) backgrounds.set(id, url); else backgrounds.delete(id);
-      } catch { backgrounds.delete(id); }
-    }
-    const url = backgrounds.get(id);
-    if (url && (draft || server)?.background === id) root.style.setProperty('--roimpr-bg', `url("${url}")`);
-  }
-
   function ui() {
-    applyBackground();
+    document.documentElement.classList.toggle('RoImpr-hold', hold);
+    bgFrame();
     if (hold && !observer) {
       observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; ui(); }); });
       observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });

@@ -33,6 +33,8 @@
   let mode = 'Position';
   let loading = null;
   let loadedAt = 0;
+  const thumbCache = new Map();
+  const thumbTried = new Set();
   let saveTimer = 0;
 
   const CSS = [
@@ -503,10 +505,10 @@
       setStatus('Loading equipped accessories…');
       const results = await Promise.allSettled([
         getCurrentAvatarModel(),
-        apiGet(AVATAR_API + '/v1/avatar-rules')
+        rules ? Promise.resolve(rules) : apiGet(AVATAR_API + '/v1/avatar-rules')
       ]);
       if (results[0].status !== 'fulfilled') throw results[0].reason;
-      rules = results[1].status === 'fulfilled' ? results[1].value : null;
+      rules = results[1].status === 'fulfilled' ? results[1].value : rules;
 
       const avatar = results[0].value;
       const equipped = avatar.assets;
@@ -530,18 +532,25 @@
       assets.forEach((asset) => getDraft(asset.id, asset.meta));
 
       if (assets.length) {
-        try {
-          const query = new URLSearchParams({ assetIds: assets.map((asset) => asset.id).join(','), size: '150x150', format: 'Webp', isCircular: 'false' });
-          const response = await apiGet(THUMBNAIL_API + '/v1/assets?' + query.toString());
-          const urls = new Map((Array.isArray(response?.data) ? response.data : []).map((item) => [String(item.targetId), item.imageUrl]));
-          assets.forEach((asset) => { asset.image = urls.get(asset.id) || ''; });
-        } catch {}
+        assets.forEach((asset) => { asset.image = thumbCache.get(asset.id) || ''; });
+        const missing = assets.filter((asset) => !asset.image && !thumbTried.has(asset.id));
+        if (missing.length) {
+          missing.forEach((asset) => thumbTried.add(asset.id));
+          try {
+            const query = new URLSearchParams({ assetIds: missing.map((asset) => asset.id).join(','), size: '150x150', format: 'Webp', isCircular: 'false' });
+            const response = await apiGet(THUMBNAIL_API + '/v1/assets?' + query.toString());
+            for (const item of Array.isArray(response?.data) ? response.data : []) {
+              if (item?.imageUrl) thumbCache.set(String(item.targetId), item.imageUrl);
+            }
+            assets.forEach((asset) => { asset.image = thumbCache.get(asset.id) || ''; });
+          } catch {}
+        }
       }
 
       loadedAt = Date.now();
       if (!assets.some((asset) => asset.id === selectedId)) selectedId = assets[0]?.id || null;
       render();
-      setStatus(assets.length ? (pendingAssetCount() ? 'Unsaved changes are stored locally. Select Apply to update your avatar.' : 'Select an accessory and adjust its position, rotation or scale.') : 'No equipped accessories support adjustment.');
+      setStatus(assets.length ? (pendingAssetCount() ? 'Unsaved changes are stored locally. Select Apply to update your avatar.' : '') : 'No equipped accessories support adjustment.');
       updateApplyButton();
       return assets;
     })().catch((error) => {
@@ -554,20 +563,27 @@
     return loading;
   }
 
+  const itemNodes = new Map();
   function makeItem(asset) {
-    const button = el('button', 'RoImpr-aa-item');
-    button.type = 'button';
+    let button = itemNodes.get(asset.id);
+    if (!button) {
+      button = el('button', 'RoImpr-aa-item');
+      button.type = 'button';
+      button.addEventListener('click', () => { selectedId = button._id; render(); });
+      itemNodes.set(asset.id, button);
+    }
+    button._id = asset.id;
     button.title = asset.name;
     button.setAttribute('aria-label', asset.name);
     button.setAttribute('aria-pressed', String(asset.id === selectedId));
-    if (asset.image) {
-      const image = el('img');
-      image.src = asset.image;
-      image.alt = '';
-      image.loading = 'lazy';
-      button.appendChild(image);
-    } else button.textContent = '◇';
-    button.addEventListener('click', () => { selectedId = asset.id; render(); });
+    const image = button.firstElementChild;
+    if (asset.image && !(image && image.tagName === 'IMG')) {
+      button.replaceChildren();
+      const img = el('img');
+      img.src = asset.image;
+      img.alt = '';
+      button.appendChild(img);
+    } else if (!asset.image && !image) button.textContent = '◇';
     return button;
   }
 
