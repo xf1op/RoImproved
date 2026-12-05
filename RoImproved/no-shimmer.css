@@ -1,0 +1,3 @@
+[class*="shimmer" i],[class*="shimmer" i]::before,[class*="shimmer" i]::after,[class*="skeleton" i],[class*="skeleton" i]::before,[class*="skeleton" i]::after{animation:none!important;transition:none!important}
+[class*="shimmer" i]{background-image:none!important}
+[class*="shimmer" i]::before,[class*="shimmer" i]::after{display:none!important}
