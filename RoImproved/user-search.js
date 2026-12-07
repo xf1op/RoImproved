@@ -59,7 +59,7 @@
 
     const style = document.createElement('style');
     style.id = STYLE_ID;
-    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
+    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}]>.avatar-card-container:not(.RoImpr-friend-swap){display:none!important}li[${FRIEND_BANNED_MARK}] .RoImpr-swap-banned{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -671,209 +671,94 @@
     }, name);
   }
 
-  function ensureFriendCardLink(element, url, kind) {
-    if (!element) return null;
-    const existing = element.closest('a');
-    if (existing) {
-      existing.href = url;
-      existing.dataset.roimprBannedFriendLink = kind; existing.target = '_blank'; existing.rel = 'noopener noreferrer';
-      return existing;
-    }
+  const SWAP_CLASS = 'RoImpr-friend-swap';
+  const swapOf = (card) => card.querySelector(`:scope > .${SWAP_CLASS}`);
 
-    // Keep Roblox's React-owned card tree intact. Replacing/reparenting nodes here
-    // can invalidate React's child references and make pagination clear the page.
-    element.dataset.roimprBannedFriendHref = url;
-    element.dataset.roimprBannedFriendLink = kind;
-    element.setAttribute('role', 'link');
-    element.setAttribute('tabindex', '0');
-    if (element.dataset.roimprLinkHandlerBound !== 'true') {
-      element.dataset.roimprLinkHandlerBound = 'true';
-      element.addEventListener('click', (event) => {
-        if (event.defaultPrevented || event.button > 0) return;
-        const target = event.target;
-        if (target?.closest?.('button, input, select, textarea')) return;
-        const destination = element.dataset.roimprBannedFriendHref;
-        if (destination) window.open(destination, '_blank', 'noopener,noreferrer');
-      });
-      element.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        const destination = element.dataset.roimprBannedFriendHref;
-        if (destination) location.assign(destination);
-      });
-    }
-    return element;
+  function removeSwap(card) {
+    swapOf(card)?.remove();
+    card.removeAttribute(FRIEND_BANNED_MARK);
   }
 
+  const swapIsApplied = (card, userId) => swapOf(card)?.dataset.userId === userId && card.getAttribute(FRIEND_BANNED_MARK) === userId;
+
+  // A deleted/banned friend is shown as our own card. Roblox's card stays untouched (only hidden by CSS),
+  // so React never sees a changed node.
   function applyBannedFriendCard(card, details) {
     if (!card?.isConnected || details?.isBanned !== true) return;
     const userId = String(card.id || '');
     if (!/^\d{1,20}$/.test(userId)) return;
 
-    const displayNode = card.querySelector('.avatar-name');
-    const labels = [...card.querySelectorAll('.avatar-card-label')];
-    const usernameNode = labels.find((node) => node.textContent.trim().startsWith('@')) || labels[0] || null;
-    const statusNode = labels.filter((node) => node !== usernameNode).at(-1) || null;
-    const visibleDisplayName = displayNode?.textContent?.trim() || '';
+    const visibleDisplayName = card.querySelector(`:scope > .avatar-card-container:not(.${SWAP_CLASS}) .avatar-name`)?.textContent?.trim() || '';
     const displayName = details.displayName && !isGenericAccountName(details.displayName)
       ? details.displayName
       : (!isGenericAccountName(visibleDisplayName) ? visibleDisplayName : (details.name || 'Deleted User'));
     const username = details.name && !isGenericAccountName(details.name) ? details.name : 'Deleted User';
     const profileUrl = friendProfileUrl(userId, { ...details, displayName }, displayName);
 
-    card.setAttribute(FRIEND_BANNED_MARK, userId);
-    const cardContainer = card.querySelector('.avatar-card-container');
-    cardContainer?.classList.remove('disabled');
-    cardContainer?.removeAttribute('aria-disabled');
-    card.querySelector('.avatar-card-menu')?.setAttribute('hidden', '');
-
-    const imageHolder = card.querySelector('.avatar-card-fullbody .avatar-card-image');
-    if (imageHolder) {
-      imageHolder.classList.remove('icon-blocked');
-      imageHolder.removeAttribute('aria-label');
-      imageHolder.style.backgroundImage = 'none';
-      imageHolder.style.backgroundColor = 'transparent';
-      let image = imageHolder.querySelector('img');
-      if (!image) {
-        image = document.createElement('img');
-        image.alt = '';
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        imageHolder.appendChild(image);
-      }
-      image.removeAttribute('srcset');
-      if (/unapprovedimage|placeholder|blocked/i.test(image.getAttribute('src') || '')) {
-        image.removeAttribute('src');
-        image.removeAttribute('srcset');
-      }
-      image.style.display = 'block';
-      image.style.width = '100%';
-      image.style.height = '100%';
-      applyIconHeadCrop(image, 'AvatarHeadshot');
-      imageHolder.style.overflow = 'hidden';
-      if (image.dataset.roimprFallbackBound !== 'true') {
-        image.dataset.roimprFallbackBound = 'true';
-        image.dataset.fallbackAttempts = image.dataset.fallbackAttempts || '0';
-        image.addEventListener('error', async () => {
-          const failedUrl = image.currentSrc || image.src || '';
-          const attempts = Number(image.dataset.fallbackAttempts || 0);
-          if (attempts >= 2) return;
-          image.dataset.fallbackAttempts = String(attempts + 1);
-          const fallback = await requestUserThumbnail(userId, true, failedUrl ? [failedUrl] : []);
-          if (fallback && image.isConnected && card.getAttribute(FRIEND_BANNED_MARK) === userId) {
-            applyIconHeadCrop(image, fallback.iconType, fallback.source);
-            image.src = fallback.imageUrl;
-          }
-        });
-      }
-      imageHolder.style.backgroundImage = 'none';
-      imageHolder.style.backgroundColor = 'var(--color-surface-300, #393b42)';
-      ensureFriendCardLink(imageHolder, profileUrl, 'avatar');
+    let swap = swapOf(card);
+    if (swap && swap.dataset.userId !== userId) { swap.remove(); swap = null; }
+    if (!swap) {
+      swap = document.createElement('div');
+      swap.className = `${SWAP_CLASS} avatar-card-container`;
+      swap.dataset.userId = userId;
+      swap.innerHTML = '<div class="avatar-card-content"><div class="avatar avatar-card-fullbody">' +
+        '<a class="avatar-card-link" target="_blank" rel="noopener noreferrer"><span class="thumbnail-2d-container avatar-card-image"><img alt="" loading="lazy" decoding="async"></span></a>' +
+        '<div class="avatar-status"></div></div><div class="avatar-card-caption"><span><div class="avatar-name-container">' +
+        '<a class="text-overflow avatar-name" target="_blank" rel="noopener noreferrer"></a></div>' +
+        '<div class="avatar-card-label RoImpr-swap-username"></div><div class="avatar-card-label RoImpr-swap-banned">BANNED</div></span></div></div>';
+      const image = swap.querySelector('img');
+      image.addEventListener('error', async () => {
+        const failedUrl = image.currentSrc || image.src || '';
+        const attempts = Number(image.dataset.fallbackAttempts || 0);
+        if (attempts >= 2) return;
+        image.dataset.fallbackAttempts = String(attempts + 1);
+        const fallback = await requestUserThumbnail(userId, true, failedUrl ? [failedUrl] : []);
+        if (fallback && image.isConnected) {
+          applyIconHeadCrop(image, fallback.iconType, fallback.source);
+          image.src = fallback.imageUrl;
+        }
+      });
+      card.appendChild(swap);
     }
-
-    if (displayNode) {
-      displayNode.textContent = displayName;
-      const existingNameLink = displayNode.closest('a');
-      if (existingNameLink) {
-        existingNameLink.href = profileUrl;
-        existingNameLink.dataset.roimprBannedFriendLink = 'name';
-      } else {
-        ensureFriendCardLink(displayNode, profileUrl, 'name');
-      }
-    }
-
-    if (usernameNode) usernameNode.textContent = `@${username}`;
-    if (statusNode) {
-      statusNode.textContent = 'BANNED';
-      statusNode.dataset.roimprBannedLabel = 'true';
-    } else {
-      const caption = card.querySelector('.avatar-card-caption');
-      if (caption) caption.dataset.roimprBannedCaption = 'BANNED';
-    }
-
-    const avatarHolder = card.querySelector('.avatar-card-fullbody .avatar-card-image');
-    const avatarImage = avatarHolder?.querySelector('img');
+    swap.querySelector('.avatar-card-link').href = profileUrl;
+    const nameLink = swap.querySelector('.avatar-name');
+    nameLink.href = profileUrl;
+    nameLink.textContent = displayName;
+    swap.querySelector('.RoImpr-swap-username').textContent = `@${username}`;
+    const image = swap.querySelector('img');
+    image.alt = `${displayName} profile picture`;
     const cachedThumbnail = userThumbnailCache.get(userId);
-    const cached = cachedThumbnail?.imageUrl || '';
-    if (avatarImage) {
-      avatarImage.alt = `${displayName} profile picture`;
-      if (cached) {
-        applyIconHeadCrop(avatarImage, cachedThumbnail.iconType || 'AvatarHeadshot', cachedThumbnail.source);
-        if (avatarImage.getAttribute('src') !== cached) avatarImage.src = cached;
-      }
+    if (cachedThumbnail?.imageUrl && image.getAttribute('src') !== cachedThumbnail.imageUrl) {
+      applyIconHeadCrop(image, cachedThumbnail.iconType || 'AvatarHeadshot', cachedThumbnail.source);
+      image.src = cachedThumbnail.imageUrl;
     }
+    card.setAttribute(FRIEND_BANNED_MARK, userId);
   }
 
-  function loadBannedFriendThumbnailWhenVisible(userId) {
-    const id = String(userId || '');
-    if (!/^\d{1,20}$/.test(id)) return;
-    const card = document.getElementById(id);
-    const image = card?.querySelector('.avatar-card-fullbody .avatar-card-image img');
-    if (!image || image.dataset.roimprLazyRequest === 'true' || image.getAttribute('src')) return;
-
+  function loadSwapThumbnail(card) {
+    const userId = String(card?.id || '');
+    const image = swapOf(card)?.querySelector('img');
+    if (!/^\d{1,20}$/.test(userId) || !image || image.dataset.roimprLazyRequest === 'true' || image.getAttribute('src')) return;
     const load = async () => {
       if (!image.isConnected || image.dataset.roimprLazyRequest === 'true' || image.getAttribute('src')) return;
       image.dataset.roimprLazyRequest = 'true';
-      const thumbnail = await requestUserThumbnail(id, true);
-      if (!thumbnail?.imageUrl || !image.isConnected || card.getAttribute(FRIEND_BANNED_MARK) !== id) return;
-      const cached = cacheUserThumbnail(id, thumbnail.imageUrl, thumbnail.source, thumbnail.iconType);
+      const thumbnail = await requestUserThumbnail(userId, true);
+      if (!thumbnail?.imageUrl || !image.isConnected) return;
+      const cached = cacheUserThumbnail(userId, thumbnail.imageUrl, thumbnail.source, thumbnail.iconType);
       applyIconHeadCrop(image, cached.iconType || 'AvatarHeadshot', cached.source);
       image.src = cached.imageUrl;
     };
-
-    if (!('IntersectionObserver' in window)) {
-      void load();
-      return;
-    }
-    if (!lazyBannedFriendThumbnailObserver) {
-      lazyBannedFriendThumbnailObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          lazyBannedFriendThumbnailObserver.unobserve(entry.target);
-          const targetCard = entry.target.closest('li.avatar-card[id]');
-          if (targetCard) loadBannedFriendThumbnailWhenVisibleNow(targetCard);
-        }
-      }, { rootMargin: '180px 0px', threshold: 0.01 });
-    }
-    lazyBannedFriendThumbnailObserver.observe(card);
+    if (!('IntersectionObserver' in window)) { void load(); return; }
+    lazyBannedFriendThumbnailObserver ||= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        lazyBannedFriendThumbnailObserver.unobserve(entry.target);
+        entry.target.__roimprLoad?.();
+      }
+    }, { rootMargin: '180px 0px', threshold: 0.01 });
+    image.__roimprLoad = load;
+    lazyBannedFriendThumbnailObserver.observe(image);
   }
-
-  async function loadBannedFriendThumbnailWhenVisibleNow(card) {
-    const id = String(card?.id || '');
-    const image = card?.querySelector('.avatar-card-fullbody .avatar-card-image img');
-    if (!/^\d{1,20}$/.test(id) || !image || image.dataset.roimprLazyRequest === 'true' || image.getAttribute('src')) return;
-    image.dataset.roimprLazyRequest = 'true';
-    const thumbnail = await requestUserThumbnail(id, true);
-    if (!thumbnail?.imageUrl || !image.isConnected || card.getAttribute(FRIEND_BANNED_MARK) !== id) return;
-    const cached = cacheUserThumbnail(id, thumbnail.imageUrl, thumbnail.source, thumbnail.iconType);
-    applyIconHeadCrop(image, cached.iconType || 'AvatarHeadshot', cached.source);
-    image.src = cached.imageUrl;
-  }
-
-  function bannedFriendCardIsApplied(card, userId, details) {
-    if (!card || card.getAttribute(FRIEND_BANNED_MARK) !== userId) return false;
-    const labels = [...card.querySelectorAll('.avatar-card-label')];
-    const hasBannedLabel = labels.some((node) =>
-      node.dataset.roimprBannedLabel === 'true' || node.textContent.trim().toUpperCase() === 'BANNED');
-    const caption = card.querySelector('.avatar-card-caption');
-    const statusIsApplied = hasBannedLabel || caption?.dataset.roimprBannedCaption === 'BANNED';
-    const name = card.querySelector('.avatar-name');
-    const visibleName = name?.textContent?.trim() || '';
-    const displayName = details.displayName && !isGenericAccountName(details.displayName)
-      ? details.displayName
-      : (!isGenericAccountName(visibleName) ? visibleName : (details.name || 'Deleted User'));
-    const username = details.name && !isGenericAccountName(details.name) ? details.name : 'Deleted User';
-    const profileUrl = friendProfileUrl(userId, { ...details, displayName }, displayName);
-    const usernameNode = labels.find((node) => node.textContent.trim().startsWith('@')) || null;
-    const avatar = card.querySelector('.avatar-card-fullbody .avatar-card-image');
-    const nameLinked = name?.closest('a')?.href === profileUrl || name?.dataset.roimprBannedFriendHref === profileUrl;
-    const avatarLinked = avatar?.closest('a')?.href === profileUrl || avatar?.dataset.roimprBannedFriendHref === profileUrl;
-    const containerEnabled = !card.querySelector('.avatar-card-container')?.classList.contains('disabled');
-    const avatarEnabled = !!avatar && !avatar.classList.contains('icon-blocked');
-    return statusIsApplied && visibleName === displayName && usernameNode?.textContent.trim() === `@${username}` &&
-      nameLinked && avatarLinked && containerEnabled && avatarEnabled;
-  }
-
 
   async function inspectDeletedFriendCard(card) {
     const userId = String(card?.id || '');
@@ -881,10 +766,14 @@
 
     // The page can reuse a card element after pagination and restore its original
     // placeholder markup. Reapply the cached result even when our marker remains.
+    // A reused card element must not keep another user's swapped card.
+    const existingSwap = swapOf(card);
+    if (existingSwap && existingSwap.dataset.userId !== userId) removeSwap(card);
+
     const cachedDetails = banStatusCache.get(userId);
-    if (cachedDetails?.isBanned === true) {
-      if (!bannedFriendCardIsApplied(card, userId, cachedDetails)) applyBannedFriendCard(card, cachedDetails);
-      loadBannedFriendThumbnailWhenVisible(userId);
+    if (cachedDetails?.isBanned === true && (swapIsApplied(card, userId) || friendCardIsDeletedPlaceholder(card))) {
+      if (!swapIsApplied(card, userId)) applyBannedFriendCard(card, cachedDetails);
+      loadSwapThumbnail(card);
       return;
     }
 
@@ -897,7 +786,7 @@
       card.setAttribute(FRIEND_CHECK_MARK, userId);
       if (details.isBanned) {
         applyBannedFriendCard(card, details);
-        loadBannedFriendThumbnailWhenVisible(userId);
+        loadSwapThumbnail(card);
       }
     })().finally(() => friendCardRequests.delete(userId));
     friendCardRequests.set(userId, request);

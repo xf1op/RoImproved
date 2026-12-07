@@ -32,7 +32,7 @@
   const routeHandler = () => scheduleAttach();
   const observedHandler = (event) => acceptObservedPayload(event.detail);
 
-  const CSS = `#${ITEM_ID}{position:relative;display:flex;align-items:center;flex:0 0 auto;z-index:21}#${ITEM_ID} .RoImpr-voicechat-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:var(--radius-medium,8px);background:transparent;color:var(--color-content-default,inherit);cursor:pointer}#${ITEM_ID} .RoImpr-voicechat-trigger:hover,#${ITEM_ID} .RoImpr-voicechat-trigger[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.16))}#${ITEM_ID} .RoImpr-voicechat-trigger:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px}#${ITEM_ID} .RoImpr-voicechat-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:color .12s ease,stroke .12s ease}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="active"]{color:#2ebd68}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="suspended"]{color:#e6a23c}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="banned"]{color:#e05252}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="inactive"],#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}#${MENU_ID}{position:absolute;z-index:2147482500;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px 9px;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 18%,var(--color-surface-0,#fff));border-radius:var(--radius-small,5px);background:var(--color-surface-0,#25272b);color:var(--color-content-default,inherit);box-shadow:0 2px 8px rgba(0,0,0,.22);font:600 12px/16px "Builder Sans","Helvetica Neue",Arial,sans-serif;white-space:nowrap;pointer-events:auto}#${MENU_ID}[data-state="active"]{color:#2ebd68}#${MENU_ID}[data-state="suspended"]{color:#e6a23c}#${MENU_ID}[data-state="banned"]{color:#e05252}#${MENU_ID}[data-state="inactive"],#${MENU_ID}[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}`;
+  const CSS = `#${ITEM_ID}{position:fixed;top:0;right:12px;display:flex;align-items:center;z-index:1101}#${ITEM_ID} .RoImpr-voicechat-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:var(--radius-medium,8px);background:transparent;color:var(--color-content-default,inherit);cursor:pointer}#${ITEM_ID} .RoImpr-voicechat-trigger:hover,#${ITEM_ID} .RoImpr-voicechat-trigger[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.16))}#${ITEM_ID} .RoImpr-voicechat-trigger:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px}#${ITEM_ID} .RoImpr-voicechat-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:color .12s ease,stroke .12s ease}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="active"]{color:#2ebd68}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="suspended"]{color:#e6a23c}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="banned"]{color:#e05252}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="inactive"],#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}#${MENU_ID}{position:absolute;z-index:2147482500;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px 9px;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 18%,var(--color-surface-0,#fff));border-radius:var(--radius-small,5px);background:var(--color-surface-0,#25272b);color:var(--color-content-default,inherit);box-shadow:0 2px 8px rgba(0,0,0,.22);font:600 12px/16px "Builder Sans","Helvetica Neue",Arial,sans-serif;white-space:nowrap;pointer-events:auto}#${MENU_ID}[data-state="active"]{color:#2ebd68}#${MENU_ID}[data-state="suspended"]{color:#e6a23c}#${MENU_ID}[data-state="banned"]{color:#e05252}#${MENU_ID}[data-state="inactive"],#${MENU_ID}[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}`;
 
   function installStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -292,9 +292,8 @@
   }
 
   function createItem() {
-    item = document.createElement('li');
+    item = document.createElement('div');
     item.id = ITEM_ID;
-    item.className = 'navbar-icon-item';
 
     trigger = document.createElement('button');
     trigger.type = 'button';
@@ -358,39 +357,47 @@
     });
   }
 
+  const findList = () => document.querySelector('#right-navigation-header .navbar-right.rbx-navbar-right > ul.rbx-navbar-icon-group') ||
+    document.querySelector('#right-navigation-header .rbx-navbar-right > ul.navbar-right') ||
+    document.querySelector('#navbar .rbx-navbar-right > ul.navbar-right') ||
+    document.querySelector('.rbx-navbar-right > ul.rbx-navbar-icon-group') ||
+    document.querySelector('.rbx-navbar-right > ul.navbar-right');
+
+  let sizeObserver = null;
+  let sizedList = null;
+  let bodyObserver = null;
+
+  // Fixed in the viewport like the privacy button, placed just left of it (or of the navbar icons).
+  function place() {
+    if (!item?.isConnected) return;
+    const bar = (document.getElementById('header') || document.getElementById('right-navigation-header'))?.getBoundingClientRect();
+    const barOk = bar && bar.height >= 24;
+    const top = (barOk ? Math.max(bar.top, 0) : 0) + ((barOk ? bar.height : 48) - 40) / 2;
+    const rect = findList()?.getBoundingClientRect();
+    let right = rect && rect.width > 0 && rect.left > 0 ? window.innerWidth - rect.left + 4 : 12;
+    const privacyItem = document.getElementById(PRIVACY_ITEM_ID);
+    if (privacyItem?.isConnected) right += privacyItem.getBoundingClientRect().width + 4;
+    item.style.top = `${Math.round(top)}px`;
+    item.style.right = `${Math.round(right)}px`;
+  }
+
   function attach() {
     if (!featureEnabled) return false;
-    const list = document.querySelector('#right-navigation-header .navbar-right.rbx-navbar-right > ul.rbx-navbar-icon-group') ||
-      document.querySelector('#right-navigation-header .rbx-navbar-right > ul.navbar-right') ||
-      document.querySelector('#navbar .rbx-navbar-right > ul.navbar-right') ||
-      document.querySelector('.rbx-navbar-right > ul.rbx-navbar-icon-group') ||
-      document.querySelector('.rbx-navbar-right > ul.navbar-right');
-    if (!list) return false;
-
-    const privacyItem = document.getElementById(PRIVACY_ITEM_ID);
-    const profileAnchor = list.querySelector(':scope > li.age-bracket-label') ||
-      Array.from(list.children).find((entry) => entry.querySelector('a[href*="/users/"][href*="/profile"]'));
-    const firstOurs = [PRIVACY_ITEM_ID, 'RoImpr-chat-nav-item', 'RoImpr-ads-nav-item']
-      .map((id) => document.getElementById(id)).find((n) => n?.parentElement === list);
-    const anchor = firstOurs
-      ? firstOurs
-      : profileAnchor || list.querySelector(':scope > li#navbar-settings') ||
-        list.querySelector(':scope > li#navbar-stream') || null;
-
-    if (item?.isConnected) {
-      if (item.parentElement !== list || (anchor && item.nextElementSibling !== anchor)) {
-        if (anchor) list.insertBefore(item, anchor);
-        else if (item.parentElement !== list) list.appendChild(item);
-      }
-      return true;
+    if (!item?.isConnected) {
+      installStyles();
+      createItem();
+      if (cachedPayload) render(cachedPayload);
+      else loadStatus(false);
     }
-
-    installStyles();
-    const nextItem = createItem();
-    if (anchor) list.insertBefore(nextItem, anchor);
-    else list.appendChild(nextItem);
-    if (cachedPayload) render(cachedPayload);
-    else loadStatus(false);
+    if (item.parentElement !== document.body) (document.body || document.documentElement).appendChild(item);
+    const list = findList();
+    if (list && list !== sizedList && typeof ResizeObserver === 'function') {
+      sizeObserver ||= new ResizeObserver(scheduleAttach);
+      sizeObserver.disconnect();
+      sizeObserver.observe(list);
+      sizedList = list;
+    }
+    place();
     return true;
   }
 
@@ -406,16 +413,25 @@
     window.addEventListener('roimpr:route-change', routeHandler);
     window.addEventListener('pageshow', routeHandler);
     window.addEventListener('hashchange', routeHandler);
+    window.addEventListener('resize', routeHandler);
+    // the privacy button is added to <body>: re-place when it appears or goes away
+    bodyObserver = new MutationObserver(() => scheduleAttach());
+    if (document.body) bodyObserver.observe(document.body, { childList: true });
   }
 
   function stop() {
     navObserver?.disconnect();
     navObserver = null;
+    bodyObserver?.disconnect();
+    bodyObserver = null;
+    sizeObserver?.disconnect();
+    sizedList = null;
     observedNavRoot = null;
     if (started) {
       window.removeEventListener('roimpr:route-change', routeHandler);
       window.removeEventListener('pageshow', routeHandler);
       window.removeEventListener('hashchange', routeHandler);
+      window.removeEventListener('resize', routeHandler);
       window.removeEventListener(OBSERVED_EVENT, observedHandler);
     }
     if (attachFrame) cancelAnimationFrame(attachFrame);

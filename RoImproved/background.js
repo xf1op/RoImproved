@@ -23,6 +23,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   avatarAccessoryAdjustmentEnabled: true,
   badgeSortingEnabled: true,
   favoritePlacesEnabled: true,
+  betterServerListEnabled: true,
   profileOutfitsEnabled: false,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,
@@ -83,7 +84,12 @@ const ROBLOX_AVATAR_PAGES = [
   'https://www.roblox.com/my/avatar*',
   'https://www.roblox.com/*/my/avatar*'
 ];
+const ROBLOX_GAME_PAGES = [
+  'https://www.roblox.com/games/*',
+  'https://www.roblox.com/*/games/*'
+];
 const contentSettingKeys = new Set([
+  'betterServerListEnabled',
   'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
   'transactionCounterEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
@@ -154,6 +160,16 @@ function buildContentScriptRegistrations(settings) {
     id: 'roimpr-sidebar-preload', matches: ROBLOX_ALL_PAGES, css: ['sidebar-preload.css'],
     runAt: 'document_start', persistAcrossSessions: true
   });
+  if (settings.betterServerListEnabled) {
+    registrations.push({
+      id: 'roimpr-server-list-main', matches: ROBLOX_GAME_PAGES, js: ['server-list-main.js'],
+      runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
+    });
+    registrations.push({
+      id: 'roimpr-server-list', matches: ROBLOX_GAME_PAGES, js: ['server-list.js'],
+      runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+    });
+  }
   if (settings.deletedUserSearchEnabled) registrations.push({
     id: 'roimpr-user-search', matches: ROBLOX_ALL_PAGES, js: ['user-search.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true

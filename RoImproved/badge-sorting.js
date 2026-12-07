@@ -7,11 +7,12 @@
   const ATTR = 'data-roimpr-badges';
   const STYLE_ID = 'RoImpr-badge-sorting-style';
   const WRAP_ID = 'roimpr-badges';
+  const ROOT_ID = 'roimpr-badges-root';
   const PATH_RE = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?users\/(?:(\d+)\/)?inventory\/?$/i;
   const RATE_LIMIT_BUFFER_MS = 1000;
   const RATE_LIMIT_FALLBACK_MS = 15000;
   const W = `#${WRAP_ID}`;
-  const STYLE = `html[${ATTR}="on"] #assetsItems,html[${ATTR}="on"] #assetsItems~.pager-holder{display:none!important}${W}{container-type:inline-size;width:100%}${W}.item-cards{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:.3cqw .6cqw;margin:0!important;padding:0!important;width:100%}${W}.item-cards::before,${W}.item-cards::after{content:none!important;display:none!important}${W}.item-card{padding:0 3px!important}${W}.item-card,${W}.item-card-container,${W}.item-card-link,${W}.item-card-thumb-container,${W}.item-card-thumb,${W}.thumbnail-2d-container{background:none!important;box-shadow:none!important;border:0!important}${W}.item-card,${W}.item-card-container{height:auto!important;min-height:0!important;margin-bottom:0!important}${W}.item-card{width:auto!important;min-width:0!important;margin:0!important;float:none!important;list-style:none}${W}.item-card-container,${W}.item-card-link,${W}.item-card-thumb-container,${W}.item-card-thumb,${W}.thumbnail-2d-container{display:block!important;width:100%!important;min-width:0!important;height:auto!important}${W}.thumbnail-2d-container{aspect-ratio:1}${W}img{display:block;width:100%!important;height:100%!important;object-fit:contain;border-radius:50%;background:none!important}${W}.item-card-name,${W}.item-card-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px!important;line-height:1.2;margin:0!important;height:auto!important;min-height:0!important;padding:0!important}${W}.pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;padding:0}${W}.pager li{list-style:none}${W}.roimpr-pg{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}${W}.roimpr-pg:hover:not([disabled]){background:var(--color-state-hover,rgba(128,128,128,.2))}${W}.roimpr-pg[disabled]{opacity:.4;cursor:default}${W}.roimpr-pg[aria-current]{font-weight:700}${W}.roimpr-status{min-height:1.4em;margin-top:6px;text-align:center;opacity:.8}`;
+  const STYLE = `html[${ATTR}="on"] .current-items:not(#${ROOT_ID}){display:none!important}${W}{container-type:inline-size;width:100%}${W}.item-cards{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:.3cqw .6cqw;margin:0!important;padding:0!important;width:100%}${W}.item-cards::before,${W}.item-cards::after{content:none!important;display:none!important}${W}.item-card{padding:0 3px!important}${W}.item-card,${W}.item-card-container,${W}.item-card-link,${W}.item-card-thumb-container,${W}.item-card-thumb,${W}.thumbnail-2d-container{background:none!important;box-shadow:none!important;border:0!important}${W}.item-card,${W}.item-card-container{height:auto!important;min-height:0!important;margin-bottom:0!important}${W}.item-card{width:auto!important;min-width:0!important;margin:0!important;float:none!important;list-style:none}${W}.item-card-container,${W}.item-card-link,${W}.item-card-thumb-container,${W}.item-card-thumb,${W}.thumbnail-2d-container{display:block!important;width:100%!important;min-width:0!important;height:auto!important}${W}.thumbnail-2d-container{aspect-ratio:1}${W}img{display:block;width:100%!important;height:100%!important;object-fit:contain;border-radius:50%;background:none!important}${W}.item-card-name,${W}.item-card-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px!important;line-height:1.2;margin:0!important;height:auto!important;min-height:0!important;padding:0!important}${W}.pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;padding:0}${W}.pager li{list-style:none}${W}.roimpr-pg{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}${W}.roimpr-pg:hover:not([disabled]){background:var(--color-state-hover,rgba(128,128,128,.2))}${W}.roimpr-pg[disabled]{opacity:.4;cursor:default}${W}.roimpr-pg[aria-current]{font-weight:700}${W}.roimpr-status{min-height:1.4em;margin-top:6px;text-align:center;opacity:.8}`;
 
   let enabled = true;
   let observer = null;
@@ -25,6 +26,7 @@
   let status = '';
   let statusEl = null;
   let wrap = null;
+  let root = null;
   const cooldowns = new Map();
 
   const send = (message) => {
@@ -168,21 +170,28 @@
     frame = 0;
     const id = active();
     if (!id) return teardown();
-    const list = document.getElementById('assetsItems');
-    if (!list?.parentElement) return;
+    const host = document.getElementById('assetsItems')?.closest('.current-items');
+    if (!host?.parentElement) return;
     if (id !== owner) reset(id);
-    if (wrap?.isConnected && wrap.previousElementSibling === list) return;
+    if (root?.isConnected && root.previousElementSibling === host) return;
+    root?.remove();
     wrap = el('div', { id: WRAP_ID });
     wrap.addEventListener('click', (event) => {
       const target = event.target.closest?.('button[data-page]');
       if (target && !target.disabled && !busy) load(Number(target.dataset.page));
     });
-    list.after(wrap);
+    // Replaces the native tab content instead of nesting inside it.
+    root = el('div', { id: ROOT_ID, className: 'current-items' });
+    const header = host.querySelector('.container-header');
+    if (header) root.append(header.cloneNode(true));
+    root.append(wrap);
+    host.after(root);
     document.documentElement.setAttribute(ATTR, 'on');
     if (pages.has(page)) paint(); else load(page);
   }
 
   function teardown() {
+    if (root) { root.remove(); root = null; }
     if (wrap) { wrap.remove(); wrap = null; statusEl = null; }
     document.documentElement.removeAttribute(ATTR);
   }

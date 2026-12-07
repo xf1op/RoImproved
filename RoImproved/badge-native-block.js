@@ -4,8 +4,6 @@
   if (window[KEY]) return;
   window[KEY] = true;
 
-  // Registered only while Badge sorting is on. Cancels the page's own badge-list request on the
-  // inventory Badges tab (the extension loads its own pages); nothing else is touched.
   const NATIVE = /^https:\/\/badges\.roblox\.com\/v1\/users\/\d+\/badges\?limit=100&cursor=/;
   const INVENTORY = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?users\/(?:\d+\/)?inventory\/?$/i;
   const BADGES_TAB = /^#!\/badges(?:\/|$)/;

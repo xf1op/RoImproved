@@ -8,6 +8,7 @@ const DEFAULTS = Object.freeze({
   avatarAccessoryAdjustmentEnabled: true,
   badgeSortingEnabled: true,
   favoritePlacesEnabled: true,
+  betterServerListEnabled: true,
   profileOutfitsEnabled: false,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,
