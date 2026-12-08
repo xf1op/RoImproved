@@ -9,6 +9,7 @@ const DEFAULTS = Object.freeze({
   badgeSortingEnabled: true,
   favoritePlacesEnabled: true,
   betterServerListEnabled: true,
+  quickSaleToggleEnabled: true,
   profileOutfitsEnabled: false,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,

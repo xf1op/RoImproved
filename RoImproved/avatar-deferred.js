@@ -592,7 +592,7 @@ html.RoImpr-hold #UserAvatar *{transition:none!important;animation:none!importan
 #UserAvatar [class*="spinner" i],#UserAvatar [class*="loading" i]{display:none!important}
 #UserAvatar .thumbnail-2d-container,#UserAvatar .thumbnail-2d-container *{transition:none!important;animation:none!important}
 #UserAvatar .thumbnail-2d-container img{opacity:1!important}
-#RoImpr-avatar-bar{position:absolute;left:48px;bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#RoImpr-avatar-bar{position:absolute;left:48px;bottom:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #RoImpr-avatar-bar[hidden]{display:none}
 #RoImpr-avatar-bar .msg[hidden]{display:none}
 #RoImpr-avatar-bar .msg{max-width:260px;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.8)}

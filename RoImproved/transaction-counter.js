@@ -39,7 +39,6 @@
     }
     #${PANEL_ID} {
       position: fixed !important;
-      z-index: 2147482500 !important;
       box-sizing: border-box !important;
       width: min(344px, calc(100vw - 24px)) !important;
       max-height: calc(100vh - 24px) !important;
@@ -49,7 +48,6 @@
       background: var(--color-surface-100, #272930) !important;
       border: 1px solid var(--color-stroke-default, #3b3d43) !important;
       border-radius: var(--radius-large, 12px) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, .28) !important;
       font-family: inherit !important;
     }
     #${PANEL_ID}[hidden] { display: none !important; }

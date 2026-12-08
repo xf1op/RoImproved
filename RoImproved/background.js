@@ -24,6 +24,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   badgeSortingEnabled: true,
   favoritePlacesEnabled: true,
   betterServerListEnabled: true,
+  quickSaleToggleEnabled: true,
   profileOutfitsEnabled: false,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,
@@ -88,8 +89,9 @@ const ROBLOX_GAME_PAGES = [
   'https://www.roblox.com/games/*',
   'https://www.roblox.com/*/games/*'
 ];
+const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
-  'betterServerListEnabled',
+  'betterServerListEnabled', 'quickSaleToggleEnabled',
   'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
   'transactionCounterEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
@@ -160,6 +162,12 @@ function buildContentScriptRegistrations(settings) {
     id: 'roimpr-sidebar-preload', matches: ROBLOX_ALL_PAGES, css: ['sidebar-preload.css'],
     runAt: 'document_start', persistAcrossSessions: true
   });
+  if (settings.quickSaleToggleEnabled) {
+    registrations.push({
+      id: 'roimpr-sale-toggle', matches: CREATOR_HUB_PAGES, js: ['sale-toggle.js'],
+      runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+    });
+  }
   if (settings.betterServerListEnabled) {
     registrations.push({
       id: 'roimpr-server-list-main', matches: ROBLOX_GAME_PAGES, js: ['server-list-main.js'],
