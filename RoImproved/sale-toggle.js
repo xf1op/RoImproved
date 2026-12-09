@@ -70,7 +70,7 @@
     if (!Number.isFinite(price) || price < 0) throw new Error('Item price is unavailable');
 
     const isFree = price === 0;
-    const target = desired ? (isFree ? 2 : 0) : 1;
+    const target = desired ? 0 : 1;
     const dynamic = item.dynamicPriceConfiguration || {};
     const body = {
       saleLocationConfiguration: {
