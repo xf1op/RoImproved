@@ -62,7 +62,10 @@
     }
     if (details.isResellable) throw new Error('Resellable items are not supported');
 
-    const price = Number(item.price);
+    const rawPrice = item.price;
+    const price = typeof rawPrice === 'number' || (typeof rawPrice === 'string' && rawPrice.trim() !== '')
+      ? Number(rawPrice)
+      : NaN;
     if (!Number.isFinite(price) || price < 0) throw new Error('Item price is unavailable');
 
     const isFree = price === 0;
