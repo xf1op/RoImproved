@@ -126,7 +126,7 @@
     } else {
       const original = originalLabels.get(assetId) || '';
       const fallback = /^off[\s-]?sale$/i.test(original) ? 'On Sale' : (original || 'On Sale');
-      setText(target, Number.isFinite(price) ? String(price) : fallback);
+      setText(target, Number.isFinite(price) ? (price === 0 ? 'Free' : String(price)) : fallback);
     }
 
     card.dataset.roimprSale = on ? 'on' : 'off';
