@@ -8,12 +8,13 @@
   const LINK = /^\/dashboard\/creations\/catalog\/(\d+)\/(?:configure|publish)\b/;
   const API = 'https://itemconfiguration.roblox.com/v1';
   const CSS = [
-    '.' + CLASS + '{position:absolute;top:8px;right:44px;z-index:10;display:flex;align-items:center;height:32px;visibility:hidden}',
-    '.group:hover>.' + CLASS + ',.group:focus-within>.' + CLASS + ',.' + CLASS + '[data-busy="true"],.' + CLASS + '[data-error="true"]{visibility:visible}',
+    '.' + CLASS + '{position:absolute;top:8px;right:44px;z-index:10;display:flex;align-items:center;height:32px;opacity:0;pointer-events:none;transition:opacity .15s}',
+    '.group:hover>.' + CLASS + ',.group:focus-within>.' + CLASS + ',.' + CLASS + '[data-busy="true"],.' + CLASS + '[data-error="true"]{opacity:1;pointer-events:auto}',
     '.' + CLASS + ' button{position:relative!important;display:block!important;width:44px!important;height:24px!important;padding:0!important;border:0!important;border-radius:12px!important;cursor:pointer;background:rgba(0,0,0,.6)!important;transition:background-color .15s}',
     '.' + CLASS + ' button>i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;pointer-events:none}',
     '.' + CLASS + '[data-on="true"] button{background:#2ebd68!important}',
     '.' + CLASS + '[data-on="true"] button>i{transform:translateX(20px)}',
+    '.' + CLASS + ' button:focus-visible{outline:2px solid #fff;outline-offset:2px}',
     '.' + CLASS + '[data-busy="true"] button{opacity:.6;cursor:progress}',
     '.' + CLASS + '[data-error="true"] button{box-shadow:0 0 0 2px #e05252}',
     '[data-roimpr-sale="off"] svg.MuiSvgIcon-root{display:none}'
