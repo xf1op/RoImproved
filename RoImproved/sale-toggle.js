@@ -21,6 +21,7 @@
 
   const states = new Map();
   const prices = new Map();
+  const originalLabels = new Map();
   let csrf = '';
   let frame = 0;
 
@@ -86,7 +87,7 @@
     };
 
     prices.set(assetId, price);
-    if (desired && card.isConnected) paint(card, true, price);
+    if (desired && card.isConnected) paint(card, true, price, assetId);
 
     const write = await api('/collectibles/' + encodeURIComponent(details.collectibleItemId), {
       method: 'PATCH',
@@ -111,19 +112,21 @@
     return status && status !== info.firstElementChild ? status : null;
   }
 
-  function paint(card, on, price) {
+  function paint(card, on, price, assetId) {
     const status = statusNode(card);
     if (!status) return;
 
     const valueNode = status.tagName === 'SPAN'
       ? status
       : status.querySelector('span:last-of-type');
+    const target = valueNode || status;
 
     if (!on) {
-      if (valueNode) setText(valueNode, 'Offsale');
-      else setText(status, 'Offsale');
-    } else if (Number.isFinite(price) && valueNode) {
-      setText(valueNode, String(price));
+      setText(target, 'Offsale');
+    } else {
+      const original = originalLabels.get(assetId) || '';
+      const fallback = /^off[\s-]?sale$/i.test(original) ? 'On Sale' : (original || 'On Sale');
+      setText(target, Number.isFinite(price) ? String(price) : fallback);
     }
 
     card.dataset.roimprSale = on ? 'on' : 'off';
@@ -138,6 +141,13 @@
 
   function sync(card, wrap, assetId) {
     if (!states.has(assetId)) states.set(assetId, domState(card));
+    if (!originalLabels.has(assetId)) {
+      const status = statusNode(card);
+      const valueNode = status && (status.tagName === 'SPAN'
+        ? status
+        : status.querySelector('span:last-of-type'));
+      originalLabels.set(assetId, (valueNode?.textContent || status?.textContent || '').trim());
+    }
 
     const on = states.get(assetId);
     const button = wrap.firstElementChild;
@@ -145,7 +155,7 @@
     button.setAttribute('aria-checked', String(on));
     button.title = on ? 'On sale: click to take off sale' : 'Off sale: click to put on sale';
     button.disabled = wrap.dataset.busy === 'true';
-    paint(card, on, prices.get(assetId));
+    paint(card, on, prices.get(assetId), assetId);
   }
 
   function build(card, assetId) {
