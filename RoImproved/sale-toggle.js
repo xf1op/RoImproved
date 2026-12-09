@@ -182,11 +182,11 @@
     const target = valueNode || status;
     const originalText = (target.textContent || '').trim();
     let icon = findRobuxIcon(valueNode, status);
-    const isFree = /^free$/i.test(originalText) ||
-      (Number.isFinite(price) && price === 0);
-    const isOff = !on || /^off[\s-]?sale$/i.test(originalText);
+    const hasPrice = Number.isFinite(price);
+    const isFree = hasPrice ? price === 0 : /^free$/i.test(originalText);
+    const isOff = !on || (!hasPrice && /^off[\s-]?sale$/i.test(originalText));
     const showRobux = !isOff && !isFree &&
-      (Number.isFinite(price) ? price > 0 : Boolean(icon));
+      (hasPrice ? price > 0 : Boolean(icon));
 
     if (!on) {
       setText(target, 'Offsale');
