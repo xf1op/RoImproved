@@ -182,18 +182,15 @@ function clearThumbnailPreview() {
 
 async function refreshThumbnailKeyStatus() {
   try {
-    const [local, session] = await Promise.all([
-      chrome.storage.local.get('openCloudThumbnailApiKey'),
-      chrome.storage.session.get('openCloudThumbnailApiKey')
-    ]);
-    const localKey = typeof local.openCloudThumbnailApiKey === 'string' && local.openCloudThumbnailApiKey.length >= 20;
-    const sessionKey = typeof session.openCloudThumbnailApiKey === 'string' && session.openCloudThumbnailApiKey.length >= 20;
-    if (rememberThumbnailApiKeyInput) rememberThumbnailApiKeyInput.checked = localKey;
-    setThumbnailKeyStatus(localKey
-      ? 'API key is saved on this device. Test it against a banned user ID below.'
-      : sessionKey
-        ? 'API key is saved for this browser session. Enable “Remember this key” to keep it after restarting the browser.'
-        : 'No API key configured. Public headshots remain enabled; Open Cloud fallback is disabled.', localKey || sessionKey);
+    const status = await chrome.runtime.sendMessage({ type: 'ROIMPR_THUMBNAIL_KEY_STATUS' });
+    if (!status?.ok) throw new Error(status?.message || 'Could not read the saved API key status.');
+    if (rememberThumbnailApiKeyInput) rememberThumbnailApiKeyInput.checked = status.remembered === true;
+    setThumbnailKeyStatus(status.remembered
+      ? 'API key is encrypted and saved on this device.'
+      : status.sessionOnly
+        ? 'API key is saved for this browser session only.'
+        : 'No API key configured. Public headshots remain enabled; Open Cloud fallback is disabled.',
+      status.configured === true);
   } catch {
     setThumbnailKeyStatus('Could not read the saved API key status.');
   }
@@ -238,34 +235,40 @@ saveThumbnailApiKeyButton?.addEventListener('click', async () => {
     setThumbnailKeyStatus('Enter a valid-looking Open Cloud API key (20–2048 characters).');
     return;
   }
+  if (saveThumbnailApiKeyButton) saveThumbnailApiKeyButton.disabled = true;
   try {
-    if (rememberThumbnailApiKeyInput?.checked) {
-      await chrome.storage.local.set({ openCloudThumbnailApiKey: key });
-      await chrome.storage.session.remove('openCloudThumbnailApiKey');
-      setThumbnailKeyStatus('API key saved on this device. Test it against a banned user ID.', true);
-    } else {
-      await chrome.storage.session.set({ openCloudThumbnailApiKey: key });
-      await chrome.storage.local.remove('openCloudThumbnailApiKey');
-      setThumbnailKeyStatus('API key saved for this browser session. Enable “Remember this key” to keep it after restarting the browser.', true);
+    const result = await chrome.runtime.sendMessage({
+      type: 'ROIMPR_THUMBNAIL_KEY_SAVE',
+      key,
+      remember: rememberThumbnailApiKeyInput?.checked === true
+    });
+    if (!result?.ok) {
+      setThumbnailKeyStatus(result?.message || 'Could not save the API key.');
+      return;
     }
     if (thumbnailApiKeyInput) thumbnailApiKeyInput.value = '';
+    setThumbnailKeyStatus(result.message, true);
+    await refreshThumbnailKeyStatus();
   } catch {
     setThumbnailKeyStatus('Could not save the API key.');
+  } finally {
+    if (saveThumbnailApiKeyButton) saveThumbnailApiKeyButton.disabled = false;
   }
 });
 
 clearThumbnailApiKeyButton?.addEventListener('click', async () => {
+  if (clearThumbnailApiKeyButton) clearThumbnailApiKeyButton.disabled = true;
   try {
-    await Promise.all([
-      chrome.storage.session.remove('openCloudThumbnailApiKey'),
-      chrome.storage.local.remove('openCloudThumbnailApiKey')
-    ]);
+    const result = await chrome.runtime.sendMessage({ type: 'ROIMPR_THUMBNAIL_KEY_CLEAR' });
+    if (!result?.ok) throw new Error(result?.message || 'Could not clear the API key.');
     if (thumbnailApiKeyInput) thumbnailApiKeyInput.value = '';
     if (rememberThumbnailApiKeyInput) rememberThumbnailApiKeyInput.checked = false;
     clearThumbnailPreview();
     setThumbnailKeyStatus('API key cleared. Public thumbnail fallbacks remain enabled.');
   } catch {
     setThumbnailKeyStatus('Could not clear the saved API key.');
+  } finally {
+    if (clearThumbnailApiKeyButton) clearThumbnailApiKeyButton.disabled = false;
   }
 });
 
