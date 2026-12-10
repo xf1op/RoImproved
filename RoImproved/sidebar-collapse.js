@@ -309,7 +309,16 @@
     const wrap = label?.closest('span.fill');
     if (!wrap || Date.now() - friendCountAt < 3000) return;
     friendCountAt = Date.now();
-    chrome.runtime.sendMessage({ type: 'ROIMPR_FRIEND_REQUEST_COUNT' }).then((res) => {
+
+    let request;
+    try {
+      request = chrome.runtime.sendMessage({ type: 'ROIMPR_FRIEND_REQUEST_COUNT' });
+    } catch {
+      return;
+    }
+
+    Promise.resolve(request).then((res) => {
+      if (!label.isConnected || !wrap.isConnected) return;
       const count = Number(res?.payload?.count);
       if (!res?.ok || !Number.isFinite(count)) return;
       label.textContent = count > 99 ? '99+' : String(count);

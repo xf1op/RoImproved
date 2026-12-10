@@ -240,6 +240,7 @@ async function removeLegacyTrackingRules() {
 function runStartupTasks() {
   removeLegacyTrackingRules();
   initializeDefaultSettings().then(syncContentScriptRegistrations).catch(() => {});
+  migrateLegacyThumbnailApiKey().catch(() => {});
 }
 
 chrome.runtime.onInstalled.addListener(runStartupTasks);
@@ -337,18 +338,281 @@ function retryDelayFromResponse(response, fallback = 900) {
   return Number.isFinite(date) ? Math.max(250, Math.min(10000, date - Date.now())) : fallback;
 }
 
-async function getSessionThumbnailApiKey() {
-  try {
-    const [local, session] = await Promise.all([
-      chrome.storage?.local?.get('openCloudThumbnailApiKey') || Promise.resolve({}),
-      chrome.storage?.session?.get('openCloudThumbnailApiKey') || Promise.resolve({})
-    ]);
-    for (const value of [local?.openCloudThumbnailApiKey, session?.openCloudThumbnailApiKey]) {
-      const key = typeof value === 'string' ? value.trim() : '';
-      if (key.length >= 20 && key.length <= 2048) return key;
+const THUMBNAIL_KEY_DB_NAME = 'roimpr-secret-storage';
+const THUMBNAIL_KEY_DB_VERSION = 1;
+const THUMBNAIL_KEY_STORE = 'secrets';
+const THUMBNAIL_KEY_RECORD = 'openCloudThumbnailApiKey';
+const THUMBNAIL_KEY_AAD = new TextEncoder().encode('RoImproved:OpenCloudThumbnailApiKey:v1');
+const THUMBNAIL_KEY_ENCODER = new TextEncoder();
+const THUMBNAIL_KEY_DECODER = new TextDecoder();
+let thumbnailApiKeyCache = '';
+let thumbnailKeyWriteQueue = Promise.resolve();
+let thumbnailSessionAccessPromise = null;
+
+function ensureThumbnailSessionAccess() {
+  if (!thumbnailSessionAccessPromise) {
+    thumbnailSessionAccessPromise = chrome.storage.session.setAccessLevel({
+      accessLevel: 'TRUSTED_CONTEXTS'
+    }).catch(() => {});
+  }
+  return thumbnailSessionAccessPromise;
+}
+
+function isValidThumbnailApiKey(value) {
+  return typeof value === 'string' && value.trim().length >= 20 && value.trim().length <= 2048;
+}
+
+function serializeThumbnailKeyWrite(operation) {
+  const result = thumbnailKeyWriteQueue.then(operation, operation);
+  thumbnailKeyWriteQueue = result.catch(() => {});
+  return result;
+}
+
+function openThumbnailKeyDatabase() {
+  return new Promise((resolve, reject) => {
+    let request;
+    try {
+      request = indexedDB.open(THUMBNAIL_KEY_DB_NAME, THUMBNAIL_KEY_DB_VERSION);
+    } catch (error) {
+      reject(error);
+      return;
     }
-  } catch {}
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(THUMBNAIL_KEY_STORE)) {
+        database.createObjectStore(THUMBNAIL_KEY_STORE);
+      }
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error || new Error('Could not open encrypted key storage.'));
+    request.onblocked = () => reject(new Error('Encrypted key storage is busy. Close other RoImproved windows and retry.'));
+  });
+}
+
+async function thumbnailKeyStoreRequest(mode, operation) {
+  const database = await openThumbnailKeyDatabase();
+  return new Promise((resolve, reject) => {
+    let result;
+    try {
+      const transaction = database.transaction(THUMBNAIL_KEY_STORE, mode);
+      const request = operation(transaction.objectStore(THUMBNAIL_KEY_STORE));
+      request.onsuccess = () => { result = request.result; };
+      request.onerror = () => {
+        database.close();
+        reject(request.error || new Error('Encrypted key storage operation failed.'));
+      };
+      transaction.oncomplete = () => {
+        database.close();
+        resolve(result);
+      };
+      transaction.onerror = transaction.onabort = () => {
+        database.close();
+        reject(transaction.error || new Error('Encrypted key storage transaction failed.'));
+      };
+    } catch (error) {
+      database.close();
+      reject(error);
+    }
+  });
+}
+
+async function getOrCreateThumbnailInstallationKey() {
+  const existing = await thumbnailKeyStoreRequest('readonly', (store) => store.get('installation-key'));
+  if (existing) {
+    if (existing.type !== 'secret' || existing.extractable !== false ||
+        existing.algorithm?.name !== 'AES-GCM' || existing.algorithm?.length !== 256 ||
+        !existing.usages?.includes('encrypt') || !existing.usages?.includes('decrypt')) {
+      throw new Error('The installation encryption key is invalid. Clear the saved API key and save it again.');
+    }
+    return existing;
+  }
+
+  const generated = await crypto.subtle.generateKey(
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+  await thumbnailKeyStoreRequest('readwrite', (store) => store.put(generated, 'installation-key'));
+  return generated;
+}
+
+async function readEncryptedThumbnailApiKey() {
+  const [record, cryptoKey] = await Promise.all([
+    thumbnailKeyStoreRequest('readonly', (store) => store.get(THUMBNAIL_KEY_RECORD)),
+    thumbnailKeyStoreRequest('readonly', (store) => store.get('installation-key'))
+  ]);
+  if (!record) return '';
+  if (record.version !== 1 || !cryptoKey || cryptoKey.type !== 'secret' ||
+      cryptoKey.extractable !== false || cryptoKey.algorithm?.name !== 'AES-GCM' ||
+      cryptoKey.algorithm?.length !== 256 || !Array.isArray(record.iv) ||
+      record.iv.length !== 12 || !(record.ciphertext instanceof ArrayBuffer)) {
+    throw new Error('The saved encrypted API key is invalid. Clear it and save the key again.');
+  }
+
+  const plaintext = await crypto.subtle.decrypt({
+    name: 'AES-GCM',
+    iv: new Uint8Array(record.iv),
+    additionalData: THUMBNAIL_KEY_AAD,
+    tagLength: 128
+  }, cryptoKey, record.ciphertext);
+  const value = THUMBNAIL_KEY_DECODER.decode(plaintext);
+  if (!isValidThumbnailApiKey(value)) {
+    throw new Error('The saved encrypted API key could not be validated. Clear it and save the key again.');
+  }
+  return value.trim();
+}
+
+async function writeEncryptedThumbnailApiKey(value) {
+  if (!isValidThumbnailApiKey(value)) throw new Error('Enter a valid-looking Open Cloud API key (20–2048 characters).');
+  const cryptoKey = await getOrCreateThumbnailInstallationKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({
+    name: 'AES-GCM',
+    iv,
+    additionalData: THUMBNAIL_KEY_AAD,
+    tagLength: 128
+  }, cryptoKey, THUMBNAIL_KEY_ENCODER.encode(value.trim()));
+
+  await thumbnailKeyStoreRequest('readwrite', (store) => store.put({
+    version: 1,
+    iv: Array.from(iv),
+    ciphertext
+  }, THUMBNAIL_KEY_RECORD));
+}
+
+async function removeEncryptedThumbnailApiKey() {
+  await thumbnailKeyStoreRequest('readwrite', (store) => {
+    store.delete(THUMBNAIL_KEY_RECORD);
+    return store.delete('installation-key');
+  });
+}
+
+async function hasEncryptedThumbnailApiKey() {
+  return Boolean(await thumbnailKeyStoreRequest('readonly', (store) => store.getKey(THUMBNAIL_KEY_RECORD)));
+}
+
+async function migrateLegacyThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
+  return serializeThumbnailKeyWrite(async () => {
+    const legacy = await chrome.storage.local.get('openCloudThumbnailApiKey');
+    const value = typeof legacy?.openCloudThumbnailApiKey === 'string'
+      ? legacy.openCloudThumbnailApiKey.trim()
+      : '';
+    if (!value) return false;
+
+    const alreadyEncrypted = await hasEncryptedThumbnailApiKey();
+    if (!alreadyEncrypted && isValidThumbnailApiKey(value)) {
+      await writeEncryptedThumbnailApiKey(value);
+      thumbnailApiKeyCache = value;
+    }
+    await chrome.storage.local.remove('openCloudThumbnailApiKey');
+    return !alreadyEncrypted && isValidThumbnailApiKey(value);
+  });
+}
+
+async function saveThumbnailApiKey(value, remember) {
+  await ensureThumbnailSessionAccess();
+  const key = typeof value === 'string' ? value.trim() : '';
+  if (!isValidThumbnailApiKey(key)) {
+    return { ok: false, message: 'Enter a valid-looking Open Cloud API key (20–2048 characters).' };
+  }
+  if (typeof remember !== 'boolean') return { ok: false, message: 'Invalid remember setting.' };
+
+  await serializeThumbnailKeyWrite(async () => {
+    if (remember) {
+      await writeEncryptedThumbnailApiKey(key);
+      await chrome.storage.session.remove('openCloudThumbnailApiKey');
+    } else {
+      await chrome.storage.session.set({ openCloudThumbnailApiKey: key });
+      await removeEncryptedThumbnailApiKey();
+    }
+    await chrome.storage.local.remove('openCloudThumbnailApiKey');
+    thumbnailApiKeyCache = key;
+  });
+  return { ok: true, remembered: remember, message: remember
+    ? 'API key encrypted and saved on this device.'
+    : 'API key saved for this browser session only.' };
+}
+
+async function clearThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
+  await serializeThumbnailKeyWrite(async () => {
+    thumbnailApiKeyCache = '';
+    await Promise.all([
+      chrome.storage.session.remove('openCloudThumbnailApiKey'),
+      chrome.storage.local.remove('openCloudThumbnailApiKey'),
+      removeEncryptedThumbnailApiKey()
+    ]);
+  });
+}
+
+async function getThumbnailApiKeyStatus() {
+  await ensureThumbnailSessionAccess();
+  await migrateLegacyThumbnailApiKey();
+  const [session, remembered] = await Promise.all([
+    chrome.storage.session.get('openCloudThumbnailApiKey'),
+    hasEncryptedThumbnailApiKey()
+  ]);
+  const sessionKey = isValidThumbnailApiKey(session?.openCloudThumbnailApiKey);
+  return { ok: true, remembered, sessionOnly: sessionKey && !remembered, configured: remembered || sessionKey };
+}
+
+async function getSessionThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
+  if (isValidThumbnailApiKey(thumbnailApiKeyCache)) return thumbnailApiKeyCache;
+
+  try {
+    const session = await chrome.storage.session.get('openCloudThumbnailApiKey');
+    if (isValidThumbnailApiKey(session?.openCloudThumbnailApiKey)) {
+      thumbnailApiKeyCache = session.openCloudThumbnailApiKey.trim();
+      return thumbnailApiKeyCache;
+    }
+
+    const encrypted = await readEncryptedThumbnailApiKey();
+    if (encrypted) {
+      thumbnailApiKeyCache = encrypted;
+      return encrypted;
+    }
+
+    await migrateLegacyThumbnailApiKey();
+    if (isValidThumbnailApiKey(thumbnailApiKeyCache)) return thumbnailApiKeyCache;
+  } catch {
+    return '';
+  }
   return '';
+}
+
+function isTrustedThumbnailKeyPopup(sender) {
+  const source = sender?.url || '';
+  try {
+    const url = new URL(source);
+    return sender?.id === chrome.runtime.id &&
+      url.protocol === 'chrome-extension:' &&
+      url.hostname === chrome.runtime.id &&
+      url.pathname === '/popup.html';
+  } catch {
+    return false;
+  }
+}
+
+async function handleThumbnailKeyMessage(message) {
+  switch (message?.type) {
+    case 'ROIMPR_THUMBNAIL_KEY_STATUS':
+      return getThumbnailApiKeyStatus();
+    case 'ROIMPR_THUMBNAIL_KEY_SAVE':
+      return saveThumbnailApiKey(message.key, message.remember);
+    case 'ROIMPR_THUMBNAIL_KEY_CLEAR':
+      await clearThumbnailApiKey();
+      return { ok: true };
+    case 'ROIMPR_THUMBNAIL_KEY_TEST':
+      return testGeneratedThumbnailApiKey(message.userId);
+    default:
+      return { ok: false, message: 'Unsupported API key operation.' };
+  }
 }
 
 async function requestOpenCloudJson(path, apiKey) {
@@ -1819,21 +2083,19 @@ const USER_LOOKUP_MESSAGE_TYPES = new Set([
 ]);
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type === 'ROIMPR_THUMBNAIL_KEY_TEST') {
-    const source = sender?.url || '';
-    let trustedPopup = false;
-    try {
-      const url = new URL(source);
-      trustedPopup = sender?.id === chrome.runtime.id && url.protocol === 'chrome-extension:' &&
-        url.hostname === chrome.runtime.id && url.pathname === '/popup.html';
-    } catch { trustedPopup = false; }
-    if (!trustedPopup) {
+  if ([
+    'ROIMPR_THUMBNAIL_KEY_STATUS',
+    'ROIMPR_THUMBNAIL_KEY_SAVE',
+    'ROIMPR_THUMBNAIL_KEY_CLEAR',
+    'ROIMPR_THUMBNAIL_KEY_TEST'
+  ].includes(message?.type)) {
+    if (!isTrustedThumbnailKeyPopup(sender)) {
       sendResponse({ ok: false, message: 'This action is only available from the RoImproved popup.' });
       return false;
     }
-    testGeneratedThumbnailApiKey(message.userId)
+    handleThumbnailKeyMessage(message)
       .then(sendResponse)
-      .catch((error) => sendResponse({ ok: false, message: error?.message || 'Thumbnail generation test failed.' }));
+      .catch((error) => sendResponse({ ok: false, message: error?.message || 'API key operation failed.' }));
     return true;
   }
   if (message?.type === 'ROIMPR_SYNC_CONTENT_SCRIPTS') {
