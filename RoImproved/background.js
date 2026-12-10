@@ -347,6 +347,16 @@ const THUMBNAIL_KEY_ENCODER = new TextEncoder();
 const THUMBNAIL_KEY_DECODER = new TextDecoder();
 let thumbnailApiKeyCache = '';
 let thumbnailKeyWriteQueue = Promise.resolve();
+let thumbnailSessionAccessPromise = null;
+
+function ensureThumbnailSessionAccess() {
+  if (!thumbnailSessionAccessPromise) {
+    thumbnailSessionAccessPromise = chrome.storage.session.setAccessLevel({
+      accessLevel: 'TRUSTED_CONTEXTS'
+    }).catch(() => {});
+  }
+  return thumbnailSessionAccessPromise;
+}
 
 function isValidThumbnailApiKey(value) {
   return typeof value === 'string' && value.trim().length >= 20 && value.trim().length <= 2048;
@@ -410,11 +420,35 @@ async function thumbnailKeyStoreRequest(mode, operation) {
   });
 }
 
+async function getOrCreateThumbnailInstallationKey() {
+  const existing = await thumbnailKeyStoreRequest('readonly', (store) => store.get('installation-key'));
+  if (existing) {
+    if (existing.type !== 'secret' || existing.extractable !== false ||
+        existing.algorithm?.name !== 'AES-GCM' || existing.algorithm?.length !== 256 ||
+        !existing.usages?.includes('encrypt') || !existing.usages?.includes('decrypt')) {
+      throw new Error('The installation encryption key is invalid. Clear the saved API key and save it again.');
+    }
+    return existing;
+  }
+
+  const generated = await crypto.subtle.generateKey(
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+  await thumbnailKeyStoreRequest('readwrite', (store) => store.put(generated, 'installation-key'));
+  return generated;
+}
+
 async function readEncryptedThumbnailApiKey() {
-  const record = await thumbnailKeyStoreRequest('readonly', (store) => store.get(THUMBNAIL_KEY_RECORD));
+  const [record, cryptoKey] = await Promise.all([
+    thumbnailKeyStoreRequest('readonly', (store) => store.get(THUMBNAIL_KEY_RECORD)),
+    thumbnailKeyStoreRequest('readonly', (store) => store.get('installation-key'))
+  ]);
   if (!record) return '';
-  if (record.version !== 1 || !record.cryptoKey || record.cryptoKey.type !== 'secret' ||
-      record.cryptoKey.extractable !== false || !Array.isArray(record.iv) ||
+  if (record.version !== 1 || !cryptoKey || cryptoKey.type !== 'secret' ||
+      cryptoKey.extractable !== false || cryptoKey.algorithm?.name !== 'AES-GCM' ||
+      cryptoKey.algorithm?.length !== 256 || !Array.isArray(record.iv) ||
       record.iv.length !== 12 || !(record.ciphertext instanceof ArrayBuffer)) {
     throw new Error('The saved encrypted API key is invalid. Clear it and save the key again.');
   }
@@ -424,7 +458,7 @@ async function readEncryptedThumbnailApiKey() {
     iv: new Uint8Array(record.iv),
     additionalData: THUMBNAIL_KEY_AAD,
     tagLength: 128
-  }, record.cryptoKey, record.ciphertext);
+  }, cryptoKey, record.ciphertext);
   const value = THUMBNAIL_KEY_DECODER.decode(plaintext);
   if (!isValidThumbnailApiKey(value)) {
     throw new Error('The saved encrypted API key could not be validated. Clear it and save the key again.');
@@ -434,11 +468,7 @@ async function readEncryptedThumbnailApiKey() {
 
 async function writeEncryptedThumbnailApiKey(value) {
   if (!isValidThumbnailApiKey(value)) throw new Error('Enter a valid-looking Open Cloud API key (20–2048 characters).');
-  const cryptoKey = await crypto.subtle.generateKey(
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
+  const cryptoKey = await getOrCreateThumbnailInstallationKey();
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await crypto.subtle.encrypt({
     name: 'AES-GCM',
@@ -449,14 +479,16 @@ async function writeEncryptedThumbnailApiKey(value) {
 
   await thumbnailKeyStoreRequest('readwrite', (store) => store.put({
     version: 1,
-    cryptoKey,
     iv: Array.from(iv),
     ciphertext
   }, THUMBNAIL_KEY_RECORD));
 }
 
 async function removeEncryptedThumbnailApiKey() {
-  await thumbnailKeyStoreRequest('readwrite', (store) => store.delete(THUMBNAIL_KEY_RECORD));
+  await thumbnailKeyStoreRequest('readwrite', (store) => {
+    store.delete(THUMBNAIL_KEY_RECORD);
+    return store.delete('installation-key');
+  });
 }
 
 async function hasEncryptedThumbnailApiKey() {
@@ -464,6 +496,7 @@ async function hasEncryptedThumbnailApiKey() {
 }
 
 async function migrateLegacyThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
   return serializeThumbnailKeyWrite(async () => {
     const legacy = await chrome.storage.local.get('openCloudThumbnailApiKey');
     const value = typeof legacy?.openCloudThumbnailApiKey === 'string'
@@ -482,6 +515,7 @@ async function migrateLegacyThumbnailApiKey() {
 }
 
 async function saveThumbnailApiKey(value, remember) {
+  await ensureThumbnailSessionAccess();
   const key = typeof value === 'string' ? value.trim() : '';
   if (!isValidThumbnailApiKey(key)) {
     return { ok: false, message: 'Enter a valid-looking Open Cloud API key (20–2048 characters).' };
@@ -505,6 +539,7 @@ async function saveThumbnailApiKey(value, remember) {
 }
 
 async function clearThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
   await serializeThumbnailKeyWrite(async () => {
     thumbnailApiKeyCache = '';
     await Promise.all([
@@ -516,6 +551,7 @@ async function clearThumbnailApiKey() {
 }
 
 async function getThumbnailApiKeyStatus() {
+  await ensureThumbnailSessionAccess();
   await migrateLegacyThumbnailApiKey();
   const [session, remembered] = await Promise.all([
     chrome.storage.session.get('openCloudThumbnailApiKey'),
@@ -526,6 +562,7 @@ async function getThumbnailApiKeyStatus() {
 }
 
 async function getSessionThumbnailApiKey() {
+  await ensureThumbnailSessionAccess();
   if (isValidThumbnailApiKey(thumbnailApiKeyCache)) return thumbnailApiKeyCache;
 
   try {
