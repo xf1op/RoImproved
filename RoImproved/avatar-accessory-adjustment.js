@@ -27,12 +27,14 @@
   let rules = null;
   let drafts = {};
   let dirtyFields = {};
+  let editVersions = Object.create(null);
   let applyButton = null;
   let applying = false;
   let selectedId = null;
   let mode = 'Position';
   let loading = null;
   let loadedAt = 0;
+  let assetsLoaded = false;
   const thumbCache = new Map();
   const thumbTried = new Set();
   let saveTimer = 0;
@@ -108,14 +110,35 @@
     clearTimeout(stageTimer);
     stageTimer = setTimeout(() => (applying ? queueStage() : applyChanges()), applying ? 100 : 0);
   }
-  window.addEventListener('message', (event) => {
+  window.addEventListener('message', async (event) => {
     const type = event.source === window ? event.data?.__roImprDraftEvent : null;
     if (!type || event.data.source === 'panel') return;
     loadedAt = 0;
     if (type === 'reset') {
       drafts = {};
       dirtyFields = {};
-      chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+      editVersions = Object.create(null);
+      await chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+      if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
+      return;
+    }
+    if (type === 'applied') {
+      let hasPending = pendingAssetCount() > 0;
+      if (!assetsLoaded) {
+        const stored = await chrome.storage.local.get([DIRTY_KEY]).catch(() => ({}));
+        const fields = stored?.[DIRTY_KEY] && typeof stored[DIRTY_KEY] === 'object' ? stored[DIRTY_KEY] : {};
+        hasPending = hasPending || Object.values(fields).some((value) =>
+          value && ['Position', 'Rotation', 'Scale'].some((kind) => value[kind] === true)
+        );
+      }
+      if (!hasPending) {
+        drafts = {};
+        dirtyFields = {};
+        editVersions = Object.create(null);
+        await chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+        if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
+      }
+      return;
     }
     if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
   });
@@ -196,19 +219,63 @@
     return Number.isFinite(Number(a)) && Number.isFinite(Number(b)) && Math.abs(Number(a) - Number(b)) < 0.0005;
   }
 
-  function fieldMatchesMeta(asset, kind) {
-    const draft = getDraft(asset.id);
+  function fieldMatchesMeta(asset, kind, draftValue = getDraft(asset.id)) {
     const key = kind.toLowerCase();
     if (kind === 'Scale') {
       const current = getMetaVector(asset.meta, 'scale', 1);
-      return ['X', 'Y', 'Z'].every((axis) => sameNumber(draft.Scale, current[axis]));
+      return ['X', 'Y', 'Z'].every((axis) => sameNumber(draftValue.Scale, current[axis]));
     }
     const current = getMetaVector(asset.meta, key, 0);
-    return ['X', 'Y', 'Z'].every((axis) => sameNumber(draft[kind][axis], current[axis]));
+    return ['X', 'Y', 'Z'].every((axis) => sameNumber(draftValue[kind][axis], current[axis]));
+  }
+
+  function getEditVersion(id, kind) {
+    return Number(editVersions[id]?.[kind] || 0);
+  }
+
+  function snapshotDraft(id) {
+    const value = getDraft(id);
+    return {
+      Position: { ...value.Position },
+      Rotation: { ...value.Rotation },
+      Scale: Number(value.Scale)
+    };
+  }
+
+  function snapshotPendingChanges() {
+    const pending = new Map();
+    for (const id of Object.keys(dirtyFields)) {
+      const requested = { ...(dirtyFields[id] || {}) };
+      if (!['Position', 'Rotation', 'Scale'].some((kind) => requested[kind] === true)) continue;
+      pending.set(id, {
+        draft: snapshotDraft(id),
+        requested,
+        versions: Object.fromEntries(['Position', 'Rotation', 'Scale'].map((kind) => [kind, getEditVersion(id, kind)]))
+      });
+    }
+    return pending;
+  }
+
+  function clearAppliedFields(id, change, actualMeta) {
+    const asset = assets.find((item) => item.id === id);
+    if (asset) asset.meta = actualMeta || null;
+    const fields = { ...(dirtyFields[id] || {}) };
+    for (const kind of ['Position', 'Rotation', 'Scale']) {
+      if (change.requested?.[kind] !== true) continue;
+      if (getEditVersion(id, kind) === change.versions[kind]) delete fields[kind];
+      else if (asset) {
+        if (fieldMatchesMeta(asset, kind)) delete fields[kind];
+        else fields[kind] = true;
+      }
+    }
+    if (Object.keys(fields).some((kind) => fields[kind] === true)) dirtyFields[id] = fields;
+    else delete dirtyFields[id];
   }
 
   function syncDirty(asset, kind) {
     if (!asset) return;
+    const versions = editVersions[asset.id] || (editVersions[asset.id] = Object.create(null));
+    versions[kind] = Number(versions[kind] || 0) + 1;
     const fields = dirtyFields[asset.id] || {};
     if (fieldMatchesMeta(asset, kind)) delete fields[kind];
     else fields[kind] = true;
@@ -314,9 +381,8 @@
 
   async function applyChanges() {
     if (applying) return;
-    const pendingIds = Object.keys(dirtyFields).filter((id) =>
-      dirtyFields[id] && ['Position', 'Rotation', 'Scale'].some((kind) => dirtyFields[id][kind] === true)
-    );
+    const pending = snapshotPendingChanges();
+    const pendingIds = [...pending.keys()];
     if (!pendingIds.length) {
       setStatus('There are no unsaved changes to apply.');
       return;
@@ -340,23 +406,23 @@
         const localAsset = assets.find((asset) => asset.id === id);
         if (!localAsset) continue;
         localAsset.meta = current.meta || null;
-        const draft = getDraft(id);
-        const requested = dirtyFields[id] || {};
+        const snapshot = pending.get(id);
         const changedFields = {};
         for (const kind of ['Position', 'Rotation', 'Scale']) {
-          if (requested[kind] === true && !fieldMatchesMeta({ ...localAsset, meta: current.meta }, kind)) {
+          if (snapshot.requested[kind] === true && !fieldMatchesMeta({ ...localAsset, meta: current.meta }, kind, snapshot.draft)) {
             changedFields[kind] = true;
           }
         }
         if (!Object.keys(changedFields).length) {
-          delete dirtyFields[id];
+          clearAppliedFields(id, snapshot, current.meta || null);
           continue;
         }
-        changedById.set(id, { draft, changedFields, source: current });
+        changedById.set(id, { ...snapshot, changedFields, source: current });
       }
 
       if (!changedById.size) {
         scheduleSave();
+        updateApplyButton();
         setStatus('The latest Roblox avatar already has these values. Nothing needed to be applied.');
         return;
       }
@@ -377,14 +443,14 @@
         const staged = await bridge('setAssets', { assets: requestAssets });
         if (!staged?.ok) throw new Error(staged?.error || 'Could not stage the accessory changes.');
         for (const [id, change] of changedById) {
-          const localAsset = assets.find((asset) => asset.id === id);
-          if (localAsset) localAsset.meta = buildRefinedMeta(localAsset.meta, change.draft, change.changedFields);
-          delete dirtyFields[id];
+          const stagedMeta = buildRefinedMeta(change.source.meta, change.draft, change.changedFields);
+          clearAppliedFields(id, change, stagedMeta);
         }
         scheduleSave();
         loadedAt = Date.now();
         render();
         setStatus('Included in the preview. Use Apply under the avatar to save.');
+        if (pendingAssetCount()) queueStage();
         return;
       }
       setStatus('Applying ' + changedById.size + ' accessory change' + (changedById.size === 1 ? '' : 's') + ' to Roblox…');
@@ -418,17 +484,14 @@
         if (matched) verifiedCount += 1;
         else normalizedCount += 1;
 
-        const localAsset = assets.find((asset) => asset.id === id);
-        if (localAsset) localAsset.meta = saved.meta || null;
         const actualDraft = getDraft(id);
         const actualPosition = getMetaVector(saved.meta, 'position', 0);
         const actualRotation = getMetaVector(saved.meta, 'rotation', 0);
         const actualScale = getMetaVector(saved.meta, 'scale', 1);
-        if (change.changedFields.Position) actualDraft.Position = actualPosition;
-        if (change.changedFields.Rotation) actualDraft.Rotation = actualRotation;
-        if (change.changedFields.Scale) actualDraft.Scale = actualScale.X;
-
-        if (matched || saved.meta) delete dirtyFields[id];
+        if (change.changedFields.Position && getEditVersion(id, 'Position') === change.versions.Position) actualDraft.Position = actualPosition;
+        if (change.changedFields.Rotation && getEditVersion(id, 'Rotation') === change.versions.Rotation) actualDraft.Rotation = actualRotation;
+        if (change.changedFields.Scale && getEditVersion(id, 'Scale') === change.versions.Scale) actualDraft.Scale = actualScale.X;
+        clearAppliedFields(id, change, saved.meta);
       }
 
       scheduleSave();
@@ -548,6 +611,7 @@
       }
 
       loadedAt = Date.now();
+      assetsLoaded = true;
       if (!assets.some((asset) => asset.id === selectedId)) selectedId = assets[0]?.id || null;
       render();
       setStatus(assets.length ? (pendingAssetCount() ? 'Unsaved changes are stored locally. Select Apply to update your avatar.' : '') : 'No equipped accessories support adjustment.');
