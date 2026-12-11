@@ -115,6 +115,28 @@
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  async function fetchFreshAvatarModel() {
+    const url = `${AVATAR}/v4/avatar?${[0, 1, 2, 3, 4, 5].map((n) => `selectionTypes=${n}`).join('&')}`;
+    let lastError = 'Roblox returned an unexpected avatar response.';
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await nativeFetch(url, {
+          method: 'GET', credentials: 'include', cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.errors?.[0]?.message || payload?.message || `Roblox returned HTTP ${response.status}.`);
+        const model = normalizeServer(payload);
+        if (!model) throw new Error('Roblox returned an unexpected avatar response.');
+        return model;
+      } catch (error) {
+        lastError = error?.message || lastError;
+        if (attempt < 2) await sleep(350);
+      }
+    }
+    throw new Error(lastError);
+  }
+
   async function renderOnce(type, definition, token, attempts) {
     const body = { thumbnailConfig: { thumbnailId: 1, thumbnailType: type, size: '420x420' }, avatarDefinition: definition };
     let last = '';
@@ -536,7 +558,9 @@
         }
       }
       const oldReal = baseImage;
-      server = clone(saveDraft);
+      const verifiedServer = await fetchFreshAvatarModel();
+      server = verifiedServer;
+      const wasNormalized = Object.values(changes(saveDraft)).some(Boolean);
       if (draftRevision === saveRevision) draft = null;
       else if (!draft || !Object.values(changes(draft)).some(Boolean)) draft = null;
       dirty = Boolean(draft);
@@ -547,7 +571,7 @@
         window.postMessage({ __roImprDraftEvent: 'changed', source: 'apply' }, location.origin);
         schedule(DELAY_MS);
       } else {
-        if (preview.state === 'ready') baseImage = preview.url;
+        if (preview.state === 'ready' && !wasNormalized) baseImage = preview.url;
         base3d = preview3d || shown3d || base3d;
         hold = false;
         window.postMessage({ __roImprDraftEvent: 'applied' }, location.origin);
