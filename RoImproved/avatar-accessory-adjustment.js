@@ -34,6 +34,7 @@
   let mode = 'Position';
   let loading = null;
   let loadedAt = 0;
+  let assetsLoaded = false;
   const thumbCache = new Map();
   const thumbTried = new Set();
   let saveTimer = 0;
@@ -109,14 +110,35 @@
     clearTimeout(stageTimer);
     stageTimer = setTimeout(() => (applying ? queueStage() : applyChanges()), applying ? 100 : 0);
   }
-  window.addEventListener('message', (event) => {
+  window.addEventListener('message', async (event) => {
     const type = event.source === window ? event.data?.__roImprDraftEvent : null;
     if (!type || event.data.source === 'panel') return;
     loadedAt = 0;
-    if (type === 'reset' || type === 'applied') {
+    if (type === 'reset') {
       drafts = {};
       dirtyFields = {};
-      chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+      editVersions = Object.create(null);
+      await chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+      if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
+      return;
+    }
+    if (type === 'applied') {
+      let hasPending = pendingAssetCount() > 0;
+      if (!assetsLoaded) {
+        const stored = await chrome.storage.local.get([DIRTY_KEY]).catch(() => ({}));
+        const fields = stored?.[DIRTY_KEY] && typeof stored[DIRTY_KEY] === 'object' ? stored[DIRTY_KEY] : {};
+        hasPending = hasPending || Object.values(fields).some((value) =>
+          value && ['Position', 'Rotation', 'Scale'].some((kind) => value[kind] === true)
+        );
+      }
+      if (!hasPending) {
+        drafts = {};
+        dirtyFields = {};
+        editVersions = Object.create(null);
+        await chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
+        if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
+      }
+      return;
     }
     if (panel?.dataset.open === 'true') loadAssets().catch(() => {});
   });
@@ -588,6 +610,7 @@
       }
 
       loadedAt = Date.now();
+      assetsLoaded = true;
       if (!assets.some((asset) => asset.id === selectedId)) selectedId = assets[0]?.id || null;
       render();
       setStatus(assets.length ? (pendingAssetCount() ? 'Unsaved changes are stored locally. Select Apply to update your avatar.' : '') : 'No equipped accessories support adjustment.');
