@@ -113,7 +113,7 @@
     const type = event.source === window ? event.data?.__roImprDraftEvent : null;
     if (!type || event.data.source === 'panel') return;
     loadedAt = 0;
-    if (type === 'reset') {
+    if (type === 'reset' || type === 'applied') {
       drafts = {};
       dirtyFields = {};
       chrome.storage.local.remove([DRAFT_KEY, DIRTY_KEY]).catch(() => {});
