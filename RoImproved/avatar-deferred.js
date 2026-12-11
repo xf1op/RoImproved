@@ -15,6 +15,7 @@
   let serverPromise = null;
   let draft = null;
   let dirty = false;
+  let draftRevision = 0;
   let applying = false;
   let csrf = '';
   let timer = 0;
@@ -303,6 +304,7 @@
   }
 
   function commit(next, source) {
+    draftRevision++;
     if (!baseImage) {
       const src = document.querySelector('#UserAvatar .thumbnail-2d-container img')?.src || '';
       if (/^https:\/\/[^/]*rbxcdn\.com\//.test(src)) baseImage = shown = src;
@@ -509,19 +511,21 @@
 
   async function apply() {
     if (!draft || applying) return;
+    const saveDraft = clone(draft);
+    const saveRevision = draftRevision;
     applying = true;
     note = 'Applying…';
     ui();
     try {
-      const diff = changes(draft);
+      const diff = changes(saveDraft);
       const jobs = [];
-      if (diff.bodyColors) jobs.push({ updateTypes: ['UpdateBodyColors'], avatarDefinition: { updateAvatarModel: { bodyColors: draft.bodyColors } } });
-      if (diff.scales) jobs.push({ updateTypes: ['UpdateScales'], avatarDefinition: { updateAvatarModel: { scales: draft.scales } } });
-      if (diff.playerAvatarType) jobs.push({ updateTypes: ['UpdatePlayerAvatarType'], avatarDefinition: { updateAvatarModel: { playerAvatarType: draft.playerAvatarType } } });
+      if (diff.bodyColors) jobs.push({ updateTypes: ['UpdateBodyColors'], avatarDefinition: { updateAvatarModel: { bodyColors: saveDraft.bodyColors } } });
+      if (diff.scales) jobs.push({ updateTypes: ['UpdateScales'], avatarDefinition: { updateAvatarModel: { scales: saveDraft.scales } } });
+      if (diff.playerAvatarType) jobs.push({ updateTypes: ['UpdatePlayerAvatarType'], avatarDefinition: { updateAvatarModel: { playerAvatarType: saveDraft.playerAvatarType } } });
       if (diff.assets) {
         jobs.push({
           updateTypes: ['UpdateAssets'],
-          avatarDefinition: { updateAvatarModel: { assets: draft.assets.map((a) => (a.meta ? { id: Number(a.id), meta: a.meta } : { id: Number(a.id) })) } }
+          avatarDefinition: { updateAvatarModel: { assets: saveDraft.assets.map((a) => (a.meta ? { id: Number(a.id), meta: a.meta } : { id: Number(a.id) })) } }
         });
       }
       for (const job of jobs) {
@@ -532,15 +536,23 @@
         }
       }
       const oldReal = baseImage;
-      server = clone(draft);
-      draft = null;
-      dirty = false;
+      server = clone(saveDraft);
+      if (draftRevision === saveRevision) draft = null;
+      else if (!draft || !Object.values(changes(draft)).some(Boolean)) draft = null;
+      dirty = Boolean(draft);
       note = '';
-      if (preview.state === 'ready') baseImage = preview.url;
-      base3d = preview3d || shown3d || base3d;
-      hold = false;
-      window.postMessage({ __roImprDraftEvent: 'applied' }, location.origin);
-      refreshReal(oldReal);
+      if (draft) {
+        note = 'Saved the previous changes. Newer edits remain in the preview; apply again to save them.';
+        hold = true;
+        window.postMessage({ __roImprDraftEvent: 'changed', source: 'apply' }, location.origin);
+        schedule(DELAY_MS);
+      } else {
+        if (preview.state === 'ready') baseImage = preview.url;
+        base3d = preview3d || shown3d || base3d;
+        hold = false;
+        window.postMessage({ __roImprDraftEvent: 'applied' }, location.origin);
+        refreshReal(oldReal);
+      }
     } catch (error) {
       note = error?.message || 'Could not apply changes.';
     } finally {
@@ -552,6 +564,7 @@
   // Reset: drop every pending change and show the saved avatar again. The editor's own state is rebuilt
   // by a client-side remount (no page reload); if that is not available we fall back to a reload.
   async function reset() {
+    draftRevision++;
     dirty = false;
     draft = null;
     hold = false;
