@@ -450,6 +450,7 @@
         loadedAt = Date.now();
         render();
         setStatus('Included in the preview. Use Apply under the avatar to save.');
+        if (pendingAssetCount()) queueStage();
         return;
       }
       setStatus('Applying ' + changedById.size + ' accessory change' + (changedById.size === 1 ? '' : 's') + ' to Roblox…');
