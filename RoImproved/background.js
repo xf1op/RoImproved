@@ -1453,11 +1453,51 @@ async function fetchFavoritePlaceIcons(message) {
 }
 
 
+const CATALOG_DEPENDENCIES_DEBUG = true;
+function catalogDependenciesDebug(stage, details = {}) {
+  if (!CATALOG_DEPENDENCIES_DEBUG) return;
+  try {
+    console.debug('[RoImproved:CatalogDependencies:bg]', stage, details);
+  } catch {}
+}
+
+function summarizeCatalogDependencyPayload(payload) {
+  const hasResults = Boolean(payload && typeof payload === 'object' &&
+    Object.prototype.hasOwnProperty.call(payload, 'results'));
+  const results = Array.isArray(payload?.results) ? payload.results : null;
+  let sample = '';
+  try {
+    sample = results ? JSON.stringify(results.slice(0, 5), null, 2).slice(0, 8000) : '';
+  } catch {}
+  return {
+    payloadType: payload === null ? 'null' : Array.isArray(payload) ? 'array' : typeof payload,
+    payloadKeys: payload && typeof payload === 'object' && !Array.isArray(payload) ? Object.keys(payload) : [],
+    hasResults,
+    resultsType: hasResults ? (payload.results === null ? 'null' : Array.isArray(payload.results) ? 'array' : typeof payload.results) : 'missing',
+    resultsCount: results ? results.length : null,
+    resultsSample: sample,
+    hasMore: payload?.hasMore,
+    nextPageTokenPresent: typeof payload?.nextPageToken === 'string' && payload.nextPageToken.length > 0,
+    sourceAssetVersionNumber: payload?.sourceAssetVersionNumber
+  };
+}
+
 let dependenciesCsrfToken = '';
 async function fetchCatalogItemDependencies(message) {
+  const requestId = typeof message.debugRequestId === 'string' && /^cd-[a-z0-9-]{1,80}$/i.test(message.debugRequestId)
+    ? message.debugRequestId
+    : 'cd-bg-' + Date.now();
   const assetId = validUserId(message.assetId);
   const pageToken = message.pageToken == null ? '' : String(message.pageToken);
+  catalogDependenciesDebug('request-start', {
+    requestId,
+    assetId,
+    validAssetId: Boolean(assetId && Number.isSafeInteger(Number(assetId))),
+    pageTokenPresent: Boolean(pageToken),
+    pageTokenLength: pageToken.length
+  });
   if (!assetId || !Number.isSafeInteger(Number(assetId)) || pageToken.length > 4096) {
+    catalogDependenciesDebug('request-rejected-invalid-input', { requestId, assetIdValid: Boolean(assetId) });
     return { ok: false, status: 400, message: 'Invalid catalog item dependency request.' };
   }
 
@@ -1469,9 +1509,10 @@ async function fetchCatalogItemDependencies(message) {
   };
   const cacheKey = 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first');
   let result = getCached(cacheKey);
+  const cacheHit = Boolean(result);
+  catalogDependenciesDebug('cache-check', { requestId, cacheHit });
   if (result) result = { ...result, retryAfterMs: 0 };
   else {
-    // POST needs Roblox's CSRF token: the first attempt is refused with a fresh one in its headers.
     const send = (token) => fetch(url, {
       method: 'POST', credentials: 'include', cache: 'no-store',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { 'x-csrf-token': token } : {}) },
@@ -1480,15 +1521,62 @@ async function fetchCatalogItemDependencies(message) {
     try {
       let response = await send(dependenciesCsrfToken);
       const fresh = response.headers.get('x-csrf-token');
-      if (response.status === 403 && fresh) { dependenciesCsrfToken = fresh; response = await send(fresh); }
-      result = jsonResult(response, await response.json().catch(() => null));
+      catalogDependenciesDebug('http-first-attempt', {
+        requestId,
+        status: response.status,
+        ok: response.ok,
+        csrfTokenWasCached: Boolean(dependenciesCsrfToken),
+        csrfHeaderReceived: Boolean(fresh),
+        contentType: response.headers.get('content-type') || ''
+      });
+      if (response.status === 403 && fresh) {
+        dependenciesCsrfToken = fresh;
+        response = await send(fresh);
+        catalogDependenciesDebug('http-csrf-retry', {
+          requestId,
+          status: response.status,
+          ok: response.ok,
+          contentType: response.headers.get('content-type') || ''
+        });
+      }
+      const payload = await response.json().catch((error) => {
+        catalogDependenciesDebug('http-json-parse-failed', {
+          requestId,
+          status: response.status,
+          errorName: error?.name || 'Error',
+          errorMessage: error?.message || String(error)
+        });
+        return null;
+      });
+      result = jsonResult(response, payload);
+      catalogDependenciesDebug('http-response', {
+        requestId,
+        status: result.status,
+        ok: result.ok,
+        cached: false,
+        contentType: response.headers.get('content-type') || '',
+        rateLimitRemaining: result.rateLimitRemaining,
+        retryAfterMs: result.retryAfterMs,
+        payload: summarizeCatalogDependencyPayload(payload)
+      });
       if (result.ok) setCached(cacheKey, { ...result, retryAfterMs: 0 });
-    } catch {
+    } catch (error) {
+      catalogDependenciesDebug('http-fetch-threw', {
+        requestId,
+        errorName: error?.name || 'Error',
+        errorMessage: error?.message || String(error)
+      });
       return { ok: false, status: 0, message: 'Dependencies are unavailable right now.' };
     }
   }
 
   if (!result.ok) {
+    catalogDependenciesDebug('api-returned-error', {
+      requestId,
+      status: result.status,
+      cached: cacheHit,
+      message: result.message || ''
+    });
     const message = result.status === 401
       ? 'Sign in to Roblox to view dependencies.'
       : result.status === 403
@@ -1502,37 +1590,33 @@ async function fetchCatalogItemDependencies(message) {
   }
 
   const payload = result.payload;
+  const payloadSummary = summarizeCatalogDependencyPayload(payload);
 
-    if (
-      !payload ||
-      typeof payload !== 'object' ||
-      Array.isArray(payload) ||
-      !Object.prototype.hasOwnProperty.call(payload, 'results') ||
-      (payload.results !== null && !Array.isArray(payload.results))
-    ) {
-      console.error('[RoImproved] Unexpected dependency response:', {
-        status: result.status,
-        keys: payload && typeof payload === 'object'
-          ? Object.keys(payload)
-          : [],
-        payload: JSON.stringify(payload, null, 2)
-      });
-    
-      return {
-        ok: false,
-        status: result.status,
-        message: 'Roblox returned an unexpected dependency response.'
-      };
-    }
-    
-    const dependencyResults = Array.isArray(payload.results)
-      ? payload.results
-      : [];
+  if (
+    !payload ||
+    typeof payload !== 'object' ||
+    Array.isArray(payload) ||
+    !Object.prototype.hasOwnProperty.call(payload, 'results') ||
+    (payload.results !== null && !Array.isArray(payload.results))
+  ) {
+    catalogDependenciesDebug('unexpected-payload-shape', {
+      requestId,
+      status: result.status,
+      cacheHit,
+      payload: payloadSummary
+    });
+    return {
+      ok: false,
+      status: result.status,
+      message: 'Roblox returned an unexpected dependency response.'
+    };
+  }
 
+  const dependencyResults = Array.isArray(payload.results) ? payload.results : [];
   const nextPageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken.length <= 4096
     ? payload.nextPageToken
     : '';
-  return {
+  const output = {
     ok: true,
     status: result.status,
     results: dependencyResults.slice(0, 100),
@@ -1542,6 +1626,17 @@ async function fetchCatalogItemDependencies(message) {
       ? payload.sourceAssetVersionNumber
       : null
   };
+  catalogDependenciesDebug('api-result-ready', {
+    requestId,
+    cacheHit,
+    status: output.status,
+    dependencyCount: output.results.length,
+    hasMore: output.hasMore,
+    nextPageTokenPresent: Boolean(output.nextPageToken),
+    sourceAssetVersionNumber: output.sourceAssetVersionNumber,
+    firstResults: output.results.slice(0, 5)
+  });
+  return output;
 }
 
 async function fetchFriendRequestCount() {
@@ -2246,13 +2341,54 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   const operation = MESSAGE_OPERATIONS.get(message?.type);
   if (!operation) return false;
+  const isCatalogDependencyRequest = message?.type === 'ROIMPR_ITEM_DEPENDENCIES';
+  const debugRequestId = typeof message?.debugRequestId === 'string' ? message.debugRequestId : '';
+  if (isCatalogDependencyRequest) {
+    let senderPage = '';
+    try {
+      const senderUrl = new URL(sender?.url || sender?.tab?.url || '');
+      senderPage = senderUrl.origin + senderUrl.pathname;
+    } catch {}
+    catalogDependenciesDebug('message-received', {
+      requestId: debugRequestId || '(missing)',
+      assetId: message?.assetId,
+      pageTokenPresent: typeof message?.pageToken === 'string' && message.pageToken.length > 0,
+      senderPage,
+      senderTabId: sender?.tab?.id ?? null,
+      senderIsRoblox: isRobloxContentSender(sender)
+    });
+  }
   const isProfileThumbnailRequest = message.type === 'ROIMPR_USER_THUMBNAIL' && isDeletedProfileExtensionSender(sender);
   if (!isRobloxContentSender(sender) && !isProfileThumbnailRequest) {
+    if (isCatalogDependencyRequest) {
+      catalogDependenciesDebug('message-rejected-sender', { requestId: debugRequestId || '(missing)' });
+    }
     sendResponse({ ok: false, status: 403, message: 'Request is not from a supported Roblox or RoImproved profile page.' });
     return false;
   }
 
-  const runOperation = () => operation(message, sender);
+  const runOperation = () => {
+    if (!isCatalogDependencyRequest) return operation(message, sender);
+    catalogDependenciesDebug('operation-start', { requestId: debugRequestId || '(missing)' });
+    return Promise.resolve().then(() => operation(message, sender)).then((result) => {
+      catalogDependenciesDebug('operation-finished', {
+        requestId: debugRequestId || '(missing)',
+        ok: result?.ok === true,
+        status: result?.status ?? null,
+        resultCount: Array.isArray(result?.results) ? result.results.length : null,
+        resultKeys: result && typeof result === 'object' ? Object.keys(result) : [],
+        hasMore: result?.hasMore === true
+      });
+      return result;
+    }, (error) => {
+      catalogDependenciesDebug('operation-threw', {
+        requestId: debugRequestId || '(missing)',
+        errorName: error?.name || 'Error',
+        errorMessage: error?.message || String(error)
+      });
+      throw error;
+    });
+  };
   if (USER_LOOKUP_MESSAGE_TYPES.has(message.type)) {
     chrome.storage.local.get({ deletedUserSearchEnabled: true }).then((settings) => {
       if (!settings.deletedUserSearchEnabled && message.type !== 'ROIMPR_USER_THUMBNAIL') {
