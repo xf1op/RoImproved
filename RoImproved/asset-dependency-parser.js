@@ -3,7 +3,7 @@
 (() => {
   const MAX_MODEL_BYTES = 20 * 1024 * 1024;
   const MAX_CHUNK_BYTES = 24 * 1024 * 1024;
-  const ID_PATTERN = /(?:rbxassetid:\/\/|rbxasset:\/\/\/|(?:^|[?&\s])id=)(\d{1,20})/gi;
+  const ID_PATTERN = /(?:rbxassetid:\/\/|rbxasset:\/\/\/|id=)(\d{1,20})/gi;
 
   function dependencyType(propertyName) {
     const name = String(propertyName || '').toLowerCase();
