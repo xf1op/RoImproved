@@ -5,7 +5,7 @@
   const PANEL_ID = 'RoImpr-item-dependencies-panel';
   const STYLE_ID = 'RoImpr-item-dependencies-style';
   const REQUEST_TYPE = 'ROIMPR_ITEM_DEPENDENCIES';
-  const TYPE_ORDER = ['Mesh', 'Texture', 'Sound', 'Effects', 'Animation', 'Model'];
+  const TYPE_ORDER = ['Mesh', 'Texture', 'Sound', 'Effects', 'Animation', 'Model', 'Script', 'Other'];
   const NUMERIC_TYPES = Object.freeze({
     1: 'Texture',
     3: 'Sound',
@@ -76,6 +76,7 @@
     if (type.includes('audio') || type.includes('sound')) return 'Sound';
     if (type.includes('effect') || type.includes('particle')) return 'Effects';
     if (type.includes('animation')) return 'Animation';
+    if (type === 'lua' || type.includes('script')) return 'Script';
     if (type === 'model' || type.endsWith('model')) return 'Model';
     return '';
   }
@@ -116,7 +117,7 @@
       type = typeLabel(candidate);
       if (type) break;
     }
-    if (!type) return null;
+    if (!type) type = 'Other';
     return { id, type, key: type + ':' + id };
   }
 
@@ -176,7 +177,7 @@
     const noRows = loaded && rows.length === 0 && !errorMessage && !loading && !hasMore;
     const statusText = errorMessage ||
       (loading ? (rows.length ? 'Loading more dependencies…' : 'Loading dependencies…') :
-        (noRows ? 'No supported dependencies found.' : ''));
+        (noRows ? 'No dependencies found.' : ''));
     status.textContent = statusText;
     status.hidden = !statusText;
     retry.hidden = !errorMessage;
