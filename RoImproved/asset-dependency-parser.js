@@ -419,7 +419,7 @@
       let code = 0;
       let symbol = -1;
       for (let length = 1; length <= tree.maximumBits; length++) {
-        code += bits.read(1) * (2 ** (length - 1));
+        code = (code * 2) + bits.read(1);
         const found = tree.codesByLength[length][code];
         if (found !== undefined) {
           symbol = found;
