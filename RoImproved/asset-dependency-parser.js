@@ -659,9 +659,14 @@
       let source = 6;
       let produced = 0;
       for (let i = 0; i < 4; i++) {
-        const size = i === 3 ? regeneratedSize - produced : streamOutputSize;
+        const size = Math.min(streamOutputSize, regeneratedSize - produced);
         const segment = streams.subarray(source, source + streamSizes[i]);
-        parts.push(decodeHuffmanStream(segment, size, tree));
+        if (size === 0) {
+          if (segment.length !== 0) throw new Error('Unexpected data in an empty Zstandard Huffman stream.');
+          parts.push(new Uint8Array(0));
+        } else {
+          parts.push(decodeHuffmanStream(segment, size, tree));
+        }
         source += streamSizes[i];
         produced += size;
       }
