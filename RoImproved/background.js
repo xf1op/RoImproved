@@ -1518,20 +1518,17 @@ async function fetchCatalogItemDependencies(message) {
 
   const url = new URL('/creator-asset-tooling-api/v1/dependencies', USER_SETTINGS_ORIGIN);
   const body = {
-    request: {
-      sourceAssetIdentifier: { sourceAssetId: Number(assetId) },
-      pageSize: 100,
-      ...(pageToken ? { pageToken } : {})
-    }
+    sourceAssetIdentifier: { sourceAssetId: Number(assetId) },
+    pageSize: 100,
+    ...(pageToken ? { pageToken } : {})
   };
   catalogDependenciesDebug('request-body-shape', {
     requestId,
     topLevelKeys: Object.keys(body),
-    requestKeys: Object.keys(body.request),
-    sourceAssetIdentifierKeys: Object.keys(body.request.sourceAssetIdentifier),
-    sourceAssetId: body.request.sourceAssetIdentifier.sourceAssetId,
-    pageSize: body.request.pageSize,
-    pageTokenPresent: Boolean(body.request.pageToken)
+    sourceAssetIdentifierKeys: Object.keys(body.sourceAssetIdentifier),
+    sourceAssetId: body.sourceAssetIdentifier.sourceAssetId,
+    pageSize: body.pageSize,
+    pageTokenPresent: Boolean(body.pageToken)
   });
   const cacheKey = 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first');
   let result = getCached(cacheKey);
