@@ -199,6 +199,13 @@
       }
       return value;
     }
+    readPadded(count) {
+      if (!Number.isInteger(count) || count < 0 || count > 24) {
+        throw new Error('Invalid Zstandard bit count.');
+      }
+      const available = Math.min(count, Math.max(0, this.remaining));
+      return this.read(available);
+    }
     get remaining() {
       return this.position + 1;
     }
@@ -337,18 +344,26 @@
     let state2 = bits.read(table.log);
     const output = [];
 
-    while (output.length < maximumOutput) {
+    while (bits.remaining > 0 && output.length < maximumOutput - 2) {
       const first = table.entries[state1];
       output.push(first.symbol);
-      if (bits.remaining < first.bits) break;
+      if (bits.remaining < first.bits) {
+        state1 = first.baseline + bits.readPadded(first.bits);
+        break;
+      }
       state1 = first.baseline + bits.read(first.bits);
 
       const second = table.entries[state2];
       output.push(second.symbol);
-      if (bits.remaining < second.bits) break;
+      if (bits.remaining < second.bits) {
+        state2 = second.baseline + bits.readPadded(second.bits);
+        break;
+      }
       state2 = second.baseline + bits.read(second.bits);
     }
 
+    if (output.length < maximumOutput) output.push(table.entries[state1].symbol);
+    if (output.length < maximumOutput) output.push(table.entries[state2].symbol);
     if (!output.length) throw new Error('Empty Zstandard Huffman weight stream.');
     return output;
   }
