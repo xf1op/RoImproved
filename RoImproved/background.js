@@ -1,5 +1,7 @@
 'use strict';
 
+importScripts('fzstd.js', 'asset-dependency-parser.js');
+
 const API_ORIGIN = 'https://avatar.roblox.com';
 const THUMBNAIL_ORIGIN = 'https://thumbnails.roblox.com';
 const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
@@ -1454,6 +1456,12 @@ async function fetchFavoritePlaceIcons(message) {
 
 
 const CATALOG_DEPENDENCIES_DEBUG = true;
+const CATALOG_DEPENDENCY_CACHE_TTL_MS = 5 * 60 * 1000;
+const CATALOG_DEPENDENCY_MAX_MODEL_BYTES = 20 * 1024 * 1024;
+let assetDeliveryCsrfToken = '';
+const catalogDependencyCache = new Map();
+const catalogDependencyRequests = new Map();
+
 function catalogDependenciesDebug(stage, details = {}) {
   if (!CATALOG_DEPENDENCIES_DEBUG) return;
   try {
@@ -1461,223 +1469,230 @@ function catalogDependenciesDebug(stage, details = {}) {
   } catch {}
 }
 
-function summarizeCatalogDependencyPayload(payload) {
-  const hasResults = Boolean(payload && typeof payload === 'object' &&
-    Object.prototype.hasOwnProperty.call(payload, 'results'));
-  const results = Array.isArray(payload?.results) ? payload.results : null;
-  let sample = '';
+function isAllowedAssetDeliveryUrl(value) {
   try {
-    sample = results ? JSON.stringify(results.slice(0, 5), null, 2).slice(0, 8000) : '';
-  } catch {}
-  const validationErrors = [];
-  if (Array.isArray(payload?.errors)) {
-    for (const entry of payload.errors) {
-      if (typeof entry?.message === 'string') validationErrors.push(entry.message);
-    }
-  } else if (payload?.errors && typeof payload.errors === 'object') {
-    for (const [field, messages] of Object.entries(payload.errors)) {
-      if (Array.isArray(messages)) {
-        for (const message of messages) {
-          if (typeof message === 'string') validationErrors.push(field + ': ' + message);
-        }
-      }
-    }
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const allowed = host === 'roblox.com' || host.endsWith('.roblox.com') ||
+      host === 'rbxcdn.com' || host.endsWith('.rbxcdn.com') ||
+      host === 'robloxusercontent.com' || host.endsWith('.robloxusercontent.com');
+    return url.protocol === 'https:' && !url.username && !url.password && allowed;
+  } catch {
+    return false;
   }
-  return {
-    payloadType: payload === null ? 'null' : Array.isArray(payload) ? 'array' : typeof payload,
-    payloadKeys: payload && typeof payload === 'object' && !Array.isArray(payload) ? Object.keys(payload) : [],
-    hasResults,
-    resultsType: hasResults ? (payload.results === null ? 'null' : Array.isArray(payload.results) ? 'array' : typeof payload.results) : 'missing',
-    resultsCount: results ? results.length : null,
-    resultsSample: sample,
-    hasMore: payload?.hasMore,
-    nextPageTokenPresent: typeof payload?.nextPageToken === 'string' && payload.nextPageToken.length > 0,
-    sourceAssetVersionNumber: payload?.sourceAssetVersionNumber,
-    validationErrors: validationErrors.slice(0, 12),
-    operationErrorCode: typeof payload?.operationError?.operationErrorCode === 'string'
-      ? payload.operationError.operationErrorCode
-      : '',
-    operationErrorMessage: typeof payload?.operationError?.operationErrorMessage === 'string'
-      ? payload.operationError.operationErrorMessage
-      : ''
-  };
 }
 
-let dependenciesCsrfToken = '';
+function getAssetDeliveryErrorMessage(status, payload) {
+  const apiMessage = typeof payload?.errors?.[0]?.message === 'string'
+    ? payload.errors[0].message.trim().slice(0, 240)
+    : '';
+  if (status === 401) return 'Sign in to Roblox to inspect this item.';
+  if (status === 403) return 'Roblox did not allow the model file to be accessed.';
+  if (status === 404) return 'Roblox did not return a model file for this item.';
+  if (status === 429) return 'Roblox is temporarily limiting asset requests. Try again shortly.';
+  return apiMessage || 'Roblox could not provide this item’s model file.';
+}
+
 async function fetchCatalogItemDependencies(message) {
-  const requestId = typeof message.debugRequestId === 'string' && /^cd-[a-z0-9-]{1,80}$/i.test(message.debugRequestId)
+  const requestId = typeof message?.debugRequestId === 'string' && /^cd-[a-z0-9-]{1,80}$/i.test(message.debugRequestId)
     ? message.debugRequestId
     : 'cd-bg-' + Date.now();
-  const assetId = validUserId(message.assetId);
-  const pageToken = message.pageToken == null ? '' : String(message.pageToken);
+  const assetId = validUserId(message?.assetId);
+  const pageToken = message?.pageToken == null ? '' : String(message.pageToken);
+
   catalogDependenciesDebug('request-start', {
     requestId,
     assetId,
     validAssetId: Boolean(assetId && Number.isSafeInteger(Number(assetId))),
-    pageTokenPresent: Boolean(pageToken),
-    pageTokenLength: pageToken.length
+    pageTokenPresent: Boolean(pageToken)
   });
+
   if (!assetId || !Number.isSafeInteger(Number(assetId)) || pageToken.length > 4096) {
-    catalogDependenciesDebug('request-rejected-invalid-input', { requestId, assetIdValid: Boolean(assetId) });
     return { ok: false, status: 400, message: 'Invalid catalog item dependency request.' };
   }
 
-  const url = new URL('/creator-asset-tooling-api/v1/dependencies', USER_SETTINGS_ORIGIN);
-  const body = {
-    sourceAssetIdentifier: { sourceAssetId: Number(assetId) },
-    pageSize: 100,
-    ...(pageToken ? { pageToken } : {})
-  };
-  catalogDependenciesDebug('request-body-shape', {
-    requestId,
-    topLevelKeys: Object.keys(body),
-    sourceAssetIdentifierKeys: Object.keys(body.sourceAssetIdentifier),
-    sourceAssetId: body.sourceAssetIdentifier.sourceAssetId,
-    pageSize: body.pageSize,
-    pageTokenPresent: Boolean(body.pageToken)
-  });
-  const cacheKey = 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first');
-  let result = getCached(cacheKey);
-  const cacheHit = Boolean(result);
-  catalogDependenciesDebug('cache-check', { requestId, cacheHit });
-  if (result) result = { ...result, retryAfterMs: 0 };
-  else {
-    const send = (token) => fetch(url, {
-      method: 'POST', credentials: 'include', cache: 'no-store',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { 'x-csrf-token': token } : {}) },
+  const cached = catalogDependencyCache.get(assetId);
+  if (cached && Date.now() - cached.timestamp < CATALOG_DEPENDENCY_CACHE_TTL_MS) {
+    catalogDependenciesDebug('cache-hit', { requestId, assetId, dependencyCount: cached.result.results.length });
+    return { ...cached.result, cached: true };
+  }
+
+  const active = catalogDependencyRequests.get(assetId);
+  if (active) {
+    catalogDependenciesDebug('request-joined-inflight', { requestId, assetId });
+    return active;
+  }
+
+  const request = (async () => {
+    const endpoint = 'https://assetdelivery.roblox.com/v2/assets/batch';
+    const body = [{ assetId: Number(assetId), requestId: String(assetId) }];
+    const sendBatch = (csrfToken) => fetch(endpoint, {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...(csrfToken ? { 'x-csrf-token': csrfToken } : {})
+      },
       body: JSON.stringify(body)
     });
+
     try {
-      let response = await send(dependenciesCsrfToken);
-      const fresh = response.headers.get('x-csrf-token');
-      catalogDependenciesDebug('http-first-attempt', {
+      let batchResponse = await sendBatch(assetDeliveryCsrfToken);
+      const refreshedToken = batchResponse.headers.get('x-csrf-token');
+      catalogDependenciesDebug('assetdelivery-batch-response', {
         requestId,
-        status: response.status,
-        ok: response.ok,
-        csrfTokenWasCached: Boolean(dependenciesCsrfToken),
-        csrfHeaderReceived: Boolean(fresh),
-        contentType: response.headers.get('content-type') || ''
+        status: batchResponse.status,
+        ok: batchResponse.ok,
+        csrfTokenWasCached: Boolean(assetDeliveryCsrfToken),
+        csrfHeaderReceived: Boolean(refreshedToken)
       });
-      if (response.status === 403 && fresh) {
-        dependenciesCsrfToken = fresh;
-        response = await send(fresh);
-        catalogDependenciesDebug('http-csrf-retry', {
+
+      if (batchResponse.status === 403 && refreshedToken) {
+        assetDeliveryCsrfToken = refreshedToken;
+        batchResponse = await sendBatch(refreshedToken);
+        catalogDependenciesDebug('assetdelivery-csrf-retry', {
           requestId,
-          status: response.status,
-          ok: response.ok,
-          contentType: response.headers.get('content-type') || ''
+          status: batchResponse.status,
+          ok: batchResponse.ok
         });
       }
-      const payload = await response.json().catch((error) => {
-        catalogDependenciesDebug('http-json-parse-failed', {
+
+      const batchPayload = await batchResponse.json().catch(() => null);
+      if (!batchResponse.ok) {
+        const result = {
+          ok: false,
+          status: batchResponse.status,
+          message: getAssetDeliveryErrorMessage(batchResponse.status, batchPayload)
+        };
+        catalogDependenciesDebug('assetdelivery-batch-failed', {
           requestId,
-          status: response.status,
+          status: result.status,
+          message: result.message
+        });
+        return result;
+      }
+
+      const entries = Array.isArray(batchPayload)
+        ? batchPayload
+        : Array.isArray(batchPayload?.data) ? batchPayload.data : [];
+      const entry = entries.find((item) => String(item?.requestId) === String(assetId)) || entries[0];
+      const locations = Array.isArray(entry?.locations) ? entry.locations : [];
+      const assetLocation = locations.map((item) => item?.location)
+        .find((value) => typeof value === 'string' && isAllowedAssetDeliveryUrl(value));
+
+      if (!assetLocation) {
+        catalogDependenciesDebug('assetdelivery-location-missing', {
+          requestId,
+          payloadType: Array.isArray(batchPayload) ? 'array' : typeof batchPayload,
+          entryCount: entries.length,
+          firstEntryKeys: entry && typeof entry === 'object' ? Object.keys(entry) : []
+        });
+        return {
+          ok: false,
+          status: 404,
+          message: 'Roblox did not provide an accessible model file for this item.'
+        };
+      }
+
+      const assetResponse = await fetch(assetLocation, {
+        method: 'GET',
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'follow',
+        headers: { Accept: 'application/octet-stream, application/xml, text/xml, */*' }
+      });
+
+      if (!assetResponse.ok) {
+        const result = {
+          ok: false,
+          status: assetResponse.status,
+          message: getAssetDeliveryErrorMessage(assetResponse.status, null)
+        };
+        catalogDependenciesDebug('asset-file-http-failed', { requestId, status: result.status });
+        return result;
+      }
+
+      if (!isAllowedAssetDeliveryUrl(assetResponse.url || assetLocation)) {
+        return { ok: false, status: 403, message: 'Roblox redirected the model request to an unsupported host.' };
+      }
+
+      const contentLength = Number(assetResponse.headers.get('content-length'));
+      if (Number.isFinite(contentLength) && contentLength > CATALOG_DEPENDENCY_MAX_MODEL_BYTES) {
+        return { ok: false, status: 413, message: 'This model file is too large to scan.' };
+      }
+
+      const modelBuffer = await assetResponse.arrayBuffer();
+      if (!modelBuffer.byteLength || modelBuffer.byteLength > CATALOG_DEPENDENCY_MAX_MODEL_BYTES) {
+        return { ok: false, status: 413, message: 'This model file is empty or too large to scan.' };
+      }
+
+      let dependencies;
+      try {
+        dependencies = self.RoImprAssetDependencyParser.parse(modelBuffer);
+      } catch (error) {
+        catalogDependenciesDebug('model-parse-failed', {
+          requestId,
+          assetId,
+          modelBytes: modelBuffer.byteLength,
           errorName: error?.name || 'Error',
           errorMessage: error?.message || String(error)
         });
-        return null;
-      });
-      result = jsonResult(response, payload);
-      catalogDependenciesDebug('http-response', {
+        return {
+          ok: false,
+          status: 422,
+          message: error?.message || 'RoImproved could not parse this model file.'
+        };
+      }
+
+      const results = dependencies.slice(0, 150);
+      const result = {
+        ok: true,
+        status: 200,
+        results,
+        hasMore: false,
+        nextPageToken: '',
+        totalCount: dependencies.length,
+        truncated: dependencies.length > results.length
+      };
+      catalogDependenciesDebug('model-scan-complete', {
         requestId,
-        status: result.status,
-        ok: result.ok,
-        cached: false,
-        contentType: response.headers.get('content-type') || '',
-        rateLimitRemaining: result.rateLimitRemaining,
-        retryAfterMs: result.retryAfterMs,
-        payload: summarizeCatalogDependencyPayload(payload)
+        assetId,
+        modelBytes: modelBuffer.byteLength,
+        dependencyCount: dependencies.length,
+        returnedCount: results.length,
+        truncated: result.truncated,
+        types: results.reduce((counts, row) => {
+          counts[row.assetType] = (counts[row.assetType] || 0) + 1;
+          return counts;
+        }, {})
       });
-      if (result.ok) setCached(cacheKey, { ...result, retryAfterMs: 0 });
+      return result;
     } catch (error) {
-      catalogDependenciesDebug('http-fetch-threw', {
+      catalogDependenciesDebug('assetdelivery-request-threw', {
         requestId,
+        assetId,
         errorName: error?.name || 'Error',
         errorMessage: error?.message || String(error)
       });
-      return { ok: false, status: 0, message: 'Dependencies are unavailable right now.' };
+      return { ok: false, status: 0, message: 'The model file could not be downloaded right now.' };
     }
+  })();
+
+  catalogDependencyRequests.set(assetId, request);
+  try {
+    const result = await request;
+    if (result.ok) {
+      catalogDependencyCache.set(assetId, { timestamp: Date.now(), result });
+      while (catalogDependencyCache.size > 100) {
+        catalogDependencyCache.delete(catalogDependencyCache.keys().next().value);
+      }
+    }
+    return result;
+  } finally {
+    catalogDependencyRequests.delete(assetId);
   }
-
-  if (!result.ok) {
-    const errorSummary = summarizeCatalogDependencyPayload(result.payload);
-    catalogDependenciesDebug('api-returned-error', {
-      requestId,
-      status: result.status,
-      cached: cacheHit,
-      message: result.message || '',
-      validationErrors: errorSummary.validationErrors,
-      operationErrorCode: errorSummary.operationErrorCode,
-      operationErrorMessage: errorSummary.operationErrorMessage
-    });
-    const validationMessage = errorSummary.validationErrors.join(' | ').slice(0, 500);
-    const operationErrorCode = errorSummary.operationErrorCode;
-    const operationErrorMessage = errorSummary.operationErrorMessage;
-    const message = operationErrorCode === 'NotAuthorizedForOperation' &&
-      /feature is not enabled/i.test(operationErrorMessage)
-      ? 'Roblox has not enabled dependency inspection for this request.'
-      : result.status === 401
-        ? 'Sign in to Roblox to view dependencies.'
-        : result.status === 403
-          ? 'Roblox did not allow access to these dependencies.'
-          : result.status === 404
-            ? 'No dependency data is available for this item.'
-            : result.status === 429
-              ? 'Roblox is temporarily limiting requests. Try again shortly.'
-              : result.status === 400 && validationMessage
-                ? 'Roblox rejected the dependency request: ' + validationMessage
-                : 'Dependencies are unavailable right now.';
-    return { ok: false, status: result.status, message, retryAfterMs: result.retryAfterMs || 0 };
-  }
-
-  const payload = result.payload;
-  const payloadSummary = summarizeCatalogDependencyPayload(payload);
-
-  if (
-    !payload ||
-    typeof payload !== 'object' ||
-    Array.isArray(payload) ||
-    !Object.prototype.hasOwnProperty.call(payload, 'results') ||
-    (payload.results !== null && !Array.isArray(payload.results))
-  ) {
-    catalogDependenciesDebug('unexpected-payload-shape', {
-      requestId,
-      status: result.status,
-      cacheHit,
-      payload: payloadSummary
-    });
-    return {
-      ok: false,
-      status: result.status,
-      message: 'Roblox returned an unexpected dependency response.'
-    };
-  }
-
-  const dependencyResults = Array.isArray(payload.results) ? payload.results : [];
-  const nextPageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken.length <= 4096
-    ? payload.nextPageToken
-    : '';
-  const output = {
-    ok: true,
-    status: result.status,
-    results: dependencyResults.slice(0, 100),
-    hasMore: payload.hasMore === true && Boolean(nextPageToken),
-    nextPageToken,
-    sourceAssetVersionNumber: Number.isSafeInteger(payload.sourceAssetVersionNumber)
-      ? payload.sourceAssetVersionNumber
-      : null
-  };
-  catalogDependenciesDebug('api-result-ready', {
-    requestId,
-    cacheHit,
-    status: output.status,
-    dependencyCount: output.results.length,
-    hasMore: output.hasMore,
-    nextPageTokenPresent: Boolean(output.nextPageToken),
-    sourceAssetVersionNumber: output.sourceAssetVersionNumber,
-    firstResults: output.results.slice(0, 5)
-  });
-  return output;
 }
 
 async function fetchFriendRequestCount() {
