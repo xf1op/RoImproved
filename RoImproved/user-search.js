@@ -59,7 +59,7 @@
 
     const style = document.createElement('style');
     style.id = STYLE_ID;
-    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}]>.avatar-card-container:not(.RoImpr-friend-swap){display:none!important}li[${FRIEND_BANNED_MARK}] .RoImpr-swap-banned{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
+    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}]>.avatar-card-container:not(.RoImpr-friend-swap){display:none!important}li[${FRIEND_BANNED_MARK}] .RoImpr-swap-banned{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"]{display:flex;align-items:center;justify-content:center;background:var(--color-surface-300,#393b42);color:var(--color-content-muted,#c4c5ca);font-size:12px;font-weight:600;line-height:16px;text-align:center}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable{display:block;padding:4px}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable[hidden]{display:none}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"] img{display:none}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -263,8 +263,7 @@
       const fullAvatarUrl = isTrustedImage(result?.fullAvatarUrl) ? result.fullAvatarUrl : '';
       const iconUrl = [result?.iconUrl, headshotUrl, result?.imageUrl, fullAvatarUrl].find(isTrustedImage) || '';
       if (!result?.ok || !iconUrl) {
-        if (preferGenerated && result?.message) console.warn('[RoImproved] Generated thumbnail unavailable:', result.message);
-        return null;
+          return null;
       }
       return {
         imageUrl: iconUrl,
@@ -681,6 +680,21 @@
 
   const swapIsApplied = (card, userId) => swapOf(card)?.dataset.userId === userId && card.getAttribute(FRIEND_BANNED_MARK) === userId;
 
+  function setFriendThumbnailUnavailable(image, unavailable) {
+    const frame = image?.closest('.avatar-card-image');
+    if (!frame) return;
+    if (unavailable) {
+      image.removeAttribute('src');
+      image.removeAttribute('srcset');
+      image.alt = '';
+      frame.dataset.roimprUnavailable = 'true';
+    } else {
+      delete frame.dataset.roimprUnavailable;
+    }
+    const label = frame.querySelector('.RoImpr-friend-thumbnail-unavailable');
+    if (label) label.hidden = !unavailable;
+  }
+
   // A deleted/banned friend is shown as our own card. Roblox's card stays untouched (only hidden by CSS),
   // so React never sees a changed node.
   function applyBannedFriendCard(card, details) {
@@ -702,21 +716,29 @@
       swap.className = `${SWAP_CLASS} avatar-card-container`;
       swap.dataset.userId = userId;
       swap.innerHTML = '<div class="avatar-card-content"><div class="avatar avatar-card-fullbody">' +
-        '<a class="avatar-card-link" target="_blank" rel="noopener noreferrer"><span class="thumbnail-2d-container avatar-card-image"><img alt="" loading="lazy" decoding="async"></span></a>' +
+        '<a class="avatar-card-link" target="_blank" rel="noopener noreferrer"><span class="thumbnail-2d-container avatar-card-image"><img alt="" loading="lazy" decoding="async"><span class="RoImpr-friend-thumbnail-unavailable" hidden>Unavailable</span></span></a>' +
         '<div class="avatar-status"></div></div><div class="avatar-card-caption"><span><div class="avatar-name-container">' +
         '<a class="text-overflow avatar-name" target="_blank" rel="noopener noreferrer"></a></div>' +
         '<div class="avatar-card-label RoImpr-swap-username"></div><div class="avatar-card-label RoImpr-swap-banned">BANNED</div></span></div></div>';
       const image = swap.querySelector('img');
       image.addEventListener('error', async () => {
         const failedUrl = image.currentSrc || image.src || '';
+        image.removeAttribute('src');
         const attempts = Number(image.dataset.fallbackAttempts || 0);
-        if (attempts >= 2) return;
+        if (attempts >= 2) {
+          setFriendThumbnailUnavailable(image, true);
+          return;
+        }
         image.dataset.fallbackAttempts = String(attempts + 1);
         const fallback = await requestUserThumbnail(userId, true, failedUrl ? [failedUrl] : []);
-        if (fallback && image.isConnected) {
-          applyIconHeadCrop(image, fallback.iconType, fallback.source);
-          image.src = fallback.imageUrl;
+        if (!image.isConnected) return;
+        if (!fallback?.imageUrl) {
+          setFriendThumbnailUnavailable(image, true);
+          return;
         }
+        applyIconHeadCrop(image, fallback.iconType, fallback.source);
+        setFriendThumbnailUnavailable(image, false);
+        image.src = fallback.imageUrl;
       });
       card.appendChild(swap);
     }
@@ -726,10 +748,11 @@
     nameLink.textContent = displayName;
     swap.querySelector('.RoImpr-swap-username').textContent = `@${username}`;
     const image = swap.querySelector('img');
-    image.alt = `${displayName} profile picture`;
+    image.alt = '';
     const cachedThumbnail = userThumbnailCache.get(userId);
     if (cachedThumbnail?.imageUrl && image.getAttribute('src') !== cachedThumbnail.imageUrl) {
       applyIconHeadCrop(image, cachedThumbnail.iconType || 'AvatarHeadshot', cachedThumbnail.source);
+      setFriendThumbnailUnavailable(image, false);
       image.src = cachedThumbnail.imageUrl;
     }
     card.setAttribute(FRIEND_BANNED_MARK, userId);
@@ -743,9 +766,14 @@
       if (!image.isConnected || image.dataset.roimprLazyRequest === 'true' || image.getAttribute('src')) return;
       image.dataset.roimprLazyRequest = 'true';
       const thumbnail = await requestUserThumbnail(userId, true);
-      if (!thumbnail?.imageUrl || !image.isConnected) return;
+      if (!image.isConnected) return;
+      if (!thumbnail?.imageUrl) {
+        setFriendThumbnailUnavailable(image, true);
+        return;
+      }
       const cached = cacheUserThumbnail(userId, thumbnail.imageUrl, thumbnail.source, thumbnail.iconType);
       applyIconHeadCrop(image, cached.iconType || 'AvatarHeadshot', cached.source);
+      setFriendThumbnailUnavailable(image, false);
       image.src = cached.imageUrl;
     };
     if (!('IntersectionObserver' in window)) { void load(); return; }
