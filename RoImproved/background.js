@@ -1586,10 +1586,9 @@ async function fetchCatalogAssetName(assetId) {
 
 async function fetchCatalogAssetNames(message) {
   const requestedIds = Array.isArray(message?.assetIds) ? message.assetIds : [];
-  const assetIds = [...new Set(requestedIds
+  const assetIds = [...new Set(requestedIds.slice(0, 150)
     .map(validUserId)
-    .filter((id) => id && Number.isSafeInteger(Number(id))))]
-    .slice(0, 150);
+    .filter((id) => id && Number.isSafeInteger(Number(id))))];
 
   if (!assetIds.length) {
     return { ok: false, status: 400, message: 'No valid dependency asset IDs were provided.' };
