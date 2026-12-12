@@ -6,6 +6,7 @@
   const PANEL_ID = 'RoImpr-item-dependencies-panel';
   const STYLE_ID = 'RoImpr-item-dependencies-style';
   const REQUEST_TYPE = 'ROIMPR_ITEM_DEPENDENCIES';
+  const ASSET_NAMES_REQUEST_TYPE = 'ROIMPR_ASSET_NAMES';
   const CATALOG_DEPENDENCIES_DEBUG = true;
   let debugSequence = 0;
   let lastMissingAnchorAssetId = '';
@@ -54,6 +55,8 @@
   // Thumbnail cache
   let thumbnailUrls = new Map();
   let thumbnailStates = new Map();
+  let assetNames = new Map();
+  let assetNameStates = new Map();
 
   function currentAssetId() {
     const path = location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
@@ -71,24 +74,24 @@
       '#' + ROOT_ID + ' .RoImpr-deps-button:hover,#' + ROOT_ID + ' .RoImpr-deps-button[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.26));}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}' +
-      '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(360px,calc(100vw - 32px));max-height:390px;overflow:auto;padding:12px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);box-shadow:0 8px 24px rgba(0,0,0,.24);font:inherit;}' +
+      '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(880px,calc(100vw - 32px));max-height:min(72vh,720px);overflow:auto;box-sizing:border-box;padding:12px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);box-shadow:0 8px 24px rgba(0,0,0,.24);font:inherit;}' +
       '#' + PANEL_ID + '[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px;font-weight:600;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status{padding:8px 2px;color:var(--color-content-muted,#b8b8bd);font-size:13px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status[hidden],#' + PANEL_ID + ' .RoImpr-deps-retry[hidden],#' + PANEL_ID + ' .RoImpr-deps-more[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-group{margin:8px 0 12px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-group-title{margin:0 0 5px;color:var(--color-content-muted,#b8b8bd);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-list{display:grid;gap:2px;margin:0;padding:0;list-style:none;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:5px 7px;border-radius:var(--radius-small,4px);font-size:12px;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none;align-items:start;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:8px 6px 10px;border-radius:var(--radius-small,4px);font-size:12px;text-align:center;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-row:nth-child(odd){background:var(--color-state-rest,rgba(255,255,255,.035));}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-id{color:var(--color-content-muted,#b8b8bd);font-variant-numeric:tabular-nums;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-thumb-wrap{position:relative;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border-radius:6px;background:var(--color-surface-300,rgba(128,128,128,.15));}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-thumb{display:block;width:100%;height:100%;object-fit:contain;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-id{color:var(--color-content-muted,#b8b8bd);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb-wrap{position:relative;display:grid;place-items:center;flex:0 0 150px;width:150px;height:150px;max-width:100%;overflow:hidden;border-radius:8px;background:var(--color-surface-300,rgba(128,128,128,.15));}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb{display:block;width:150px;height:150px;max-width:100%;object-fit:contain;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-thumb[hidden]{display:none;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder{padding:3px;color:var(--color-content-muted,#aaa);font-size:9px;text-align:center;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder{padding:8px;color:var(--color-content-muted,#aaa);font-size:11px;text-align:center;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder[hidden]{display:none;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-info{display:grid;gap:4px;min-width:0;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-type{font-weight:600;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-info{display:grid;gap:5px;width:100%;min-width:0;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-name{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-actions{display:flex;gap:8px;margin-top:8px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action{padding:6px 9px;border-radius:var(--radius-small,4px);font:inherit;font-size:12px;cursor:pointer;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action[disabled]{opacity:.55;cursor:default;}' +
@@ -152,7 +155,9 @@
       if (type) break;
     }
     if (!type) type = 'Other';
-    return { id, type, key: type + ':' + id };
+    const nameCandidates = [value.name, value.assetName, value.childAssetName, value.dependency?.name, value.asset?.name];
+    const name = nameCandidates.find(candidate => typeof candidate === 'string' && candidate.trim())?.trim() || '';
+    return { id, type, name, key: type + ':' + id };
   }
 
   function normalizeRows(resultRows) {
@@ -307,6 +312,51 @@
     }
   }
 
+  async function loadAssetNames(entries) {
+    for (const entry of entries) {
+      if (entry.name) {
+        assetNames.set(entry.id, entry.name);
+        assetNameStates.set(entry.id, 'loaded');
+      }
+    }
+
+    const ids = [...new Set(entries.map(entry => entry.id))]
+      .filter(id => !assetNameStates.has(id));
+    if (!ids.length) return;
+
+    const revision = routeRevision;
+    const requestedAssetId = assetId;
+    for (const id of ids) assetNameStates.set(id, 'loading');
+    render();
+
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: ASSET_NAMES_REQUEST_TYPE,
+        assetIds: ids
+      });
+
+      if (revision !== routeRevision || requestedAssetId !== assetId) return;
+      const names = response?.ok === true && response.names && typeof response.names === 'object'
+        ? response.names
+        : {};
+
+      for (const id of ids) {
+        const name = typeof names[id] === 'string' ? names[id].trim() : '';
+        if (name) {
+          assetNames.set(id, name);
+          assetNameStates.set(id, 'loaded');
+        } else {
+          assetNameStates.set(id, 'missing');
+        }
+      }
+    } catch {
+      if (revision !== routeRevision || requestedAssetId !== assetId) return;
+      for (const id of ids) assetNameStates.set(id, 'missing');
+    }
+
+    if (revision === routeRevision && requestedAssetId === assetId) render();
+  }
+
   function createThumbnail(entry) {
     const wrapper = createElement('div', 'RoImpr-deps-thumb-wrap');
     const image = document.createElement('img');
@@ -399,9 +449,11 @@
       for (const entry of entries) {
         const li = createElement('li', 'RoImpr-deps-row');
         const info = createElement('div', 'RoImpr-deps-info');
+        const name = entry.name || assetNames.get(entry.id) ||
+          (assetNameStates.get(entry.id) === 'loading' ? 'Loading asset name…' : 'Asset name unavailable');
         info.append(
-          createElement('span', 'RoImpr-deps-type', type),
-          createElement('span', 'RoImpr-deps-id', '#' + entry.id)
+          createElement('span', 'RoImpr-deps-name', name),
+          createElement('span', 'RoImpr-deps-id', 'ID: ' + entry.id)
         );
         li.append(createThumbnail(entry), info);
         ul.appendChild(li);
@@ -568,8 +620,11 @@
     });
     render();
 
-    // Fetch thumbnails for newly discovered dependencies.
-    if (addedRows.length) loadThumbnails(addedRows);
+    // Fetch previews and display names for newly discovered dependencies.
+    if (addedRows.length) {
+      loadThumbnails(addedRows);
+      loadAssetNames(addedRows);
+    }
   }
 
   function createRoot(report) {
@@ -707,6 +762,8 @@
       // Clear previous catalog item's thumbnails.
       thumbnailUrls.clear();
       thumbnailStates.clear();
+      assetNames.clear();
+      assetNameStates.clear();
     }
     if (assetId) mount();
   }
