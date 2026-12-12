@@ -158,7 +158,7 @@
       this.position = offset * 8;
     }
     read(count) {
-      if (!Number.isInteger(count) || count < 0 || count > 24) {
+      if (!Number.isInteger(count) || count < 0 || count > 32) {
         throw new Error('Invalid Zstandard bit count.');
       }
       if (this.position + count > this.bytes.length * 8) {
@@ -189,7 +189,7 @@
       this.position = (bytes.length - 1) * 8 + marker - 1;
     }
     read(count) {
-      if (!Number.isInteger(count) || count < 0 || count > 24 || this.position - count + 1 < 0) {
+      if (!Number.isInteger(count) || count < 0 || count > 32 || this.position - count + 1 < 0) {
         throw new Error('Truncated Zstandard reverse bitstream.');
       }
       let value = 0;
@@ -201,7 +201,7 @@
       return value;
     }
     readPadded(count) {
-      if (!Number.isInteger(count) || count < 0 || count > 24) {
+      if (!Number.isInteger(count) || count < 0 || count > 32) {
         throw new Error('Invalid Zstandard bit count.');
       }
       const available = Math.min(count, Math.max(0, this.remaining));
@@ -313,8 +313,11 @@
       }
     }
 
-    if (position !== 0 || symbols.some(value => value === undefined)) {
+    if (position !== 0) {
       throw new Error('Could not construct the Zstandard FSE table.');
+    }
+    for (let i = 0; i < symbols.length; i++) {
+      if (symbols[i] === undefined) throw new Error('Could not construct the Zstandard FSE table.');
     }
 
     const entries = new Array(size);
