@@ -1493,6 +1493,45 @@ function getAssetDeliveryErrorMessage(status, payload) {
   return apiMessage || 'Roblox could not provide this item’s model file.';
 }
 
+async function readCatalogAssetBody(response, maximumBytes) {
+  const reader = response.body?.getReader?.();
+  if (!reader) {
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > maximumBytes) {
+      throw new RangeError('This model file exceeds the scan size limit.');
+    }
+    return buffer;
+  }
+
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+      if (!(result.value instanceof Uint8Array)) {
+        throw new TypeError('Roblox returned an invalid model stream.');
+      }
+      totalBytes += result.value.byteLength;
+      if (totalBytes > maximumBytes) {
+        try { await reader.cancel(); } catch {}
+        throw new RangeError('This model file exceeds the scan size limit.');
+      }
+      chunks.push(result.value);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+
+  const output = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return output.buffer;
+}
+
 async function fetchCatalogItemDependencies(message) {
   const requestId = typeof message?.debugRequestId === 'string' && /^cd-[a-z0-9-]{1,80}$/i.test(message.debugRequestId)
     ? message.debugRequestId
@@ -1623,7 +1662,7 @@ async function fetchCatalogItemDependencies(message) {
         return { ok: false, status: 413, message: 'This model file is too large to scan.' };
       }
 
-      const modelBuffer = await assetResponse.arrayBuffer();
+      const modelBuffer = await readCatalogAssetBody(assetResponse, CATALOG_DEPENDENCY_MAX_MODEL_BYTES);
       if (!modelBuffer.byteLength || modelBuffer.byteLength > CATALOG_DEPENDENCY_MAX_MODEL_BYTES) {
         return { ok: false, status: 413, message: 'This model file is empty or too large to scan.' };
       }
@@ -1676,7 +1715,12 @@ async function fetchCatalogItemDependencies(message) {
         errorName: error?.name || 'Error',
         errorMessage: error?.message || String(error)
       });
-      return { ok: false, status: 0, message: 'The model file could not be downloaded right now.' };
+      const sizeLimit = error instanceof RangeError && /scan size limit/i.test(error.message || '');
+      return {
+        ok: false,
+        status: sizeLimit ? 413 : 0,
+        message: sizeLimit ? 'This model file is too large to scan.' : 'The model file could not be downloaded right now.'
+      };
     }
   })();
 
