@@ -6,6 +6,21 @@
   const PANEL_ID = 'RoImpr-item-dependencies-panel';
   const STYLE_ID = 'RoImpr-item-dependencies-style';
   const REQUEST_TYPE = 'ROIMPR_ITEM_DEPENDENCIES';
+  const CATALOG_DEPENDENCIES_DEBUG = true;
+  let debugSequence = 0;
+  let lastMissingAnchorAssetId = '';
+
+  function catalogDependenciesDebug(stage, details = {}) {
+    if (!CATALOG_DEPENDENCIES_DEBUG) return;
+    try {
+      console.debug('[RoImproved:CatalogDependencies:page]', stage, details);
+    } catch {}
+  }
+
+  function createDebugRequestId() {
+    debugSequence += 1;
+    return 'cd-' + Date.now().toString(36) + '-' + debugSequence.toString(36);
+  }
   const TYPE_ORDER = ['Mesh', 'Texture', 'Sound', 'Effects', 'Animation', 'Model', 'Script', 'Other'];
   const NUMERIC_TYPES = Object.freeze({
     1: 'Texture',
@@ -141,8 +156,29 @@
   }
 
   function normalizeRows(resultRows) {
-    if (!Array.isArray(resultRows)) return [];
-    return resultRows.map(dependencyRow).filter(Boolean);
+    if (!Array.isArray(resultRows)) {
+      catalogDependenciesDebug('normalizer-invalid-input', {
+        inputType: resultRows === null ? 'null' : typeof resultRows
+      });
+      return [];
+    }
+    const normalized = resultRows.map(dependencyRow).filter(Boolean);
+    catalogDependenciesDebug('normalizer-summary', {
+      rawCount: resultRows.length,
+      normalizedCount: normalized.length,
+      droppedCount: resultRows.length - normalized.length,
+      typeCounts: normalized.reduce((counts, row) => {
+        counts[row.type] = (counts[row.type] || 0) + 1;
+        return counts;
+      }, {})
+    });
+    if (resultRows.length && !normalized.length) {
+      catalogDependenciesDebug('normalizer-dropped-every-entry', {
+        sampleCount: Math.min(resultRows.length, 10),
+        rawEntries: resultRows.slice(0, 10)
+      });
+    }
+    return normalized;
   }
 
   // --------------------------------------------------
@@ -165,6 +201,10 @@
     const ids = [...new Set(entries.map(entry => entry.id))]
       .filter(id => !thumbnailStates.has(id));
 
+    catalogDependenciesDebug('thumbnail-loading-start', {
+      entryCount: entries.length,
+      uniqueUncachedIds: ids.length
+    });
     if (!ids.length) return;
 
     const revision = routeRevision;
@@ -195,12 +235,28 @@
             { method: 'GET', credentials: 'omit', headers: { Accept: 'application/json' } }
           );
 
+          catalogDependenciesDebug('thumbnail-http-response', {
+            status: response.status,
+            ok: response.ok,
+            requestedCount: pending.length,
+            contentType: response.headers.get('content-type') || ''
+          });
           if (!response.ok) {
             throw new Error('Thumbnail request failed: ' + response.status);
           }
 
           const result = await response.json();
           const items = Array.isArray(result.data) ? result.data : [];
+          catalogDependenciesDebug('thumbnail-payload-summary', {
+            topLevelKeys: result && typeof result === 'object' ? Object.keys(result) : [],
+            dataCount: items.length,
+            imageUrlCount: items.filter(item => validThumbnailUrl(item?.imageUrl)).length,
+            states: items.reduce((counts, item) => {
+              const state = String(item?.state ?? 'missing');
+              counts[state] = (counts[state] || 0) + 1;
+              return counts;
+            }, {})
+          });
           const results = new Map(items.map(item => [String(item.targetId), item]));
           const retry = [];
 
@@ -221,6 +277,12 @@
           pending = retry;
 
         } catch (error) {
+          catalogDependenciesDebug('thumbnail-attempt-failed', {
+            attempt: attempt + 1,
+            maxAttempts: THUMBNAIL_RETRIES + 1,
+            errorName: error?.name || 'Error',
+            errorMessage: error?.message || String(error)
+          });
           if (attempt === THUMBNAIL_RETRIES) {
             for (const id of pending) {
               thumbnailStates.set(id, 'missing');
@@ -295,9 +357,23 @@
     if (!root) return;
     const button = root.querySelector('button');
     const panel = root.querySelector('#' + PANEL_ID);
-    if (!button || !panel) return;
+    if (!button || !panel) {
+      catalogDependenciesDebug('toggle-missing-elements', {
+        hasRoot: Boolean(root),
+        hasButton: Boolean(button),
+        hasPanel: Boolean(panel)
+      });
+      return;
+    }
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
+    catalogDependenciesDebug('dropdown-toggle', {
+      open,
+      assetId,
+      loaded,
+      loading,
+      rowCount: rows.length
+    });
     if (open && !loaded && !loading) loadPage('');
   }
 
@@ -344,6 +420,17 @@
     more.hidden = !hasMore || Boolean(errorMessage);
     more.disabled = loading;
     more.textContent = loading ? 'Loading…' : 'Load more';
+    catalogDependenciesDebug('render', {
+      assetId,
+      rowCount: rows.length,
+      groupCounts: Object.fromEntries([...groups.entries()].map(([type, entries]) => [type, entries.length]).filter(([, count]) => count > 0)),
+      loading,
+      loaded,
+      hasMore,
+      hasError: Boolean(errorMessage),
+      panelConnected: panel.isConnected,
+      panelHidden: panel.hidden
+    });
   }
 
   async function loadPage(pageToken) {
@@ -355,25 +442,64 @@
 
     const revision = routeRevision;
     const requestedAssetId = assetId;
+    const debugRequestId = createDebugRequestId();
     let response = null;
     let requestError = '';
 
+    catalogDependenciesDebug('request-send', {
+      requestId: debugRequestId,
+      assetId: requestedAssetId,
+      pageTokenPresent: Boolean(pageToken),
+      pageTokenLength: pageToken ? pageToken.length : 0,
+      routeRevision: revision
+    });
     try {
       response = await chrome.runtime.sendMessage({
         type: REQUEST_TYPE,
         assetId: requestedAssetId,
+        debugRequestId,
         ...(pageToken ? { pageToken } : {})
       });
+      catalogDependenciesDebug('message-response-received', {
+        requestId: debugRequestId,
+        responseType: response === null ? 'null' : Array.isArray(response) ? 'array' : typeof response,
+        responseKeys: response && typeof response === 'object' ? Object.keys(response) : [],
+        ok: response?.ok,
+        status: response?.status,
+        resultsType: Array.isArray(response?.results) ? 'array' : typeof response?.results,
+        resultCount: Array.isArray(response?.results) ? response.results.length : null,
+        hasMore: response?.hasMore === true,
+        firstResults: Array.isArray(response?.results) ? response.results.slice(0, 5) : null,
+        message: response?.message || ''
+      });
     } catch (error) {
-  requestError = error?.message || String(error);
-  console.error('[RoImpr] Dependency request error:', error);
-}
+      requestError = error?.message || String(error);
+      catalogDependenciesDebug('message-send-rejected', {
+        requestId: debugRequestId,
+        errorName: error?.name || 'Error',
+        errorMessage: requestError
+      });
+      console.error('[RoImpr] Dependency request error:', error);
+    }
 
-    if (revision !== routeRevision || requestedAssetId !== assetId) return;
+    if (revision !== routeRevision || requestedAssetId !== assetId) {
+      catalogDependenciesDebug('response-discarded-stale-route', {
+        requestId: debugRequestId,
+        requestedAssetId,
+        currentAssetId: assetId,
+        requestRevision: revision,
+        currentRevision: routeRevision
+      });
+      return;
+    }
     loading = false;
     loaded = true;
     if (!response || typeof response !== 'object') {
-      console.error('[RoImpr] Dependency request returned no response:', requestError || response);
+      catalogDependenciesDebug('message-response-invalid', {
+        requestId: debugRequestId,
+        requestError,
+        response
+      });
       errorMessage = requestError || 'The extension did not return a dependency response.';
       hasMore = Boolean(nextPageToken);
       render();
@@ -382,6 +508,12 @@
 
     if (response.ok !== true) {
       const status = Number(response.status) || 0;
+      catalogDependenciesDebug('message-response-not-ok', {
+        requestId: debugRequestId,
+        status,
+        message: response.message || '',
+        responseKeys: Object.keys(response)
+      });
       errorMessage = response.message ||
         (status ? 'Roblox returned an HTTP ' + status + ' response.' : 'The dependency request failed.');
       hasMore = Boolean(nextPageToken);
@@ -390,7 +522,8 @@
     }
 
     if (!Array.isArray(response.results)) {
-      console.error('[RoImpr] Invalid dependency response shape:', {
+      catalogDependenciesDebug('message-response-invalid-results', {
+        requestId: debugRequestId,
         status: response.status,
         keys: Object.keys(response),
         resultsType: typeof response.results
@@ -401,6 +534,11 @@
       return;
     }
 
+    catalogDependenciesDebug('raw-results-received', {
+      requestId: debugRequestId,
+      rawCount: response.results.length,
+      firstResults: response.results.slice(0, 10)
+    });
     const incoming = normalizeRows(response.results);
     const addedRows = [];
 
@@ -414,6 +552,20 @@
     hasMore = response.hasMore === true && typeof response.nextPageToken === 'string' && response.nextPageToken.length > 0;
     nextPageToken = hasMore ? response.nextPageToken : '';
     retryToken = '';
+    catalogDependenciesDebug('page-accepted', {
+      requestId: debugRequestId,
+      rawCount: response.results.length,
+      normalizedCount: incoming.length,
+      addedCount: addedRows.length,
+      duplicateCount: incoming.length - addedRows.length,
+      totalUniqueRows: rows.length,
+      hasMore,
+      nextPageTokenPresent: Boolean(nextPageToken),
+      categoryCounts: rows.reduce((counts, row) => {
+        counts[row.type] = (counts[row.type] || 0) + 1;
+        return counts;
+      }, {})
+    });
     render();
 
     // Fetch thumbnails for newly discovered dependencies.
@@ -440,7 +592,12 @@
     button.append(icon, createElement('span', '', 'Dependencies'));
     button.addEventListener('click', () => {
       const panel = wrapper.querySelector('#' + PANEL_ID);
-      setOpen(panel.hidden);
+      catalogDependenciesDebug('button-click', {
+        assetId,
+        panelFound: Boolean(panel),
+        currentlyHidden: panel?.hidden ?? null
+      });
+      if (panel) setOpen(panel.hidden);
     });
 
     const panel = createElement('div');
@@ -477,13 +634,35 @@
     document.querySelector('#item-container h1, .item-details-info-header h1, main h1, h1');
 
   function mount() {
-    if (!assetId) return false;
+    if (!assetId) {
+      catalogDependenciesDebug('mount-skipped-no-catalog-asset');
+      return false;
+    }
     const report = findAnchor();
-    if (!report || !report.parentElement) return false;
+    if (!report || !report.parentElement) {
+      if (lastMissingAnchorAssetId !== assetId) {
+        lastMissingAnchorAssetId = assetId;
+        catalogDependenciesDebug('mount-waiting-for-report-anchor', {
+          assetId,
+          readyState: document.readyState,
+          url: location.href,
+          hasDocumentElement: Boolean(document.documentElement)
+        });
+      }
+      return false;
+    }
+    lastMissingAnchorAssetId = '';
     if (root?.isConnected && reportNode === report && root.dataset.assetId === assetId) return true;
     root?.remove();
     reportNode = report;
     root = createRoot(report);
+    catalogDependenciesDebug('mount-complete', {
+      assetId,
+      anchorTag: report.tagName,
+      anchorClass: typeof report.className === 'string' ? report.className : '',
+      anchorTestId: report.getAttribute('data-testid') || '',
+      rootConnected: root.isConnected
+    });
     render();
     return true;
   }
@@ -506,6 +685,11 @@
   function checkRoute() {
     const nextId = currentAssetId();
     if (nextId !== assetId) {
+      catalogDependenciesDebug('route-change', {
+        previousAssetId: assetId,
+        nextAssetId: nextId,
+        path: location.pathname
+      });
       routeRevision++;
       assetId = nextId;
       root?.remove();
@@ -547,5 +731,13 @@
     observer = new MutationObserver(scheduleMount);
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
+  catalogDependenciesDebug('script-initialized', {
+    build: 'catalog-dependencies-debug-2026-12-12',
+    url: location.href,
+    path: location.pathname,
+    readyState: document.readyState,
+    runtimeIdAvailable: Boolean(chrome?.runtime?.id),
+    sendMessageAvailable: typeof chrome?.runtime?.sendMessage === 'function'
+  });
   checkRoute();
 })();
