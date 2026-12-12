@@ -732,7 +732,7 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
   catalogDependenciesDebug('script-initialized', {
-    build: 'catalog-dependencies-debug-2026-12-12',
+    build: 'catalog-dependencies-assetdelivery-2026-12-12',
     url: location.href,
     path: location.pathname,
     readyState: document.readyState,
