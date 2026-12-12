@@ -153,7 +153,6 @@
 
   function decodeChunk(compressed, outputSize) {
     if (outputSize > MAX_CHUNK_BYTES) throw new Error('Roblox model chunk is too large.');
-    if (compressed.length === outputSize) return compressed;
     if (compressed.length >= 4 &&
         compressed[0] === 0x28 && compressed[1] === 0xb5 &&
         compressed[2] === 0x2f && compressed[3] === 0xfd) {
@@ -264,7 +263,7 @@
     }
     const bytes = new Uint8Array(buffer);
     const prefix = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 256)));
-    if (prefix.startsWith('<roblox') || prefix.startsWith('\uFEFF<roblox')) {
+    if (prefix.includes('<roblox')) {
       const text = new TextDecoder().decode(bytes);
       return parseXml(text);
     }
