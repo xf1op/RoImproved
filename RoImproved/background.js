@@ -1535,7 +1535,7 @@ async function fetchCatalogItemDependencies(message) {
   return {
     ok: true,
     status: result.status,
-    results: payload.results.slice(0, 100),
+    results: dependencyResults.slice(0, 100),
     hasMore: payload.hasMore === true && Boolean(nextPageToken),
     nextPageToken,
     sourceAssetVersionNumber: Number.isSafeInteger(payload.sourceAssetVersionNumber)
