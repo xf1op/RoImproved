@@ -10,9 +10,10 @@
     1: 'Texture',
     3: 'Sound',
     4: 'Mesh',
-    8: 'Model',
-    11: 'Texture',
-    17: 'Animation'
+    10: 'Model',
+    13: 'Texture',
+    24: 'Animation',
+    40: 'Mesh'
   });
 
   let assetId = '';
@@ -42,11 +43,10 @@
     style.id = STYLE_ID;
     style.textContent =
       '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;}' +
-      '#' + ROOT_ID + ' .' + 'item-report-button-action' + '{font:inherit;}' +
+      '#' + ROOT_ID + ' .item-report-button-action{font:inherit;}' +
       '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(360px,calc(100vw - 32px));max-height:390px;overflow:auto;padding:12px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);box-shadow:0 8px 24px rgba(0,0,0,.24);font:inherit;}' +
       '#' + PANEL_ID + '[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px;font-weight:600;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-close{padding:3px 6px;color:var(--color-content-muted,#b8b8bd);font:inherit;background:transparent;border:0;cursor:pointer;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status{padding:8px 2px;color:var(--color-content-muted,#b8b8bd);font-size:13px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status[hidden],#' + PANEL_ID + ' .RoImpr-deps-retry[hidden],#' + PANEL_ID + ' .RoImpr-deps-more[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-group{margin:8px 0 12px;}' +
@@ -149,7 +149,6 @@
     const list = panel.querySelector('.RoImpr-deps-groups');
     const more = panel.querySelector('.RoImpr-deps-more');
     const retry = panel.querySelector('.RoImpr-deps-retry');
-    const close = panel.querySelector('.RoImpr-deps-close');
     const groups = new Map(TYPE_ORDER.map((type) => [type, []]));
 
     for (const row of rows) {
@@ -184,7 +183,6 @@
     more.hidden = !hasMore || Boolean(errorMessage);
     more.disabled = loading;
     more.textContent = loading ? 'Loading…' : 'Load more';
-    close.setAttribute('aria-label', 'Close dependencies');
   }
 
   async function loadPage(pageToken) {
@@ -229,7 +227,7 @@
 
   function createRoot(report) {
     installStyles();
-    const wrapper = createElement('div', 'item-report-button');
+    const wrapper = createElement('div', 'RoImpr-item-dependencies-anchor');
     wrapper.id = ROOT_ID;
     wrapper.dataset.assetId = assetId;
     wrapper.style.position = 'relative';
@@ -253,10 +251,6 @@
 
     const header = createElement('div', 'RoImpr-deps-header');
     header.appendChild(createElement('span', '', 'Dependencies'));
-    const close = createElement('button', 'RoImpr-deps-close', 'Close');
-    close.type = 'button';
-    close.addEventListener('click', () => setOpen(false));
-    header.appendChild(close);
 
     const status = createElement('div', 'RoImpr-deps-status');
     status.hidden = true;
@@ -287,6 +281,7 @@
     root?.remove();
     reportNode = report;
     root = createRoot(report);
+    render();
     return true;
   }
 
