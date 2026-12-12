@@ -1469,6 +1469,20 @@ function summarizeCatalogDependencyPayload(payload) {
   try {
     sample = results ? JSON.stringify(results.slice(0, 5), null, 2).slice(0, 8000) : '';
   } catch {}
+  const validationErrors = [];
+  if (Array.isArray(payload?.errors)) {
+    for (const entry of payload.errors) {
+      if (typeof entry?.message === 'string') validationErrors.push(entry.message);
+    }
+  } else if (payload?.errors && typeof payload.errors === 'object') {
+    for (const [field, messages] of Object.entries(payload.errors)) {
+      if (Array.isArray(messages)) {
+        for (const message of messages) {
+          if (typeof message === 'string') validationErrors.push(field + ': ' + message);
+        }
+      }
+    }
+  }
   return {
     payloadType: payload === null ? 'null' : Array.isArray(payload) ? 'array' : typeof payload,
     payloadKeys: payload && typeof payload === 'object' && !Array.isArray(payload) ? Object.keys(payload) : [],
@@ -1478,7 +1492,8 @@ function summarizeCatalogDependencyPayload(payload) {
     resultsSample: sample,
     hasMore: payload?.hasMore,
     nextPageTokenPresent: typeof payload?.nextPageToken === 'string' && payload.nextPageToken.length > 0,
-    sourceAssetVersionNumber: payload?.sourceAssetVersionNumber
+    sourceAssetVersionNumber: payload?.sourceAssetVersionNumber,
+    validationErrors: validationErrors.slice(0, 12)
   };
 }
 
@@ -1503,10 +1518,21 @@ async function fetchCatalogItemDependencies(message) {
 
   const url = new URL('/creator-asset-tooling-api/v1/dependencies', USER_SETTINGS_ORIGIN);
   const body = {
-    sourceAssetIdentifier: { assetId: Number(assetId) },
-    pageSize: 100,
-    ...(pageToken ? { pageToken } : {})
+    request: {
+      sourceAssetIdentifier: { sourceAssetId: Number(assetId) },
+      pageSize: 100,
+      ...(pageToken ? { pageToken } : {})
+    }
   };
+  catalogDependenciesDebug('request-body-shape', {
+    requestId,
+    topLevelKeys: Object.keys(body),
+    requestKeys: Object.keys(body.request),
+    sourceAssetIdentifierKeys: Object.keys(body.request.sourceAssetIdentifier),
+    sourceAssetId: body.request.sourceAssetIdentifier.sourceAssetId,
+    pageSize: body.request.pageSize,
+    pageTokenPresent: Boolean(body.request.pageToken)
+  });
   const cacheKey = 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first');
   let result = getCached(cacheKey);
   const cacheHit = Boolean(result);
@@ -1571,12 +1597,15 @@ async function fetchCatalogItemDependencies(message) {
   }
 
   if (!result.ok) {
+    const errorSummary = summarizeCatalogDependencyPayload(result.payload);
     catalogDependenciesDebug('api-returned-error', {
       requestId,
       status: result.status,
       cached: cacheHit,
-      message: result.message || ''
+      message: result.message || '',
+      validationErrors: errorSummary.validationErrors
     });
+    const validationMessage = errorSummary.validationErrors.join(' | ').slice(0, 500);
     const message = result.status === 401
       ? 'Sign in to Roblox to view dependencies.'
       : result.status === 403
@@ -1585,7 +1614,9 @@ async function fetchCatalogItemDependencies(message) {
           ? 'No dependency data is available for this item.'
           : result.status === 429
             ? 'Roblox is temporarily limiting requests. Try again shortly.'
-            : 'Dependencies are unavailable right now.';
+            : result.status === 400 && validationMessage
+              ? 'Roblox rejected the dependency request: ' + validationMessage
+              : 'Dependencies are unavailable right now.';
     return { ok: false, status: result.status, message, retryAfterMs: result.retryAfterMs || 0 };
   }
 
