@@ -43,7 +43,6 @@
     style.id = STYLE_ID;
     style.textContent =
       '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;}' +
-      '#' + ROOT_ID + ' .item-report-button-action{font:inherit;}' +
       '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(360px,calc(100vw - 32px));max-height:390px;overflow:auto;padding:12px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);box-shadow:0 8px 24px rgba(0,0,0,.24);font:inherit;}' +
       '#' + PANEL_ID + '[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px;font-weight:600;}' +
