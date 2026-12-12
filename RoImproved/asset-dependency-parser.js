@@ -2,6 +2,7 @@
 
 (() => {
   const MAX_MODEL_BYTES = 20 * 1024 * 1024;
+  const MAX_DECODED_MODEL_BYTES = 40 * 1024 * 1024;
   const MAX_CHUNK_BYTES = 24 * 1024 * 1024;
   const ID_PATTERN = /(?:rbxassetid:\/\/|rbxasset:\/\/\/|id=)(\d{1,20})/gi;
 
@@ -344,26 +345,20 @@
     let state2 = bits.read(table.log);
     const output = [];
 
-    while (bits.remaining > 0 && output.length < maximumOutput - 2) {
+    while (bits.remaining > 0 && output.length <= maximumOutput - 4) {
       const first = table.entries[state1];
       output.push(first.symbol);
-      if (bits.remaining < first.bits) {
-        state1 = first.baseline + bits.readPadded(first.bits);
-        break;
-      }
-      state1 = first.baseline + bits.read(first.bits);
+      state1 = first.baseline + bits.readPadded(first.bits);
 
       const second = table.entries[state2];
       output.push(second.symbol);
-      if (bits.remaining < second.bits) {
-        state2 = second.baseline + bits.readPadded(second.bits);
-        break;
-      }
-      state2 = second.baseline + bits.read(second.bits);
+      state2 = second.baseline + bits.readPadded(second.bits);
     }
 
-    if (output.length < maximumOutput) output.push(table.entries[state1].symbol);
-    if (output.length < maximumOutput) output.push(table.entries[state2].symbol);
+    if (bits.remaining !== 0 || output.length + 2 > maximumOutput) {
+      throw new Error('Zstandard Huffman weight stream exceeds its maximum decoded size.');
+    }
+    output.push(table.entries[state1].symbol, table.entries[state2].symbol);
     if (!output.length) throw new Error('Empty Zstandard Huffman weight stream.');
     return output;
   }
@@ -686,6 +681,9 @@
     const first = block[position++];
     let sequenceCount = first;
     if (first === 0) {
+      if (position !== block.length) {
+        throw new Error('Unexpected data after an empty Zstandard sequence section.');
+      }
       output.append(literals);
       return;
     }
@@ -752,8 +750,13 @@
       literalOffset += literalLength;
 
       let distance;
-      if (offsetValue > 3 || (offsetValue === 3 && literalLength === 0)) {
+      if (offsetValue > 3) {
         distance = offsetValue - 3;
+        recent[2] = recent[1];
+        recent[1] = recent[0];
+        recent[0] = distance;
+      } else if (offsetValue === 3 && literalLength === 0) {
+        distance = recent[0] - 1;
         recent[2] = recent[1];
         recent[1] = recent[0];
         recent[0] = distance;
@@ -795,6 +798,9 @@
 
     if (literalOffset > literals.length) throw new Error('Invalid Zstandard literal offset.');
     output.append(literals.subarray(literalOffset));
+    if (bits.remaining !== 0) {
+      throw new Error('Zstandard sequence bitstream was not fully consumed.');
+    }
   }
 
   function decompressZstd(input, expectedSize) {
@@ -884,6 +890,7 @@
         recentOffsets: [1, 4, 8]
       };
       const frameStart = output.length;
+      output.frameStart = frameStart;
       let lastBlock = false;
 
       while (!lastBlock) {
@@ -954,6 +961,7 @@
     header.skip(8);
 
     const chunks = [];
+    let totalDecodedBytes = 0;
     while (header.offset + 4 <= bytes.length) {
       const type = header.readString(4);
       if (type === 'END\u0000') break;
@@ -965,6 +973,10 @@
       }
       const payload = header.readBytes(compressedSize || decompressedSize);
       const data = compressedSize ? decodeChunk(payload, decompressedSize) : payload;
+      totalDecodedBytes += data.byteLength;
+      if (totalDecodedBytes > MAX_DECODED_MODEL_BYTES) {
+        throw new Error('Decoded Roblox model exceeds the total scan size limit.');
+      }
       chunks.push({ type, data });
     }
 
