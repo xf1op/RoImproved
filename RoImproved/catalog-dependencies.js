@@ -84,6 +84,10 @@
     if (!value || typeof value !== 'object') return null;
     const idCandidates = [
       value.childAssetId,
+      value.childAssetIdentifier?.assetId,
+      value.dependencyAssetIdentifier?.assetId,
+      value.assetIdentifier?.assetId,
+      value.dependency?.assetId,
       value.assetId,
       value.dependencyAssetId,
       value.dependentAssetId,
@@ -96,6 +100,10 @@
 
     const typeCandidates = [
       value.childAssetType,
+      value.childAssetIdentifier?.assetType,
+      value.dependencyAssetIdentifier?.assetType,
+      value.assetIdentifier?.assetType,
+      value.dependency?.assetType,
       value.assetType,
       value.assetTypeName,
       value.childAssetTypeId,
@@ -166,10 +174,10 @@
       list.appendChild(section);
     }
 
-    const noRows = loaded && rows.length === 0 && !errorMessage && !loading;
+    const noRows = loaded && rows.length === 0 && !errorMessage && !loading && !hasMore;
     const statusText = errorMessage ||
       (loading ? (rows.length ? 'Loading more dependencies…' : 'Loading dependencies…') :
-        (noRows ? 'No dependencies found.' : ''));
+        (noRows ? 'No supported dependencies found.' : ''));
     status.textContent = statusText;
     status.hidden = !statusText;
     retry.hidden = !errorMessage;
