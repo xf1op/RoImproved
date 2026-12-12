@@ -372,14 +372,30 @@
     if (revision !== routeRevision || requestedAssetId !== assetId) return;
     loading = false;
     loaded = true;
-    if (!response?.ok || !Array.isArray(response.results)) {
-      console.error('[RoImpr] Unexpected dependency response:', response);
+    if (!response || typeof response !== 'object') {
+      console.error('[RoImpr] Dependency request returned no response:', requestError || response);
+      errorMessage = requestError || 'The extension did not return a dependency response.';
+      hasMore = Boolean(nextPageToken);
+      render();
+      return;
+    }
 
-      errorMessage =
-        requestError ||
-        response?.message ||
-        'Invalid dependency response. Check the console.';
+    if (response.ok !== true) {
+      const status = Number(response.status) || 0;
+      errorMessage = response.message ||
+        (status ? 'Roblox returned an HTTP ' + status + ' response.' : 'The dependency request failed.');
+      hasMore = Boolean(nextPageToken);
+      render();
+      return;
+    }
 
+    if (!Array.isArray(response.results)) {
+      console.error('[RoImpr] Invalid dependency response shape:', {
+        status: response.status,
+        keys: Object.keys(response),
+        resultsType: typeof response.results
+      });
+      errorMessage = 'Roblox returned a dependency response without a results list.';
       hasMore = Boolean(nextPageToken);
       render();
       return;
