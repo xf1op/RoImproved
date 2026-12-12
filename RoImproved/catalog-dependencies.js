@@ -82,7 +82,7 @@
       '#' + PANEL_ID + ' .RoImpr-deps-group{margin:8px 0 12px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-group-title{margin:0 0 5px;color:var(--color-content-muted,#b8b8bd);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none;align-items:start;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:8px 6px 10px;border-radius:var(--radius-small,4px);font-size:12px;text-align:center;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:8px 0 10px;border-radius:var(--radius-small,4px);font-size:12px;text-align:center;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-row:nth-child(odd){background:var(--color-state-rest,rgba(255,255,255,.035));}' +
       '#' + PANEL_ID + ' .RoImpr-deps-id{color:var(--color-content-muted,#b8b8bd);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-thumb-wrap{position:relative;display:grid;place-items:center;flex:0 0 150px;width:150px;height:150px;max-width:100%;overflow:hidden;border-radius:8px;background:var(--color-surface-300,rgba(128,128,128,.15));}' +
