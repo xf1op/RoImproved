@@ -266,8 +266,6 @@
     if (remaining !== 1 || symbol > maximumSymbol) {
       throw new Error('Incomplete Zstandard FSE probability distribution.');
     }
-    normalized[symbol] = 1;
-
     return {
       table: buildFseTable(normalized, tableLog),
       bytesRead: bits.consumedBytes - offset
