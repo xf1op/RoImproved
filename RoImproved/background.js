@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('fzstd.js', 'asset-dependency-parser.js');
+importScripts('asset-dependency-parser.js');
 
 const API_ORIGIN = 'https://avatar.roblox.com';
 const THUMBNAIL_ORIGIN = 'https://thumbnails.roblox.com';
