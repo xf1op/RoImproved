@@ -89,6 +89,10 @@ const ROBLOX_GAME_PAGES = [
   'https://www.roblox.com/games/*',
   'https://www.roblox.com/*/games/*'
 ];
+const ROBLOX_CATALOG_ITEM_PAGES = [
+  'https://www.roblox.com/catalog/*',
+  'https://www.roblox.com/*/catalog/*'
+];
 const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
   'betterServerListEnabled', 'quickSaleToggleEnabled',
@@ -180,6 +184,10 @@ function buildContentScriptRegistrations(settings) {
   }
   if (settings.deletedUserSearchEnabled) registrations.push({
     id: 'roimpr-user-search', matches: ROBLOX_ALL_PAGES, js: ['user-search.js'],
+    runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+  });
+  registrations.push({
+    id: 'roimpr-catalog-dependencies', matches: ROBLOX_CATALOG_ITEM_PAGES, js: ['catalog-dependencies.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
 
@@ -1444,6 +1452,64 @@ async function fetchFavoritePlaceIcons(message) {
   }, `favorite-game-icons:${ids.join(',')}`);
 }
 
+
+async function fetchCatalogItemDependencies(message) {
+  const assetId = validUserId(message.assetId);
+  const pageToken = message.pageToken == null ? '' : String(message.pageToken);
+  if (!assetId || !Number.isSafeInteger(Number(assetId)) || pageToken.length > 4096) {
+    return { ok: false, status: 400, message: 'Invalid catalog item dependency request.' };
+  }
+
+  const url = new URL('/creator-asset-tooling-api/v1/dependencies', USER_SETTINGS_ORIGIN);
+  const body = {
+    sourceAssetIdentifier: { assetId: Number(assetId) },
+    pageSize: 100,
+    ...(pageToken ? { pageToken } : {})
+  };
+  const result = await pacedFetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  }, 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first'));
+
+  if (!result.ok) {
+    const message = result.status === 401
+      ? 'Sign in to Roblox to view dependencies.'
+      : result.status === 403
+        ? 'Roblox did not allow access to these dependencies.'
+        : result.status === 404
+          ? 'No dependency data is available for this item.'
+          : result.status === 429
+            ? 'Roblox is temporarily limiting requests. Try again shortly.'
+            : 'Dependencies are unavailable right now.';
+    return { ok: false, status: result.status, message, retryAfterMs: result.retryAfterMs || 0 };
+  }
+
+  const payload = result.payload;
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.results)) {
+    return { ok: false, status: result.status, message: 'Roblox returned an unexpected dependency response.' };
+  }
+
+  const nextPageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken.length <= 4096
+    ? payload.nextPageToken
+    : '';
+  return {
+    ok: true,
+    status: result.status,
+    results: payload.results.slice(0, 100),
+    hasMore: payload.hasMore === true && Boolean(nextPageToken),
+    nextPageToken,
+    sourceAssetVersionNumber: Number.isSafeInteger(payload.sourceAssetVersionNumber)
+      ? payload.sourceAssetVersionNumber
+      : null
+  };
+}
+
 async function fetchFriendRequestCount() {
   const url = new URL('/v1/user/friend-requests/count', 'https://friends.roblox.com');
   return pacedFetch(url, {
@@ -2070,6 +2136,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_FRIEND_REQUEST_COUNT', () => fetchFriendRequestCount()],
   ['ROIMPR_FAVORITE_PLACES_PAGE', (message) => fetchFavoritePlacesPage(message)],
   ['ROIMPR_FAVORITE_PLACE_ICONS', (message) => fetchFavoritePlaceIcons(message)],
+  ['ROIMPR_ITEM_DEPENDENCIES', (message) => fetchCatalogItemDependencies(message)],
   ['ROIMPR_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_DELETED_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_USER_STATUS', (message) => fetchUserBanStatus(message)],
