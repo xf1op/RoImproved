@@ -345,14 +345,18 @@
     let state2 = bits.read(table.log);
     const output = [];
 
-    while (bits.remaining > 0 && output.length <= maximumOutput - 4) {
+    while (bits.remaining > 0 && output.length < maximumOutput - 2) {
       const first = table.entries[state1];
       output.push(first.symbol);
+      const firstOverflow = bits.remaining < first.bits;
       state1 = first.baseline + bits.readPadded(first.bits);
+      if (firstOverflow) break;
 
       const second = table.entries[state2];
       output.push(second.symbol);
+      const secondOverflow = bits.remaining < second.bits;
       state2 = second.baseline + bits.readPadded(second.bits);
+      if (secondOverflow) break;
     }
 
     if (bits.remaining !== 0 || output.length + 2 > maximumOutput) {
