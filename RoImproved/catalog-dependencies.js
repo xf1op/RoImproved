@@ -1,3 +1,4 @@
+
 'use strict';
 
 (() => {
@@ -16,6 +17,10 @@
     40: 'Mesh'
   });
 
+  // Thumbnail settings
+  const THUMBNAIL_BATCH_SIZE = 50;
+  const THUMBNAIL_RETRIES = 2;
+
   let assetId = '';
   let routeRevision = 0;
   let root = null;
@@ -31,6 +36,10 @@
   let rows = [];
   let rowKeys = new Set();
 
+  // Thumbnail cache
+  let thumbnailUrls = new Map();
+  let thumbnailStates = new Map();
+
   function currentAssetId() {
     const path = location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
     const match = path.match(/^\/catalog\/(\d{1,20})(?:\/|$)/i);
@@ -43,6 +52,10 @@
     style.id = STYLE_ID;
     style.textContent =
       '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;}' +
+      '#' + ROOT_ID + ' .RoImpr-deps-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--color-stroke-default,rgba(128,128,128,.4));border-radius:var(--radius-medium,8px);background:var(--color-surface-100,rgba(128,128,128,.14));color:var(--color-content-emphasis,inherit);font:600 13px/1 "Builder Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:background-color .12s,border-color .12s;}' +
+      '#' + ROOT_ID + ' .RoImpr-deps-button:hover,#' + ROOT_ID + ' .RoImpr-deps-button[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.26));}' +
+      '#' + ROOT_ID + ' .RoImpr-deps-button:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px;}' +
+      '#' + ROOT_ID + ' .RoImpr-deps-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}' +
       '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(360px,calc(100vw - 32px));max-height:390px;overflow:auto;padding:12px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);box-shadow:0 8px 24px rgba(0,0,0,.24);font:inherit;}' +
       '#' + PANEL_ID + '[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px;font-weight:600;}' +
@@ -51,9 +64,16 @@
       '#' + PANEL_ID + ' .RoImpr-deps-group{margin:8px 0 12px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-group-title{margin:0 0 5px;color:var(--color-content-muted,#b8b8bd);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-list{display:grid;gap:2px;margin:0;padding:0;list-style:none;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 7px;border-radius:var(--radius-small,4px);font-size:12px;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:5px 7px;border-radius:var(--radius-small,4px);font-size:12px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-row:nth-child(odd){background:var(--color-state-rest,rgba(255,255,255,.035));}' +
       '#' + PANEL_ID + ' .RoImpr-deps-id{color:var(--color-content-muted,#b8b8bd);font-variant-numeric:tabular-nums;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb-wrap{position:relative;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border-radius:6px;background:var(--color-surface-300,rgba(128,128,128,.15));}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb{display:block;width:100%;height:100%;object-fit:contain;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb[hidden]{display:none;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder{padding:3px;color:var(--color-content-muted,#aaa);font-size:9px;text-align:center;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder[hidden]{display:none;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-info{display:grid;gap:4px;min-width:0;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-type{font-weight:600;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-actions{display:flex;gap:8px;margin-top:8px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action{padding:6px 9px;border-radius:var(--radius-small,4px);font:inherit;font-size:12px;cursor:pointer;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action[disabled]{opacity:.55;cursor:default;}' +
@@ -125,6 +145,145 @@
     return resultRows.map(dependencyRow).filter(Boolean);
   }
 
+  // --------------------------------------------------
+  // THUMBNAILS
+  // --------------------------------------------------
+
+  function validThumbnailUrl(value) {
+    if (typeof value !== 'string') return false;
+
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' &&
+        (url.hostname === 'rbxcdn.com' || url.hostname.endsWith('.rbxcdn.com'));
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadThumbnails(entries) {
+    const ids = [...new Set(entries.map(entry => entry.id))]
+      .filter(id => !thumbnailStates.has(id));
+
+    if (!ids.length) return;
+
+    const revision = routeRevision;
+    const requestedAssetId = assetId;
+
+    for (const id of ids) {
+      thumbnailStates.set(id, 'loading');
+    }
+
+    render();
+
+    for (let i = 0; i < ids.length; i += THUMBNAIL_BATCH_SIZE) {
+      let pending = ids.slice(i, i + THUMBNAIL_BATCH_SIZE);
+
+      for (let attempt = 0; attempt <= THUMBNAIL_RETRIES && pending.length; attempt++) {
+        if (revision !== routeRevision || requestedAssetId !== assetId) return;
+
+        try {
+          const params = new URLSearchParams({
+            assetIds: pending.join(','),
+            size: '150x150',
+            format: 'Png',
+            isCircular: 'false'
+          });
+
+          const response = await fetch(
+            'https://thumbnails.roblox.com/v1/assets?' + params.toString(),
+            { method: 'GET', credentials: 'omit', headers: { Accept: 'application/json' } }
+          );
+
+          if (!response.ok) {
+            throw new Error('Thumbnail request failed: ' + response.status);
+          }
+
+          const result = await response.json();
+          const items = Array.isArray(result.data) ? result.data : [];
+          const results = new Map(items.map(item => [String(item.targetId), item]));
+          const retry = [];
+
+          for (const id of pending) {
+            const item = results.get(id);
+            const imageUrl = item?.imageUrl;
+
+            if (validThumbnailUrl(imageUrl)) {
+              thumbnailUrls.set(id, imageUrl);
+              thumbnailStates.set(id, 'loaded');
+            } else if (attempt < THUMBNAIL_RETRIES && (!item || item.state === 'Pending')) {
+              retry.push(id);
+            } else {
+              thumbnailStates.set(id, 'missing');
+            }
+          }
+
+          pending = retry;
+
+        } catch (error) {
+          if (attempt === THUMBNAIL_RETRIES) {
+            for (const id of pending) {
+              thumbnailStates.set(id, 'missing');
+            }
+            pending = [];
+            console.warn('[RoImpr] Thumbnail request failed:', error);
+          }
+        }
+
+        if (pending.length && attempt < THUMBNAIL_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+        }
+      }
+
+      for (const id of pending) {
+        thumbnailStates.set(id, 'missing');
+      }
+    }
+
+    if (revision === routeRevision && requestedAssetId === assetId) {
+      render();
+    }
+  }
+
+  function createThumbnail(entry) {
+    const wrapper = createElement('div', 'RoImpr-deps-thumb-wrap');
+    const image = document.createElement('img');
+    image.className = 'RoImpr-deps-thumb';
+    image.alt = entry.type + ' dependency thumbnail';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    image.hidden = true;
+
+    const state = thumbnailStates.get(entry.id);
+    const imageUrl = thumbnailUrls.get(entry.id);
+
+    let placeholderText = 'Preview';
+    if (state === 'loading' || imageUrl) placeholderText = 'Loading…';
+    else if (state === 'missing') placeholderText = 'No preview';
+
+    const placeholder = createElement('span', 'RoImpr-deps-thumb-placeholder', placeholderText);
+
+    image.addEventListener('load', () => {
+      image.hidden = false;
+      placeholder.hidden = true;
+    });
+
+    image.addEventListener('error', () => {
+      image.hidden = true;
+      placeholder.hidden = false;
+      placeholder.textContent = 'Unavailable';
+    });
+
+    wrapper.append(image, placeholder);
+
+    if (imageUrl) image.src = imageUrl;
+
+    return wrapper;
+  }
+
+  // --------------------------------------------------
+
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -163,10 +322,12 @@
       const ul = createElement('ul', 'RoImpr-deps-list');
       for (const entry of entries) {
         const li = createElement('li', 'RoImpr-deps-row');
-        li.append(
+        const info = createElement('div', 'RoImpr-deps-info');
+        info.append(
           createElement('span', 'RoImpr-deps-type', type),
           createElement('span', 'RoImpr-deps-id', '#' + entry.id)
         );
+        li.append(createThumbnail(entry), info);
         ul.appendChild(li);
       }
       section.append(heading, ul);
@@ -195,34 +356,52 @@
     const revision = routeRevision;
     const requestedAssetId = assetId;
     let response = null;
+    let requestError = '';
+
     try {
       response = await chrome.runtime.sendMessage({
         type: REQUEST_TYPE,
         assetId: requestedAssetId,
         ...(pageToken ? { pageToken } : {})
       });
-    } catch {}
+    } catch (error) {
+  requestError = error?.message || String(error);
+  console.error('[RoImpr] Dependency request error:', error);
+}
 
     if (revision !== routeRevision || requestedAssetId !== assetId) return;
     loading = false;
     loaded = true;
     if (!response?.ok || !Array.isArray(response.results)) {
-      errorMessage = response?.message || 'Dependencies are unavailable right now.';
+      console.error('[RoImpr] Unexpected dependency response:', response);
+
+      errorMessage =
+        requestError ||
+        response?.message ||
+        'Invalid dependency response. Check the console.';
+
       hasMore = Boolean(nextPageToken);
       render();
       return;
     }
 
     const incoming = normalizeRows(response.results);
+    const addedRows = [];
+
     for (const row of incoming) {
       if (rowKeys.has(row.key)) continue;
       rowKeys.add(row.key);
       rows.push(row);
+      addedRows.push(row);
     }
+
     hasMore = response.hasMore === true && typeof response.nextPageToken === 'string' && response.nextPageToken.length > 0;
     nextPageToken = hasMore ? response.nextPageToken : '';
     retryToken = '';
     render();
+
+    // Fetch thumbnails for newly discovered dependencies.
+    if (addedRows.length) loadThumbnails(addedRows);
   }
 
   function createRoot(report) {
@@ -232,12 +411,17 @@
     wrapper.dataset.assetId = assetId;
     wrapper.style.position = 'relative';
 
-    const button = createElement('button', 'item-report-button-action');
+    const button = createElement('button', 'RoImpr-deps-button');
     button.type = 'button';
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', PANEL_ID);
-    const label = createElement('span', 'item-report-button-text', 'Dependencies');
-    button.appendChild(label);
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    const iconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    iconPath.setAttribute('d', 'M12 3 3 7.5 12 12l9-4.5L12 3Zm-9 9 9 4.5 9-4.5M3 16.5 12 21l9-4.5');
+    icon.appendChild(iconPath);
+    button.append(icon, createElement('span', '', 'Dependencies'));
     button.addEventListener('click', () => {
       const panel = wrapper.querySelector('#' + PANEL_ID);
       setOpen(panel.hidden);
@@ -273,9 +457,12 @@
     return wrapper;
   }
 
+  const findAnchor = () => document.querySelector('.item-report-button, [data-testid="item-report-button"], button[aria-label*="report" i], a[href*="report-abuse" i]') ||
+    document.querySelector('#item-container h1, .item-details-info-header h1, main h1, h1');
+
   function mount() {
     if (!assetId) return false;
-    const report = document.querySelector('.item-report-button');
+    const report = findAnchor();
     if (!report || !report.parentElement) return false;
     if (root?.isConnected && reportNode === report && root.dataset.assetId === assetId) return true;
     root?.remove();
@@ -316,6 +503,10 @@
       errorMessage = '';
       rows = [];
       rowKeys = new Set();
+
+      // Clear previous catalog item's thumbnails.
+      thumbnailUrls.clear();
+      thumbnailStates.clear();
     }
     if (assetId) mount();
   }
@@ -326,7 +517,7 @@
     requestAnimationFrame(() => {
       scheduled = false;
       checkRoute();
-      if (assetId && (!root?.isConnected || document.querySelector('.item-report-button') !== reportNode)) mount();
+      if (assetId && (!root?.isConnected || findAnchor() !== reportNode)) mount();
     });
   }
 

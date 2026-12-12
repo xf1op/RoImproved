@@ -1453,6 +1453,7 @@ async function fetchFavoritePlaceIcons(message) {
 }
 
 
+let dependenciesCsrfToken = '';
 async function fetchCatalogItemDependencies(message) {
   const assetId = validUserId(message.assetId);
   const pageToken = message.pageToken == null ? '' : String(message.pageToken);
@@ -1466,16 +1467,26 @@ async function fetchCatalogItemDependencies(message) {
     pageSize: 100,
     ...(pageToken ? { pageToken } : {})
   };
-  const result = await pacedFetch(url, {
-    method: 'POST',
-    credentials: 'include',
-    cache: 'no-store',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  }, 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first'));
+  const cacheKey = 'catalog-dependencies:' + assetId + ':' + (pageToken || 'first');
+  let result = getCached(cacheKey);
+  if (result) result = { ...result, retryAfterMs: 0 };
+  else {
+    // POST needs Roblox's CSRF token: the first attempt is refused with a fresh one in its headers.
+    const send = (token) => fetch(url, {
+      method: 'POST', credentials: 'include', cache: 'no-store',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { 'x-csrf-token': token } : {}) },
+      body: JSON.stringify(body)
+    });
+    try {
+      let response = await send(dependenciesCsrfToken);
+      const fresh = response.headers.get('x-csrf-token');
+      if (response.status === 403 && fresh) { dependenciesCsrfToken = fresh; response = await send(fresh); }
+      result = jsonResult(response, await response.json().catch(() => null));
+      if (result.ok) setCached(cacheKey, { ...result, retryAfterMs: 0 });
+    } catch {
+      return { ok: false, status: 0, message: 'Dependencies are unavailable right now.' };
+    }
+  }
 
   if (!result.ok) {
     const message = result.status === 401
@@ -1491,9 +1502,32 @@ async function fetchCatalogItemDependencies(message) {
   }
 
   const payload = result.payload;
-  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.results)) {
-    return { ok: false, status: result.status, message: 'Roblox returned an unexpected dependency response.' };
-  }
+
+    if (
+      !payload ||
+      typeof payload !== 'object' ||
+      Array.isArray(payload) ||
+      !Object.prototype.hasOwnProperty.call(payload, 'results') ||
+      (payload.results !== null && !Array.isArray(payload.results))
+    ) {
+      console.error('[RoImproved] Unexpected dependency response:', {
+        status: result.status,
+        keys: payload && typeof payload === 'object'
+          ? Object.keys(payload)
+          : [],
+        payload: JSON.stringify(payload, null, 2)
+      });
+    
+      return {
+        ok: false,
+        status: result.status,
+        message: 'Roblox returned an unexpected dependency response.'
+      };
+    }
+    
+    const dependencyResults = Array.isArray(payload.results)
+      ? payload.results
+      : [];
 
   const nextPageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken.length <= 4096
     ? payload.nextPageToken
@@ -2233,7 +2267,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   runOperation()
-    .then(sendResponse)
-    .catch(() => sendResponse({ ok: false, status: 0, message: 'Roblox API request failed.', retryAfterMs: 0 }));
+  .then(sendResponse)
+  .catch((error) => {
+    console.error(
+      '[RoImproved] Operation failed:',
+      message?.type,
+      error
+    );
+
+    sendResponse({
+      ok: false,
+      status: 0,
+      message: error?.message || 'Roblox API request failed.',
+      retryAfterMs: 0
+    });
+  });
+
   return true;
 });
