@@ -263,11 +263,11 @@
     }
     const bytes = new Uint8Array(buffer);
     const prefix = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 256)));
+    if (prefix.startsWith('<roblox!')) return parseBinary(buffer);
     if (prefix.includes('<roblox')) {
       const text = new TextDecoder().decode(bytes);
       return parseXml(text);
     }
-    if (prefix.startsWith('<roblox!')) return parseBinary(buffer);
     throw new Error('Roblox returned an unsupported asset file format.');
   }
 
