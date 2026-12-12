@@ -156,10 +156,7 @@
     if (compressed.length >= 4 &&
         compressed[0] === 0x28 && compressed[1] === 0xb5 &&
         compressed[2] === 0x2f && compressed[3] === 0xfd) {
-      if (!self.RoImprFzstd?.decompress) throw new Error('Zstandard decoder is unavailable.');
-      const output = self.RoImprFzstd.decompress(compressed);
-      if (output.length !== outputSize) throw new Error('Roblox model Zstandard chunk length did not match.');
-      return output;
+      throw new Error('This Roblox model uses Zstandard compression, which the current Chrome runtime does not support natively.');
     }
     return decompressLz4(compressed, outputSize);
   }
