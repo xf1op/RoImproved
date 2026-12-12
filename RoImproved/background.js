@@ -1493,7 +1493,13 @@ function summarizeCatalogDependencyPayload(payload) {
     hasMore: payload?.hasMore,
     nextPageTokenPresent: typeof payload?.nextPageToken === 'string' && payload.nextPageToken.length > 0,
     sourceAssetVersionNumber: payload?.sourceAssetVersionNumber,
-    validationErrors: validationErrors.slice(0, 12)
+    validationErrors: validationErrors.slice(0, 12),
+    operationErrorCode: typeof payload?.operationError?.operationErrorCode === 'string'
+      ? payload.operationError.operationErrorCode
+      : '',
+    operationErrorMessage: typeof payload?.operationError?.operationErrorMessage === 'string'
+      ? payload.operationError.operationErrorMessage
+      : ''
   };
 }
 
@@ -1600,20 +1606,27 @@ async function fetchCatalogItemDependencies(message) {
       status: result.status,
       cached: cacheHit,
       message: result.message || '',
-      validationErrors: errorSummary.validationErrors
+      validationErrors: errorSummary.validationErrors,
+      operationErrorCode: errorSummary.operationErrorCode,
+      operationErrorMessage: errorSummary.operationErrorMessage
     });
     const validationMessage = errorSummary.validationErrors.join(' | ').slice(0, 500);
-    const message = result.status === 401
-      ? 'Sign in to Roblox to view dependencies.'
-      : result.status === 403
-        ? 'Roblox did not allow access to these dependencies.'
-        : result.status === 404
-          ? 'No dependency data is available for this item.'
-          : result.status === 429
-            ? 'Roblox is temporarily limiting requests. Try again shortly.'
-            : result.status === 400 && validationMessage
-              ? 'Roblox rejected the dependency request: ' + validationMessage
-              : 'Dependencies are unavailable right now.';
+    const operationErrorCode = errorSummary.operationErrorCode;
+    const operationErrorMessage = errorSummary.operationErrorMessage;
+    const message = operationErrorCode === 'NotAuthorizedForOperation' &&
+      /feature is not enabled/i.test(operationErrorMessage)
+      ? 'Roblox has not enabled dependency inspection for this request.'
+      : result.status === 401
+        ? 'Sign in to Roblox to view dependencies.'
+        : result.status === 403
+          ? 'Roblox did not allow access to these dependencies.'
+          : result.status === 404
+            ? 'No dependency data is available for this item.'
+            : result.status === 429
+              ? 'Roblox is temporarily limiting requests. Try again shortly.'
+              : result.status === 400 && validationMessage
+                ? 'Roblox rejected the dependency request: ' + validationMessage
+                : 'Dependencies are unavailable right now.';
     return { ok: false, status: result.status, message, retryAfterMs: result.retryAfterMs || 0 };
   }
 
