@@ -1461,6 +1461,11 @@ const CATALOG_DEPENDENCY_MAX_MODEL_BYTES = 20 * 1024 * 1024;
 let assetDeliveryCsrfToken = '';
 const catalogDependencyCache = new Map();
 const catalogDependencyRequests = new Map();
+const CATALOG_ASSET_NAME_CACHE_TTL_MS = 30 * 60 * 1000;
+const CATALOG_ASSET_NAME_CACHE_MAX = 500;
+const CATALOG_ASSET_NAME_CONCURRENCY = 8;
+const catalogAssetNameCache = new Map();
+const catalogAssetNameRequests = new Map();
 
 function catalogDependenciesDebug(stage, details = {}) {
   if (!CATALOG_DEPENDENCIES_DEBUG) return;
@@ -1530,6 +1535,83 @@ async function readCatalogAssetBody(response, maximumBytes) {
     offset += chunk.byteLength;
   }
   return output.buffer;
+}
+
+async function fetchCatalogAssetName(assetId) {
+  const cached = catalogAssetNameCache.get(assetId);
+  if (cached && Date.now() - cached.timestamp < CATALOG_ASSET_NAME_CACHE_TTL_MS) {
+    return cached.name;
+  }
+
+  const active = catalogAssetNameRequests.get(assetId);
+  if (active) return active;
+
+  const request = (async () => {
+    try {
+      const response = await fetch(
+        `https://economy.roblox.com/v2/assets/${assetId}/details`,
+        {
+          method: 'GET',
+          credentials: 'omit',
+          cache: 'default',
+          headers: { Accept: 'application/json' }
+        }
+      );
+      if (!response.ok) return '';
+
+      const details = await response.json().catch(() => null);
+      const name = typeof details?.Name === 'string'
+        ? details.Name.trim()
+        : typeof details?.name === 'string' ? details.name.trim() : '';
+
+      if (name) {
+        catalogAssetNameCache.set(assetId, { timestamp: Date.now(), name });
+        while (catalogAssetNameCache.size > CATALOG_ASSET_NAME_CACHE_MAX) {
+          catalogAssetNameCache.delete(catalogAssetNameCache.keys().next().value);
+        }
+      }
+      return name;
+    } catch {
+      return '';
+    }
+  })();
+
+  catalogAssetNameRequests.set(assetId, request);
+  try {
+    return await request;
+  } finally {
+    catalogAssetNameRequests.delete(assetId);
+  }
+}
+
+async function fetchCatalogAssetNames(message) {
+  const requestedIds = Array.isArray(message?.assetIds) ? message.assetIds : [];
+  const assetIds = [...new Set(requestedIds
+    .map(validUserId)
+    .filter((id) => id && Number.isSafeInteger(Number(id))))]
+    .slice(0, 150);
+
+  if (!assetIds.length) {
+    return { ok: false, status: 400, message: 'No valid dependency asset IDs were provided.' };
+  }
+
+  const names = {};
+  let nextIndex = 0;
+  const workerCount = Math.min(CATALOG_ASSET_NAME_CONCURRENCY, assetIds.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextIndex < assetIds.length) {
+      const id = assetIds[nextIndex++];
+      const name = await fetchCatalogAssetName(id);
+      if (name) names[id] = name;
+    }
+  });
+
+  await Promise.all(workers);
+  catalogDependenciesDebug('asset-names-loaded', {
+    requestedCount: assetIds.length,
+    returnedCount: Object.keys(names).length
+  });
+  return { ok: true, status: 200, names };
 }
 
 async function fetchCatalogItemDependencies(message) {
@@ -2366,6 +2448,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_FAVORITE_PLACES_PAGE', (message) => fetchFavoritePlacesPage(message)],
   ['ROIMPR_FAVORITE_PLACE_ICONS', (message) => fetchFavoritePlaceIcons(message)],
   ['ROIMPR_ITEM_DEPENDENCIES', (message) => fetchCatalogItemDependencies(message)],
+  ['ROIMPR_ASSET_NAMES', (message) => fetchCatalogAssetNames(message)],
   ['ROIMPR_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_DELETED_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_USER_STATUS', (message) => fetchUserBanStatus(message)],
