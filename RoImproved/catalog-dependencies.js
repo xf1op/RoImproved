@@ -70,7 +70,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent =
-      '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;margin-block-start:8px;}' +
+      '#' + ROOT_ID + '{position:relative;display:block;width:max-content;max-width:100%;margin:8px 0 0;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--color-stroke-default,rgba(128,128,128,.4));border-radius:var(--radius-medium,8px);background:var(--color-surface-100,rgba(128,128,128,.14));color:var(--color-content-emphasis,inherit);font:600 13px/1 "Builder Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:background-color .12s,border-color .12s;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:hover,#' + ROOT_ID + ' .RoImpr-deps-button[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.26));}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px;}' +
@@ -692,41 +692,17 @@
     return wrapper;
   }
 
-  function firstMountNode(selectors) {
-    const matches = [];
-    for (const selector of selectors) {
-      matches.push(...document.querySelectorAll(selector));
-    }
-    const usable = matches.filter((node) =>
-      node.isConnected && !node.closest('#' + ROOT_ID) &&
-      !node.closest('#' + PANEL_ID)
-    );
-    return usable.find((node) => node.getClientRects().length > 0) || usable[0] || null;
-  }
-
   function findMountPoint() {
-    // Prefer the catalog item's own title so this control does not depend on
-    // Roblox's optional Report button or its internal class names.
-    const title = firstMountNode([
-      '#item-container .item-details-info-header h1',
-      '.item-details-info-header h1',
-      '#item-container h1',
-      '[data-testid="item-name"]',
-      'main h1',
-      'h1'
-    ]);
-    if (title) return { node: title, mode: 'after' };
+    const favorites = document.getElementById('favorites-button');
+    if (!favorites || !favorites.isConnected) return null;
 
-    // If the title has not rendered yet, mount directly inside the item area.
-    const container = firstMountNode([
-      '#item-container .item-details-info-header',
-      '.item-details-info-header',
-      '#item-container',
-      '[data-testid="item-container"]',
-      '[data-testid="item-details"]',
-      'main'
-    ]);
-    return container ? { node: container, mode: 'append' } : null;
+    // Avoid mounting into a stale favorites widget during Roblox SPA navigation.
+    const favoritesAssetId = String(favorites.getAttribute('data-asset-id') || '');
+    if (favoritesAssetId !== assetId) return null;
+
+    // Append inside #favorites-button, after its existing favorite control,
+    // so Dependencies always appears directly underneath it.
+    return { node: favorites, mode: 'append' };
   }
 
   function mount() {
