@@ -9,7 +9,7 @@
   const ASSET_NAMES_REQUEST_TYPE = 'ROIMPR_ASSET_NAMES';
   const CATALOG_DEPENDENCIES_DEBUG = true;
   let debugSequence = 0;
-  let lastMissingAnchorAssetId = '';
+  let lastMissingMountAssetId = '';
 
   function catalogDependenciesDebug(stage, details = {}) {
     if (!CATALOG_DEPENDENCIES_DEBUG) return;
@@ -40,7 +40,8 @@
   let assetId = '';
   let routeRevision = 0;
   let root = null;
-  let reportNode = null;
+  let mountNode = null;
+  let mountMode = '';
   let observer = null;
   let scheduled = false;
   let loading = false;
@@ -69,7 +70,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent =
-      '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;}' +
+      '#' + ROOT_ID + '{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px;margin-block-start:8px;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--color-stroke-default,rgba(128,128,128,.4));border-radius:var(--radius-medium,8px);background:var(--color-surface-100,rgba(128,128,128,.14));color:var(--color-content-emphasis,inherit);font:600 13px/1 "Builder Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:background-color .12s,border-color .12s;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:hover,#' + ROOT_ID + ' .RoImpr-deps-button[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.26));}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px;}' +
@@ -627,7 +628,7 @@
     }
   }
 
-  function createRoot(report) {
+  function createRoot(mountPoint) {
     installStyles();
     const wrapper = createElement('div', 'RoImpr-item-dependencies-anchor');
     wrapper.id = ROOT_ID;
@@ -681,23 +682,64 @@
     actions.append(more, retry);
     panel.append(header, status, groups, actions);
     wrapper.append(button, panel);
-    report.insertAdjacentElement('afterend', wrapper);
+    if (mountPoint.mode === 'after') {
+      mountPoint.node.insertAdjacentElement('afterend', wrapper);
+    } else if (mountPoint.mode === 'append') {
+      mountPoint.node.appendChild(wrapper);
+    } else {
+      mountPoint.node.insertAdjacentElement('afterbegin', wrapper);
+    }
     return wrapper;
   }
 
-  const findAnchor = () => document.querySelector('.item-report-button, [data-testid="item-report-button"], button[aria-label*="report" i], a[href*="report-abuse" i]') ||
-    document.querySelector('#item-container h1, .item-details-info-header h1, main h1, h1');
+  function firstMountNode(selectors) {
+    const matches = [];
+    for (const selector of selectors) {
+      matches.push(...document.querySelectorAll(selector));
+    }
+    const usable = matches.filter((node) =>
+      node.isConnected && !node.closest('#' + ROOT_ID) &&
+      !node.closest('#' + PANEL_ID)
+    );
+    return usable.find((node) => node.getClientRects().length > 0) || usable[0] || null;
+  }
+
+  function findMountPoint() {
+    // Prefer the catalog item's own title so this control does not depend on
+    // Roblox's optional Report button or its internal class names.
+    const title = firstMountNode([
+      '#item-container .item-details-info-header h1',
+      '.item-details-info-header h1',
+      '#item-container h1',
+      '[data-testid="item-name"]',
+      'main h1',
+      'h1'
+    ]);
+    if (title) return { node: title, mode: 'after' };
+
+    // If the title has not rendered yet, mount directly inside the item area.
+    const container = firstMountNode([
+      '#item-container .item-details-info-header',
+      '.item-details-info-header',
+      '#item-container',
+      '[data-testid="item-container"]',
+      '[data-testid="item-details"]',
+      'main'
+    ]);
+    return container ? { node: container, mode: 'append' } : null;
+  }
 
   function mount() {
     if (!assetId) {
       catalogDependenciesDebug('mount-skipped-no-catalog-asset');
       return false;
     }
-    const report = findAnchor();
-    if (!report || !report.parentElement) {
-      if (lastMissingAnchorAssetId !== assetId) {
-        lastMissingAnchorAssetId = assetId;
-        catalogDependenciesDebug('mount-waiting-for-report-anchor', {
+
+    const mountPoint = findMountPoint();
+    if (!mountPoint) {
+      if (lastMissingMountAssetId !== assetId) {
+        lastMissingMountAssetId = assetId;
+        catalogDependenciesDebug('mount-waiting-for-item-details', {
           assetId,
           readyState: document.readyState,
           url: location.href,
@@ -706,16 +748,23 @@
       }
       return false;
     }
-    lastMissingAnchorAssetId = '';
-    if (root?.isConnected && reportNode === report && root.dataset.assetId === assetId) return true;
+
+    lastMissingMountAssetId = '';
+    if (root?.isConnected && mountNode === mountPoint.node &&
+        mountMode === mountPoint.mode && root.dataset.assetId === assetId) {
+      return true;
+    }
+
     root?.remove();
-    reportNode = report;
-    root = createRoot(report);
+    mountNode = mountPoint.node;
+    mountMode = mountPoint.mode;
+    root = createRoot(mountPoint);
     catalogDependenciesDebug('mount-complete', {
       assetId,
-      anchorTag: report.tagName,
-      anchorClass: typeof report.className === 'string' ? report.className : '',
-      anchorTestId: report.getAttribute('data-testid') || '',
+      mountMode,
+      mountTag: mountNode.tagName,
+      mountClass: typeof mountNode.className === 'string' ? mountNode.className : '',
+      mountTestId: mountNode.getAttribute('data-testid') || '',
       rootConnected: root.isConnected
     });
     render();
@@ -749,7 +798,8 @@
       assetId = nextId;
       root?.remove();
       root = null;
-      reportNode = null;
+      mountNode = null;
+      mountMode = '';
       loading = false;
       loaded = false;
       hasMore = false;
@@ -774,7 +824,9 @@
     requestAnimationFrame(() => {
       scheduled = false;
       checkRoute();
-      if (assetId && (!root?.isConnected || findAnchor() !== reportNode)) mount();
+      const mountPoint = assetId ? findMountPoint() : null;
+      if (assetId && (!root?.isConnected || !mountPoint ||
+          mountPoint.node !== mountNode || mountPoint.mode !== mountMode)) mount();
     });
   }
 
@@ -789,7 +841,7 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
   catalogDependenciesDebug('script-initialized', {
-    build: 'catalog-dependencies-assetdelivery-2026-12-12',
+    build: 'catalog-dependencies-standalone-mount-2026-12-13',
     url: location.href,
     path: location.pathname,
     readyState: document.readyState,
