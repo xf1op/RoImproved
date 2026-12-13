@@ -71,19 +71,17 @@
     style.id = STYLE_ID;
     style.textContent =
       '#' + ROOT_ID + '{position:relative;display:block;width:max-content;max-width:100%;margin:8px 0 0;}' +
-      '#' + ROOT_ID + ' .RoImpr-deps-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--color-stroke-default,rgba(128,128,128,.4));border-radius:var(--radius-medium,8px);background:var(--color-surface-100,rgba(128,128,128,.14));color:var(--color-content-emphasis,inherit);font:600 13px/1 "Builder Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:background-color .12s,border-color .12s;}' +
+      '#' + ROOT_ID + ' .RoImpr-deps-button{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 12px;border:1px solid var(--color-stroke-default,rgba(128,128,128,.4));border-radius:var(--radius-medium,8px);background:var(--color-surface-100,rgba(128,128,128,.14));color:var(--color-content-emphasis,inherit);font:600 13px/1 "Builder Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:background-color .12s,border-color .12s;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:hover,#' + ROOT_ID + ' .RoImpr-deps-button[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.26));}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px;}' +
       '#' + ROOT_ID + ' .RoImpr-deps-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}' +
-      '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);z-index:1;overflow:auto;box-sizing:border-box;padding:8px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);font:inherit;}' +
+      '#' + PANEL_ID + '{position:absolute;top:calc(100% + 8px);left:0;z-index:1;overflow:auto;box-sizing:border-box;width:max-content;max-width:min(94vw,960px);max-height:80vh;padding:8px;background:var(--color-surface-100,#25272d);color:var(--color-content-standard,#f7f7f8);border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);font:inherit;}' +
       '#' + PANEL_ID + '[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:15px;font-weight:600;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status{padding:8px 2px;color:var(--color-content-muted,#b8b8bd);font-size:14px;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-status[hidden],#' + PANEL_ID + ' .RoImpr-deps-retry[hidden],#' + PANEL_ID + ' .RoImpr-deps-more[hidden]{display:none;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-group{margin:8px 0 12px;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-group-title{margin:0 0 5px;color:var(--color-content-muted,#b8b8bd);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none;align-items:start;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:8px 0 10px;border-radius:var(--radius-small,4px);font-size:13px;text-align:center;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-list{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none;align-items:flex-start;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-row{display:flex;flex:0 0 150px;width:150px;flex-direction:column;align-items:center;gap:8px;min-width:0;font-size:13px;text-align:center;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-row:nth-child(odd){background:var(--color-state-rest,rgba(255,255,255,.035));}' +
       '#' + PANEL_ID + ' .RoImpr-deps-id{color:var(--color-content-muted,#b8b8bd);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-thumb-wrap{position:relative;display:grid;place-items:center;flex:0 0 150px;width:150px;height:150px;max-width:100%;overflow:hidden;border-radius:8px;background:var(--color-surface-300,rgba(128,128,128,.15));}' +
@@ -94,6 +92,7 @@
       '#' + PANEL_ID + ' .RoImpr-deps-info{display:grid;gap:5px;width:100%;min-width:0;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-name{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-actions{display:flex;gap:8px;margin-top:8px;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-actions[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action{padding:6px 9px;border-radius:var(--radius-small,4px);font:inherit;font-size:13px;cursor:pointer;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action[disabled]{opacity:.55;cursor:default;}' +
       '@media(max-width:600px){#' + PANEL_ID + '{right:auto;left:0;}}';
@@ -363,7 +362,7 @@
     const image = document.createElement('img');
     image.className = 'RoImpr-deps-thumb';
     image.alt = entry.type + ' dependency thumbnail';
-    image.loading = 'lazy';
+    image.loading = 'eager'; // lazy images inside a hidden element never load
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     image.hidden = true;
@@ -371,9 +370,11 @@
     const state = thumbnailStates.get(entry.id);
     const imageUrl = thumbnailUrls.get(entry.id);
 
+    const fallbackUrl = state === 'missing' && !imageUrl && entry.type === 'Texture'
+      ? 'https://assetdelivery.roblox.com/v1/asset/?id=' + encodeURIComponent(entry.id) : '';
     let placeholderText = 'Preview';
     if (state === 'loading' || imageUrl) placeholderText = 'Loading…';
-    else if (state === 'missing') placeholderText = 'No preview';
+    else if (state === 'missing') placeholderText = fallbackUrl ? 'Loading…' : 'No preview';
 
     const placeholder = createElement('span', 'RoImpr-deps-thumb-placeholder', placeholderText);
 
@@ -390,7 +391,7 @@
 
     wrapper.append(image, placeholder);
 
-    if (imageUrl) image.src = imageUrl;
+    if (imageUrl || fallbackUrl) image.src = imageUrl || fallbackUrl;
 
     return wrapper;
   }
@@ -441,26 +442,23 @@
       if (groups.has(row.type)) groups.get(row.type).push(row);
     }
     list.replaceChildren();
-    for (const type of TYPE_ORDER) {
-      const entries = groups.get(type);
-      if (!entries.length) continue;
-      const section = createElement('section', 'RoImpr-deps-group');
-      const heading = createElement('h4', 'RoImpr-deps-group-title', type + ' (' + entries.length + ')');
+    if (rows.length) {
       const ul = createElement('ul', 'RoImpr-deps-list');
-      for (const entry of entries) {
-        const li = createElement('li', 'RoImpr-deps-row');
-        const info = createElement('div', 'RoImpr-deps-info');
-        const name = entry.name || assetNames.get(entry.id) ||
-          (assetNameStates.get(entry.id) === 'loading' ? 'Loading asset name…' : 'Asset name unavailable');
-        info.append(
-          createElement('span', 'RoImpr-deps-name', name),
-          createElement('span', 'RoImpr-deps-id', 'ID: ' + entry.id)
-        );
-        li.append(createThumbnail(entry), info);
-        ul.appendChild(li);
+      for (const type of TYPE_ORDER) {
+        for (const entry of groups.get(type)) {
+          const li = createElement('li', 'RoImpr-deps-row');
+          const info = createElement('div', 'RoImpr-deps-info');
+          const name = entry.name || assetNames.get(entry.id) ||
+            (assetNameStates.get(entry.id) === 'loading' ? 'Loading asset name…' : 'Asset name unavailable');
+          info.append(
+            createElement('span', 'RoImpr-deps-name', name),
+            createElement('span', 'RoImpr-deps-id', 'ID: ' + entry.id)
+          );
+          li.append(createThumbnail(entry), info);
+          ul.appendChild(li);
+        }
       }
-      section.append(heading, ul);
-      list.appendChild(section);
+      list.appendChild(ul);
     }
 
     const noRows = loaded && rows.length === 0 && !errorMessage && !loading && !hasMore;
@@ -471,6 +469,7 @@
     status.hidden = !statusText;
     retry.hidden = !errorMessage;
     more.hidden = !hasMore || Boolean(errorMessage);
+    panel.querySelector('.RoImpr-deps-actions').hidden = more.hidden && retry.hidden;
     more.disabled = loading;
     more.textContent = loading ? 'Loading…' : 'Load more';
     catalogDependenciesDebug('render', {
@@ -662,9 +661,6 @@
     panel.setAttribute('role', 'region');
     panel.setAttribute('aria-label', 'Catalog item dependencies');
 
-    const header = createElement('div', 'RoImpr-deps-header');
-    header.appendChild(createElement('span', '', 'Dependencies'));
-
     const status = createElement('div', 'RoImpr-deps-status');
     status.hidden = true;
     const groups = createElement('div', 'RoImpr-deps-groups');
@@ -680,7 +676,7 @@
     retry.hidden = true;
     retry.addEventListener('click', () => loadPage(retryToken));
     actions.append(more, retry);
-    panel.append(header, status, groups, actions);
+    panel.append(status, groups, actions);
     wrapper.append(button, panel);
     if (mountPoint.mode === 'after') {
       mountPoint.node.insertAdjacentElement('afterend', wrapper);
