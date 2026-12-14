@@ -141,6 +141,7 @@
     if (path === '/' || path === '/home') return 'home';
     if (/^\/charts(?:\/|$)/.test(path)) return 'charts';
     if (/^\/users\/\d+\/profile(?:\/|$)/.test(path)) return 'profile';
+    if (/^\/users\/\d+\/friends(?:\/|$)/.test(path)) return 'user-friends';
     if (/^\/search\/users(?:\/|$)/.test(path)) return 'search-users';
     if (/^\/transactions(?:\/|$)/.test(path)) return 'transactions';
     if (/^\/my\/avatar(?:\/|$)/.test(path)) return 'avatar';
