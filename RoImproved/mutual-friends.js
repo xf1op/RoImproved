@@ -116,6 +116,7 @@
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     if (isSafeThumbnail(user.thumbnailUrl)) image.src = user.thumbnailUrl;
+    else image.hidden = true;
     thumbnailFrame.appendChild(image);
     profileLink.appendChild(thumbnailFrame);
 
