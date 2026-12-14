@@ -2504,6 +2504,7 @@ async function fetchMutualFriendIds(userId, scanController) {
 
       if (result?.ok) break;
       if (result?.message) lastError = result.message;
+      if (scanController?.signal.aborted) break;
       if (attempt < MUTUAL_FRIENDS_MAX_ATTEMPTS) {
         const wait = Math.max(700, Math.min(5000, Number(result?.retryAfterMs) || 900));
         await sleep(wait);
