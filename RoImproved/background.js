@@ -2468,13 +2468,16 @@ const MUTUAL_FRIENDS_THUMBNAIL_BATCH = 100;
 const MUTUAL_FRIENDS_PRESENCE_BATCH = 50;
 const mutualFriendsInFlight = new Map();
 
-async function fetchMutualFriendIds(userId) {
+async function fetchMutualFriendIds(userId, scanController) {
   let cursor = '';
   const seenCursors = new Set();
   const ids = [];
   const seenIds = new Set();
 
   for (let page = 0; page < MUTUAL_FRIENDS_MAX_PAGES; page += 1) {
+    if (scanController?.signal.aborted) {
+      return { ok: false, status: 0, message: 'Mutual-friend search stopped after the other friend list failed.' };
+    }
     const url = new URL(`/v1/users/${userId}/friends/find`, FRIENDS_ORIGIN);
     url.searchParams.set('limit', String(MUTUAL_FRIENDS_PAGE_SIZE));
     url.searchParams.set('findFriendsType', '0');
@@ -2485,12 +2488,14 @@ async function fetchMutualFriendIds(userId) {
     let lastError = '';
 
     for (let attempt = 1; attempt <= MUTUAL_FRIENDS_MAX_ATTEMPTS; attempt += 1) {
+      if (scanController?.signal.aborted) break;
       try {
         result = await fastSearchFetch(url, {
           method: 'GET',
           credentials: 'include',
           cache: 'no-store',
-          headers: { Accept: 'application/json' }
+          headers: { Accept: 'application/json' },
+          ...(scanController ? { signal: scanController.signal } : {})
         }, cacheKey);
       } catch (error) {
         result = null;
@@ -2507,6 +2512,7 @@ async function fetchMutualFriendIds(userId) {
 
     if (!result?.ok) {
       const status = Number(result?.status) || 0;
+      scanController?.abort();
       return {
         ok: false,
         status,
@@ -2522,6 +2528,7 @@ async function fetchMutualFriendIds(userId) {
       : Array.isArray(payload.pageItems) ? payload.pageItems
         : Array.isArray(payload.data) ? payload.data : null;
     if (!pageItems) {
+      scanController?.abort();
       return {
         ok: false,
         status: 502,
@@ -2540,12 +2547,14 @@ async function fetchMutualFriendIds(userId) {
     const hasMore = payload.HasMore ?? payload.hasMore;
     if (hasMore === false || !nextCursor) return { ok: true, ids };
     if (seenCursors.has(nextCursor)) {
+      scanController?.abort();
       return { ok: false, status: 502, message: 'Roblox repeated a friend-list cursor.' };
     }
     seenCursors.add(nextCursor);
     cursor = nextCursor;
   }
 
+  scanController?.abort();
   return {
     ok: false,
     status: 413,
@@ -2651,9 +2660,10 @@ async function fetchMutualFriends(message) {
   if (mutualFriendsInFlight.has(resultKey)) return mutualFriendsInFlight.get(resultKey);
 
   const request = (async () => {
+    const scanController = new AbortController();
     const [targetFriends, viewerFriends] = await Promise.all([
-      fetchMutualFriendIds(targetUserId),
-      fetchMutualFriendIds(viewerUserId)
+      fetchMutualFriendIds(targetUserId, scanController),
+      fetchMutualFriendIds(viewerUserId, scanController)
     ]);
     if (!targetFriends.ok) return targetFriends;
     if (!viewerFriends.ok) return viewerFriends;
