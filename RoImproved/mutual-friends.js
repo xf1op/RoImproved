@@ -17,7 +17,6 @@
   let scheduled = false;
   let pageObserver = null;
   let mutualPane = null;
-  const hiddenNativePanes = new Map();
 
   function currentProfileUserId() {
     const path = location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
@@ -46,6 +45,9 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent =
+      '.tab-content.rbx-tab-content[data-roimpr-mutual="on"]>.tab-pane:not(#' + MUTUAL_PANE_ID + '){display:none!important;}' +
+      '#' + MUTUAL_PANE_ID + '[hidden]{display:none!important;}' +
+      '#' + MUTUAL_PANE_ID + ':not([hidden]){display:block;}' +
       'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]{display:flex!important;flex-wrap:nowrap;width:100%;}' +
       'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]>li.rbx-tab{display:block;float:none!important;flex:1 1 0;min-width:0;width:0!important;margin:0;text-align:center;}' +
       'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]>li.rbx-tab>a.rbx-tab-heading{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;white-space:nowrap;}' +
@@ -337,13 +339,6 @@
     if (token === requestToken && requestedUserId === targetUserId) renderMutualContent();
   }
 
-  function restoreNativePanes() {
-    for (const [pane, originalHidden] of hiddenNativePanes) {
-      if (pane.isConnected) pane.hidden = originalHidden;
-    }
-    hiddenNativePanes.clear();
-  }
-
   function setMutualTabActive(active) {
     const tabs = findTabList();
     if (!tabs) return;
@@ -376,12 +371,7 @@
     const pane = ensureMutualPane();
     if (!pane) return;
 
-    const tabContent = pane.parentElement;
-    for (const nativePane of tabContent.querySelectorAll(':scope > .tab-pane')) {
-      if (nativePane === pane) continue;
-      if (!hiddenNativePanes.has(nativePane)) hiddenNativePanes.set(nativePane, nativePane.hidden);
-      nativePane.hidden = true;
-    }
+    pane.parentElement.setAttribute('data-roimpr-mutual', 'on');
 
     pane.hidden = false;
     pane.classList.add('active');
@@ -396,7 +386,7 @@
       mutualPane.hidden = true;
       mutualPane.classList.remove('active');
     }
-    restoreNativePanes();
+    document.querySelector('.tab-content.rbx-tab-content')?.removeAttribute('data-roimpr-mutual');
     setMutualTabActive(false);
   }
 

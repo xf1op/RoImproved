@@ -2478,10 +2478,8 @@ async function fetchMutualFriendIds(userId, scanController) {
     if (scanController?.signal.aborted) {
       return { ok: false, status: 0, message: 'Mutual-friend search stopped after the other friend list failed.' };
     }
-    const url = new URL(`/v1/users/${userId}/friends/find`, FRIENDS_ORIGIN);
-    url.searchParams.set('limit', String(MUTUAL_FRIENDS_PAGE_SIZE));
-    url.searchParams.set('findFriendsType', '0');
-    if (cursor) url.searchParams.set('cursor', cursor);
+    // Plain documented endpoint: the whole friend list in one response, with no paging parameters.
+    const url = new URL(`/v1/users/${userId}/friends`, FRIENDS_ORIGIN);
 
     const cacheKey = `mutual-friends-page-v1:${userId}:${cursor || 'first'}`;
     let result = null;
