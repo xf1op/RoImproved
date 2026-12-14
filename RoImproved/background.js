@@ -7,6 +7,8 @@ const THUMBNAIL_ORIGIN = 'https://thumbnails.roblox.com';
 const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
+const FRIENDS_ORIGIN = 'https://friends.roblox.com';
+const PRESENCE_ORIGIN = 'https://presence.roblox.com';
 const GAMES_ORIGIN = 'https://games.roblox.com';
 const BADGES_ORIGIN = 'https://badges.roblox.com';
 const PAGE_SIZE = 100;
@@ -94,6 +96,10 @@ const ROBLOX_GAME_PAGES = [
 const ROBLOX_CATALOG_ITEM_PAGES = [
   'https://www.roblox.com/catalog/*',
   'https://www.roblox.com/*/catalog/*'
+];
+const ROBLOX_USER_FRIEND_PAGES = [
+  'https://www.roblox.com/users/*/friends*',
+  'https://www.roblox.com/*/users/*/friends*'
 ];
 const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
@@ -192,6 +198,10 @@ function buildContentScriptRegistrations(settings) {
     id: 'roimpr-catalog-dependencies', matches: ROBLOX_CATALOG_ITEM_PAGES, js: ['catalog-dependencies.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
+  registrations.push({
+    id: 'roimpr-mutual-friends', matches: ROBLOX_USER_FRIEND_PAGES, js: ['mutual-friends.js'],
+    runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+  });
 
   return registrations;
 }
@@ -278,6 +288,9 @@ function routeFeatureFiles(href, settings) {
   }
   if (/^\/users\/\d+\/profile(?:\/|$)/.test(path)) {
     return settings.profileOutfitsEnabled ? [{ file: 'outfits-gallery.js', world: 'ISOLATED' }] : [];
+  }
+  if (/^\/users\/\d+\/friends(?:\/|$)/.test(path)) {
+    return [{ file: 'mutual-friends.js', world: 'ISOLATED' }];
   }
   if (/^\/transactions(?:\/|$)/.test(path)) {
     return settings.transactionCounterEnabled ? [{ file: 'transaction-counter.js', world: 'ISOLATED' }] : [];
@@ -1033,6 +1046,22 @@ function isRobloxContentSender(sender) {
   try {
     const url = new URL(source);
     return url.protocol === 'https:' && url.hostname === 'www.roblox.com';
+  } catch {
+    return false;
+  }
+}
+
+
+function isMutualFriendsPageSender(sender, expectedUserId) {
+  const userId = validUserId(expectedUserId);
+  if (!userId || !Number.isSafeInteger(Number(userId))) return false;
+  const source = sender?.url || sender?.tab?.url || '';
+  try {
+    const url = new URL(source);
+    if (url.protocol !== 'https:' || url.hostname !== 'www.roblox.com') return false;
+    const path = url.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
+    const match = path.match(/^\/users\/(\d{1,20})\/friends\/?$/i);
+    return Boolean(match && match[1] === userId);
   } catch {
     return false;
   }
@@ -2430,6 +2459,200 @@ async function fetchTransactionPage(message) {
   }, null);
 }
 
+
+const MUTUAL_FRIENDS_PAGE_SIZE = 100;
+const MUTUAL_FRIENDS_MAX_PAGES = 15;
+const MUTUAL_FRIENDS_METADATA_BATCH = 100;
+const MUTUAL_FRIENDS_THUMBNAIL_BATCH = 100;
+const MUTUAL_FRIENDS_PRESENCE_BATCH = 50;
+const mutualFriendsInFlight = new Map();
+
+async function fetchMutualFriendIds(userId) {
+  let cursor = '';
+  const seenCursors = new Set();
+  const ids = [];
+  const seenIds = new Set();
+
+  for (let page = 0; page < MUTUAL_FRIENDS_MAX_PAGES; page += 1) {
+    const url = new URL(`/v1/users/${userId}/friends/find`, FRIENDS_ORIGIN);
+    url.searchParams.set('limit', String(MUTUAL_FRIENDS_PAGE_SIZE));
+    if (cursor) url.searchParams.set('cursor', cursor);
+    const result = await fastSearchFetch(url, {
+      method: 'GET', credentials: 'include', cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, `mutual-friends-page:${userId}:${cursor || 'first'}`);
+    if (!result.ok) {
+      return {
+        ok: false, status: result.status, retryAfterMs: result.retryAfterMs,
+        message: result.status === 401
+          ? 'Roblox requires an active sign-in to read friend lists.'
+          : result.message || 'Could not load a Roblox friend list.'
+      };
+    }
+    const payload = result.payload || {};
+    const pageItems = Array.isArray(payload.PageItems) ? payload.PageItems
+      : Array.isArray(payload.pageItems) ? payload.pageItems
+        : Array.isArray(payload.data) ? payload.data : null;
+    if (!pageItems) return { ok: false, status: 502, message: 'Roblox returned an unrecognized friend-list response.' };
+    for (const item of pageItems) {
+      const id = validUserId(item?.id);
+      if (!id || Number(id) <= 0 || !Number.isSafeInteger(Number(id)) || seenIds.has(id)) continue;
+      seenIds.add(id);
+      ids.push(id);
+    }
+    const nextCursor = String(payload.NextCursor ?? payload.nextCursor ?? payload.nextPageCursor ?? '');
+    if (!nextCursor) return { ok: true, ids };
+    if (seenCursors.has(nextCursor)) return { ok: false, status: 502, message: 'Roblox repeated a friend-list cursor.' };
+    seenCursors.add(nextCursor);
+    cursor = nextCursor;
+  }
+  return {
+    ok: false, status: 413,
+    message: 'This friend list exceeds the supported scan limit. No partial mutual count was shown.'
+  };
+}
+
+async function fetchMutualUserDetails(ids) {
+  const users = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_METADATA_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_METADATA_BATCH);
+    const url = new URL('/v1/users', AUTHENTICATED_USER_ORIGIN);
+    const result = await fastSearchFetch(url, {
+      method: 'POST', credentials: 'omit', cache: 'default',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userIds: batch.map(Number), excludeBannedUsers: false })
+    }, `mutual-user-details:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.data) ? result.payload.data : [];
+    for (const row of rows) {
+      const id = validUserId(row?.id);
+      if (!id) continue;
+      users.set(id, {
+        name: typeof row.name === 'string' ? row.name.trim().slice(0, 64) : '',
+        displayName: typeof row.displayName === 'string' ? row.displayName.trim().slice(0, 80) : '',
+        hasVerifiedBadge: row.hasVerifiedBadge === true
+      });
+    }
+  }
+  return users;
+}
+
+async function fetchMutualUserThumbnails(ids) {
+  const thumbnails = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_THUMBNAIL_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_THUMBNAIL_BATCH);
+    const url = new URL('/v1/users/avatar-headshot', THUMBNAIL_ORIGIN);
+    url.searchParams.set('userIds', batch.join(','));
+    url.searchParams.set('size', '150x150');
+    url.searchParams.set('format', 'Png');
+    url.searchParams.set('isCircular', 'false');
+    url.searchParams.set('returnPolicy', 'PlaceHolder');
+    const result = await fastSearchFetch(url, {
+      method: 'GET', credentials: 'omit', cache: 'default',
+      headers: { Accept: 'application/json' }
+    }, `mutual-user-thumbnails:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.data) ? result.payload.data : [];
+    for (const row of rows) {
+      const id = validUserId(row?.targetId);
+      const imageUrl = validGeneratedThumbnailUrl(row?.imageUrl);
+      if (id && imageUrl && row?.state !== 'Pending') thumbnails.set(id, imageUrl);
+    }
+  }
+  return thumbnails;
+}
+
+async function fetchMutualUserPresence(ids) {
+  const presences = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_PRESENCE_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_PRESENCE_BATCH);
+    const url = new URL('/v1/presence/users', PRESENCE_ORIGIN);
+    const result = await fastSearchFetch(url, {
+      method: 'POST', credentials: 'include', cache: 'no-store',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userIds: batch.map(Number) })
+    }, `mutual-user-presence:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.userPresences) ? result.payload.userPresences : [];
+    for (const row of rows) {
+      const id = validUserId(row?.userId);
+      if (!id) continue;
+      presences.set(id, {
+        type: Number.isInteger(Number(row.userPresenceType)) ? Number(row.userPresenceType) : -1,
+        lastLocation: typeof row.lastLocation === 'string' ? row.lastLocation.trim().slice(0, 160) : '',
+        placeId: validUserId(row.placeId) || ''
+      });
+    }
+  }
+  return presences;
+}
+
+async function fetchMutualFriends(message) {
+  const targetUserId = validUserId(message?.userId);
+  if (!targetUserId || !Number.isSafeInteger(Number(targetUserId))) {
+    return { ok: false, status: 400, message: 'Invalid profile user ID.' };
+  }
+  const authenticatedUrl = new URL('/v1/users/authenticated', AUTHENTICATED_USER_ORIGIN);
+  const authenticated = await fastSearchFetch(authenticatedUrl, {
+    method: 'GET', credentials: 'include', cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
+  const viewerUserId = validUserId(authenticated.payload?.id);
+  if (!authenticated.ok || !viewerUserId) {
+    return {
+      ok: false, status: authenticated.status || 0,
+      message: authenticated.status === 401
+        ? 'Sign in to Roblox to calculate mutual friends.'
+        : authenticated.message || 'Could not identify your signed-in Roblox account.'
+    };
+  }
+  const resultKey = `${viewerUserId}:${targetUserId}`;
+  if (mutualFriendsInFlight.has(resultKey)) return mutualFriendsInFlight.get(resultKey);
+
+  const request = (async () => {
+    const [targetFriends, viewerFriends] = await Promise.all([
+      fetchMutualFriendIds(targetUserId),
+      fetchMutualFriendIds(viewerUserId)
+    ]);
+    if (!targetFriends.ok) return targetFriends;
+    if (!viewerFriends.ok) return viewerFriends;
+    const viewerIds = new Set(viewerFriends.ids);
+    const mutualIds = targetFriends.ids.filter((id) => viewerIds.has(id));
+    if (!mutualIds.length) {
+      return { ok: true, status: 200, userId: targetUserId, viewerUserId, count: 0, users: [] };
+    }
+    const [details, thumbnails, presences] = await Promise.all([
+      fetchMutualUserDetails(mutualIds).catch(() => new Map()),
+      fetchMutualUserThumbnails(mutualIds).catch(() => new Map()),
+      fetchMutualUserPresence(mutualIds).catch(() => new Map())
+    ]);
+    const users = mutualIds.map((id) => {
+      const detail = details.get(id) || {};
+      const presence = presences.get(id) || {};
+      return {
+        id,
+        name: detail.name || '',
+        displayName: detail.displayName || detail.name || '',
+        hasVerifiedBadge: detail.hasVerifiedBadge === true,
+        thumbnailUrl: thumbnails.get(id) || '',
+        userPresenceType: Number.isInteger(presence.type) ? presence.type : -1,
+        lastLocation: presence.lastLocation || '',
+        placeId: presence.placeId || ''
+      };
+    });
+    return { ok: true, status: 200, userId: targetUserId, viewerUserId, count: users.length, users };
+  })();
+
+  mutualFriendsInFlight.set(resultKey, request);
+  try {
+    return await request;
+  } catch {
+    return { ok: false, status: 0, message: 'Could not calculate mutual friends.' };
+  } finally {
+    if (mutualFriendsInFlight.get(resultKey) === request) mutualFriendsInFlight.delete(resultKey);
+  }
+}
+
 const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_PAGE', (message) => fetchOutfitPage(message)],
   ['ROIMPR_OUTFITS_THUMBNAILS', (message) => fetchOutfitThumbnails(message)],
@@ -2447,6 +2670,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_FAVORITE_PLACES_PAGE', (message) => fetchFavoritePlacesPage(message)],
   ['ROIMPR_FAVORITE_PLACE_ICONS', (message) => fetchFavoritePlaceIcons(message)],
   ['ROIMPR_ITEM_DEPENDENCIES', (message) => fetchCatalogItemDependencies(message)],
+  ['ROIMPR_MUTUAL_FRIENDS', (message) => fetchMutualFriends(message)],
   ['ROIMPR_ASSET_NAMES', (message) => fetchCatalogAssetNames(message)],
   ['ROIMPR_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_DELETED_USER_LOOKUP', (message) => fetchUserByUsername(message)],
@@ -2546,6 +2770,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       catalogDependenciesDebug('message-rejected-sender', { requestId: debugRequestId || '(missing)' });
     }
     sendResponse({ ok: false, status: 403, message: 'Request is not from a supported Roblox or RoImproved profile page.' });
+    return false;
+  }
+
+  if (message?.type === 'ROIMPR_MUTUAL_FRIENDS' && !isMutualFriendsPageSender(sender, message.userId)) {
+    sendResponse({ ok: false, status: 403, message: 'Mutual friends requests must come from the matching Roblox friends page.' });
     return false;
   }
 
