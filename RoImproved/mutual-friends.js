@@ -455,7 +455,13 @@
   window.addEventListener('roimpr:route-change', scheduleSynchronize);
 
   if (document.documentElement) {
-    pageObserver = new MutationObserver(scheduleSynchronize);
+    pageObserver = new MutationObserver((records) => {
+      const pageChanged = records.some((record) => {
+        const target = record.target instanceof Element ? record.target : record.target?.parentElement;
+        return !target?.closest('#' + MUTUAL_PANE_ID + ', #' + MUTUAL_TAB_ID);
+      });
+      if (pageChanged) scheduleSynchronize();
+    });
     pageObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
   synchronizePage();
