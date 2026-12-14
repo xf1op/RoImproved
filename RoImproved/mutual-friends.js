@@ -5,7 +5,7 @@
   const MUTUAL_TAB_ID = 'mutual';
   const MUTUAL_PANE_ID = 'RoImpr-mutual-friends-pane';
   const REQUEST_TYPE = 'ROIMPR_MUTUAL_FRIENDS';
-  const CARD_BATCH_SIZE = 50;
+  const STYLE_ID = 'RoImpr-mutual-friends-style';
 
   if (window[GUARD]) return;
   Object.defineProperty(window, GUARD, { value: true });
@@ -14,7 +14,6 @@
   let requestToken = 0;
   let loadState = 'idle';
   let mutualUsers = [];
-  let renderedCount = 0;
   let scheduled = false;
   let pageObserver = null;
   let mutualPane = null;
@@ -42,8 +41,25 @@
     }
   }
 
+  function installStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent =
+      'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]{display:flex!important;flex-wrap:nowrap;width:100%;}' +
+      'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]>li.rbx-tab{display:block;float:none!important;flex:1 1 0;min-width:0;width:0!important;margin:0;text-align:center;}' +
+      'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]>li.rbx-tab>a.rbx-tab-heading{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;white-space:nowrap;}' +
+      'ul.nav.nav-tabs.RoImpr-mutual-tabs[role="tablist"]>li.rbx-tab .text-lead{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function findTabList() {
-    return document.querySelector('ul.nav.nav-tabs[role="tablist"]');
+    const tabs = document.querySelector('ul.nav.nav-tabs[role="tablist"]');
+    if (tabs) {
+      tabs.classList.add('RoImpr-mutual-tabs');
+      installStyles();
+    }
+    return tabs;
   }
 
   function ensureMutualTab() {
@@ -56,24 +72,26 @@
     const followers = tabs.querySelector('#followers');
     if (!followers) return null;
 
-    tab = followers.cloneNode(true);
+    tab = document.createElement('li');
     tab.id = MUTUAL_TAB_ID;
-    tab.classList.remove('active');
-    const link = tab.querySelector('a.rbx-tab-heading') || tab.querySelector('a');
-    if (!link) return null;
+    tab.className = 'subtract-item rbx-tab';
+    tab.setAttribute('role', 'tab');
 
+    const link = document.createElement('a');
+    link.className = 'rbx-tab-heading';
     link.href = '#!/mutual';
-    link.classList.remove('active');
-    link.removeAttribute('aria-current');
-    link.removeAttribute('aria-selected');
+    link.setAttribute('aria-controls', MUTUAL_PANE_ID);
+    link.setAttribute('aria-selected', 'false');
 
-    const label = link.querySelector('.text-lead');
-    if (label) label.textContent = 'Mutual';
-    else link.textContent = 'Mutual';
+    const label = document.createElement('span');
+    label.className = 'text-lead';
+    label.textContent = 'Mutual';
 
-    const subtitle = link.querySelector('.rbx-tab-subtitle');
-    if (subtitle) subtitle.textContent = '';
+    const subtitle = document.createElement('span');
+    subtitle.className = 'rbx-tab-subtitle';
 
+    link.append(label, subtitle);
+    tab.appendChild(link);
     followers.insertAdjacentElement('afterend', tab);
     return tab;
   }
@@ -214,7 +232,7 @@
 
     const heading = document.createElement('h2');
     heading.className = 'RoImpr-mutual-heading';
-    heading.textContent = 'Mutuals';
+    heading.textContent = 'Mutuals (0)';
 
     const tooltip = document.createElement('span');
     tooltip.className = 'tooltip-container';
@@ -235,28 +253,7 @@
     const list = document.createElement('ul');
     list.className = 'hlist avatar-cards RoImpr-mutual-cards';
 
-    const actions = document.createElement('div');
-    actions.className = 'RoImpr-mutual-actions';
-
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'btn-control-md';
-    more.textContent = 'Load more';
-    more.hidden = true;
-    more.addEventListener('click', () => {
-      renderedCount = Math.min(mutualUsers.length, renderedCount + CARD_BATCH_SIZE);
-      renderMutualCards();
-    });
-
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.className = 'btn-control-md';
-    retry.textContent = 'Retry';
-    retry.hidden = true;
-    retry.addEventListener('click', () => loadMutualFriends());
-
-    actions.append(more, retry);
-    section.append(headerRoot, status, list, actions);
+    section.append(headerRoot, status, list);
     pane.appendChild(section);
     tabContent.appendChild(pane);
     mutualPane = pane;
@@ -267,35 +264,29 @@
   function renderMutualCards() {
     if (!mutualPane?.isConnected) return;
     const list = mutualPane.querySelector('.RoImpr-mutual-cards');
-    const more = mutualPane.querySelector('.RoImpr-mutual-actions button');
-    if (!list || !more) return;
+    if (!list) return;
 
     list.replaceChildren();
-    const end = Math.min(mutualUsers.length, renderedCount);
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < end; index += 1) {
-      const card = createNativeCard(mutualUsers[index]);
+    for (const user of mutualUsers) {
+      const card = createNativeCard(user);
       if (card) fragment.appendChild(card);
     }
     list.appendChild(fragment);
-    more.hidden = end >= mutualUsers.length || loadState !== 'loaded';
-    more.textContent = 'Load more (' + Math.max(0, mutualUsers.length - end) + ')';
   }
 
   function renderMutualContent() {
     if (!mutualPane?.isConnected) return;
     const heading = mutualPane.querySelector('.RoImpr-mutual-heading');
     const status = mutualPane.querySelector('.RoImpr-mutual-status');
-    const more = mutualPane.querySelector('.RoImpr-mutual-actions button');
-    const retry = mutualPane.querySelectorAll('.RoImpr-mutual-actions button')[1];
-    if (!heading || !status || !more || !retry) return;
+    if (!heading || !status) return;
 
-    heading.textContent = loadState === 'loaded' ? 'Mutuals (' + mutualUsers.length + ')' : 'Mutuals';
+    heading.textContent = 'Mutuals (' + (loadState === 'loaded' ? mutualUsers.length : 0) + ')';
     status.textContent = '';
     status.hidden = true;
 
     if (loadState === 'loading') {
-      status.textContent = 'Calculating mutual friends…';
+      status.textContent = 'Checking for mutual friends…';
       status.hidden = false;
     } else if (loadState === 'error') {
       status.textContent = mutualErrorMessage || 'Could not load mutual friends.';
@@ -305,11 +296,6 @@
       status.hidden = false;
     }
 
-    retry.hidden = loadState !== 'error';
-    more.hidden = loadState !== 'loaded' || mutualUsers.length <= renderedCount;
-    if (loadState === 'loaded' && renderedCount === 0 && mutualUsers.length) {
-      renderedCount = Math.min(CARD_BATCH_SIZE, mutualUsers.length);
-    }
     renderMutualCards();
   }
 
@@ -323,7 +309,6 @@
     loadState = 'loading';
     mutualErrorMessage = '';
     mutualUsers = [];
-    renderedCount = 0;
     renderMutualContent();
 
     try {
@@ -371,9 +356,11 @@
       }
       mutualLink?.classList.add('active');
       mutualLink?.setAttribute('aria-current', 'page');
+      mutualLink?.setAttribute('aria-selected', 'true');
     } else {
       mutualLink?.classList.remove('active');
       mutualLink?.removeAttribute('aria-current');
+      mutualLink?.setAttribute('aria-selected', 'false');
       const nativeTabName = location.hash.replace(/^#!\//, '').toLowerCase();
       if (['friends', 'following', 'followers'].includes(nativeTabName)) {
         const nativeLink = tabs.querySelector('#' + nativeTabName + ' > a.rbx-tab-heading') ||
@@ -433,7 +420,6 @@
         targetUserId = '';
         loadState = 'idle';
         mutualUsers = [];
-        renderedCount = 0;
       }
       deactivateMutual();
       return;
@@ -444,7 +430,6 @@
       targetUserId = nextUserId;
       loadState = 'idle';
       mutualUsers = [];
-      renderedCount = 0;
       mutualErrorMessage = '';
     }
 
