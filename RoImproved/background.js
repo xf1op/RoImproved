@@ -2461,7 +2461,8 @@ async function fetchTransactionPage(message) {
 
 
 const MUTUAL_FRIENDS_PAGE_SIZE = 100;
-const MUTUAL_FRIENDS_MAX_PAGES = 15;
+const MUTUAL_FRIENDS_MAX_PAGES = 50;
+const MUTUAL_FRIENDS_MAX_ATTEMPTS = 2;
 const MUTUAL_FRIENDS_METADATA_BATCH = 100;
 const MUTUAL_FRIENDS_THUMBNAIL_BATCH = 100;
 const MUTUAL_FRIENDS_PRESENCE_BATCH = 50;
@@ -2474,41 +2475,82 @@ async function fetchMutualFriendIds(userId) {
   const seenIds = new Set();
 
   for (let page = 0; page < MUTUAL_FRIENDS_MAX_PAGES; page += 1) {
-    const url = new URL(`/v1/users/${userId}/friends/find`, FRIENDS_ORIGIN);
+    const url = new URL(`/v2/users/${userId}/friends/find`, FRIENDS_ORIGIN);
     url.searchParams.set('limit', String(MUTUAL_FRIENDS_PAGE_SIZE));
+    url.searchParams.set('userSort', '0');
+    url.searchParams.set('findFriendsType', '0');
     if (cursor) url.searchParams.set('cursor', cursor);
-    const result = await fastSearchFetch(url, {
-      method: 'GET', credentials: 'include', cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    }, `mutual-friends-page:${userId}:${cursor || 'first'}`);
-    if (!result.ok) {
+
+    const cacheKey = `mutual-friends-page-v2:${userId}:${cursor || 'first'}`;
+    let result = null;
+    let lastError = '';
+
+    for (let attempt = 1; attempt <= MUTUAL_FRIENDS_MAX_ATTEMPTS; attempt += 1) {
+      try {
+        result = await fastSearchFetch(url, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        }, cacheKey);
+      } catch (error) {
+        result = null;
+        lastError = error?.message || 'Network request failed.';
+      }
+
+      if (result?.ok) break;
+      if (result?.message) lastError = result.message;
+      if (attempt < MUTUAL_FRIENDS_MAX_ATTEMPTS) {
+        const wait = Math.max(700, Math.min(5000, Number(result?.retryAfterMs) || 900));
+        await sleep(wait);
+      }
+    }
+
+    if (!result?.ok) {
+      const status = Number(result?.status) || 0;
       return {
-        ok: false, status: result.status, retryAfterMs: result.retryAfterMs,
-        message: result.status === 401
-          ? 'Roblox requires an active sign-in to read friend lists.'
-          : result.message || 'Could not load a Roblox friend list.'
+        ok: false,
+        status,
+        retryAfterMs: result?.retryAfterMs || 0,
+        message: status === 401
+          ? 'Sign in to Roblox to calculate mutual friends.'
+          : (lastError || 'Roblox could not load a friend list after two attempts.')
       };
     }
+
     const payload = result.payload || {};
     const pageItems = Array.isArray(payload.PageItems) ? payload.PageItems
       : Array.isArray(payload.pageItems) ? payload.pageItems
         : Array.isArray(payload.data) ? payload.data : null;
-    if (!pageItems) return { ok: false, status: 502, message: 'Roblox returned an unrecognized friend-list response.' };
+    if (!pageItems) {
+      return {
+        ok: false,
+        status: 502,
+        message: 'Roblox returned an unrecognized friend-list response after two attempts.'
+      };
+    }
+
     for (const item of pageItems) {
-      const id = validUserId(item?.id);
+      const id = validUserId(item?.id ?? item?.Id);
       if (!id || Number(id) <= 0 || !Number.isSafeInteger(Number(id)) || seenIds.has(id)) continue;
       seenIds.add(id);
       ids.push(id);
     }
+
     const nextCursor = String(payload.NextCursor ?? payload.nextCursor ?? payload.nextPageCursor ?? '');
-    if (!nextCursor) return { ok: true, ids };
-    if (seenCursors.has(nextCursor)) return { ok: false, status: 502, message: 'Roblox repeated a friend-list cursor.' };
+    const hasMore = payload.HasMore ?? payload.hasMore;
+    if (hasMore === false || !nextCursor) return { ok: true, ids };
+    if (seenCursors.has(nextCursor)) {
+      return { ok: false, status: 502, message: 'Roblox repeated a friend-list cursor.' };
+    }
     seenCursors.add(nextCursor);
     cursor = nextCursor;
   }
+
   return {
-    ok: false, status: 413,
-    message: 'This friend list exceeds the supported scan limit. No partial mutual count was shown.'
+    ok: false,
+    status: 413,
+    message: 'This friend list exceeds the 5,000-user safety limit. No partial mutual count was shown.'
   };
 }
 
