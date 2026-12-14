@@ -2460,7 +2460,7 @@ async function fetchTransactionPage(message) {
 }
 
 
-const MUTUAL_FRIENDS_PAGE_SIZE = 100;
+const MUTUAL_FRIENDS_PAGE_SIZE = 50;
 const MUTUAL_FRIENDS_MAX_PAGES = 50;
 const MUTUAL_FRIENDS_MAX_ATTEMPTS = 2;
 const MUTUAL_FRIENDS_METADATA_BATCH = 100;
@@ -2475,13 +2475,12 @@ async function fetchMutualFriendIds(userId) {
   const seenIds = new Set();
 
   for (let page = 0; page < MUTUAL_FRIENDS_MAX_PAGES; page += 1) {
-    const url = new URL(`/v2/users/${userId}/friends/find`, FRIENDS_ORIGIN);
+    const url = new URL(`/v1/users/${userId}/friends/find`, FRIENDS_ORIGIN);
     url.searchParams.set('limit', String(MUTUAL_FRIENDS_PAGE_SIZE));
-    url.searchParams.set('userSort', '0');
     url.searchParams.set('findFriendsType', '0');
     if (cursor) url.searchParams.set('cursor', cursor);
 
-    const cacheKey = `mutual-friends-page-v2:${userId}:${cursor || 'first'}`;
+    const cacheKey = `mutual-friends-page-v1:${userId}:${cursor || 'first'}`;
     let result = null;
     let lastError = '';
 
@@ -2550,7 +2549,7 @@ async function fetchMutualFriendIds(userId) {
   return {
     ok: false,
     status: 413,
-    message: 'This friend list exceeds the 5,000-user safety limit. No partial mutual count was shown.'
+    message: 'This friend list exceeds the 2,500-user safety limit. No partial mutual count was shown.'
   };
 }
 
