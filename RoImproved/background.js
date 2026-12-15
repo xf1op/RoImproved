@@ -2720,10 +2720,26 @@ const PERSONALIZED_RECOMMENDATION_CACHE_KEY = 'roimprPersonalizedRecommendationS
 const PERSONALIZED_RECOMMENDATION_MUTATION_URL =
   'https://apis.roblox.com/account-management-api/graphql/UpdateUserSettingMutation/cJcRNSfGgBH-FaIUmIfwmw';
 
-function parsePersonalizedBoolean(value) {
+function parsePersonalizedBoolean(value, depth = 0) {
   if (typeof value === 'boolean') return value;
-  if (value === 'Enabled' || value === 'true') return true;
-  if (value === 'Disabled' || value === 'false') return false;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['enabled', 'true', 'on'].includes(normalized)) return true;
+    if (['disabled', 'false', 'off'].includes(normalized)) return false;
+    return null;
+  }
+  if (!value || typeof value !== 'object' || depth >= 4) return null;
+  const candidates = [
+    value.enabled, value.isEnabled, value.optionValue,
+    value.option?.optionValue, value.option,
+    value.value?.optionValue, value.value?.option?.optionValue, value.value,
+    value.currentValue?.optionValue, value.currentValue?.option?.optionValue, value.currentValue,
+    value.setting?.enabled, value.setting?.currentValue, value.setting?.value
+  ];
+  for (const candidate of candidates) {
+    const parsed = parsePersonalizedBoolean(candidate, depth + 1);
+    if (parsed !== null) return parsed;
+  }
   return null;
 }
 
@@ -2777,11 +2793,8 @@ function summarizePersonalizedStates(states) {
   const values = PERSONALIZED_RECOMMENDATION_NAMES.map((name) =>
     typeof states?.[name] === 'boolean' ? states[name] : null
   );
-  const enabled = values.some((value) => value === true);
-  const allKnown = values.every((value) => value !== null);
   return {
-    available: enabled || allKnown,
-    enabled,
+    enabled: values.some((value) => value === true),
     states: Object.fromEntries(PERSONALIZED_RECOMMENDATION_NAMES.map((name, index) => [name, values[index]]))
   };
 }
