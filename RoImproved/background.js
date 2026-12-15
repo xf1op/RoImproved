@@ -1732,7 +1732,10 @@ async function fetchOutfitDetails(message) {
     }))
   ]);
 
-
+  const bundleIds = [...new Set(bundleLookup.bundles.map((bundle) => bundle.id))].slice(0, 100);
+  const bundleThumbnailResult = bundleIds.length
+    ? await fetchCatalogBundleThumbnails(bundleIds).catch(() => ({ ok: false, status: 0, payload: null }))
+    : { ok: true, status: 200, payload: { data: [] } };
 
   const catalogRows = Array.isArray(catalogResult?.payload?.data) ? catalogResult.payload.data :
     Array.isArray(catalogResult?.payload?.items) ? catalogResult.payload.items : [];
@@ -1745,6 +1748,15 @@ async function fetchOutfitDetails(message) {
     String(item?.targetId ?? item?.targetID ?? item?.id ?? ''),
     safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '')
   ]));
+  const bundleThumbnailRows = Array.isArray(bundleThumbnailResult?.payload?.data)
+    ? bundleThumbnailResult.payload.data : [];
+  const bundleThumbnailsById = new Map(bundleThumbnailRows
+    .filter((item) => !['pending', 'error'].includes(String(item?.state ?? item?.State ?? '').toLowerCase()))
+    .map((item) => [
+      String(item?.targetId ?? item?.targetID ?? item?.bundleId ?? item?.id ?? ''),
+      safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '')
+    ])
+    .filter(([id, imageUrl]) => id && imageUrl));
 
   const items = requestedAssets.map((asset) => {
     const details = catalogById.get(asset.id) || {};
@@ -1789,6 +1801,7 @@ async function fetchOutfitDetails(message) {
       bundleId: bundle?.id || '',
       bundleName: String(bundle?.name ?? '').slice(0, 120),
       bundleType: String(bundle?.bundleType ?? '').slice(0, 48),
+      bundleImageUrl: bundle ? bundleThumbnailsById.get(bundle.id) || '' : '',
       bundlePrice: numberOrNull(bundlePriceValue),
       bundleLowestResalePrice: numberOrNull(bundleResaleValue),
       bundleIsOffSale
@@ -1807,13 +1820,30 @@ async function fetchOutfitDetails(message) {
       thumbnailsAvailable: thumbnailResult?.ok === true,
       bundleLookupAvailable: bundleLookup.failedLookups === 0,
       bundlePricingAvailable: bundleLookup.bundles.every((bundle) => Boolean(bundle.product)),
+      bundleThumbnailsAvailable: bundleIds.every((id) => Boolean(bundleThumbnailsById.get(id))),
       retryAfterMs: Math.max(
         catalogResult?.retryAfterMs || 0,
         thumbnailResult?.retryAfterMs || 0,
+        bundleThumbnailResult?.retryAfterMs || 0,
         bundleLookup.retryAfterMs || 0
       )
     }
   };
+}
+
+async function fetchCatalogBundleThumbnails(bundleIds) {
+  if (!bundleIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const url = new URL('/v1/bundles/thumbnails', THUMBNAIL_ORIGIN);
+  url.searchParams.set('bundleIds', [...new Set(bundleIds)].join(','));
+  url.searchParams.set('size', '150x150');
+  url.searchParams.set('format', 'Png');
+  url.searchParams.set('isCircular', 'false');
+  return pacedFetch(url, {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
 }
 
 async function fetchBadgesPage(message) {
