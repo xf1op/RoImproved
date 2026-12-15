@@ -1508,8 +1508,8 @@ async function fetchCatalogAssetThumbnails(assetIds) {
 
   return {
     ...lastResult,
-    ok: lastResult.ok || completed.size > 0,
-    status: completed.size ? 200 : lastResult.status,
+    ok: pending.size === 0,
+    status: pending.size === 0 ? 200 : lastResult.status,
     payload: { data: [...completed.values()], pendingIds: [...pending] }
   };
 }
@@ -1605,10 +1605,12 @@ async function fetchOutfitDetails(message) {
       return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
         ? number : null;
     };
+    const catalogAssetType = details.assetType?.name ?? details.AssetType?.Name ??
+      details.assetType ?? details.AssetType ?? asset.assetType;
     return {
       id: asset.id,
       name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
-      assetType: String(details.assetType ?? details.AssetType ?? asset.assetType).slice(0, 80),
+      assetType: String(catalogAssetType).slice(0, 80),
       imageUrl: thumbnailsById.get(asset.id) || '',
       price: numberOrNull(priceValue),
       lowestResalePrice: numberOrNull(resaleValue),
