@@ -33,6 +33,7 @@
   let thumbnails = new Map();
   let thumbnailStates = new Map();
   let thumbnailImageRetries = new Set();
+  let rateLimitedThumbnailItems = new Map();
   let selectedOutfitId = null;
   let detailRequestToken = 0;
   let outfitDetailsCache = new Map();
@@ -433,6 +434,7 @@
     thumbnails = new Map();
     thumbnailStates = new Map();
     thumbnailImageRetries = new Set();
+    rateLimitedThumbnailItems = new Map();
     outfitDetailsCache = new Map();
     closeOutfitDetails();
     if (modal) {
@@ -506,6 +508,11 @@
         rateLimitTimer = null;
       }
       if (modal?.dataset.open === 'true') setStatus('You can try again now.');
+      if (rateLimitedThumbnailItems.size) {
+        const retryItems = [...rateLimitedThumbnailItems.values()];
+        rateLimitedThumbnailItems.clear();
+        loadOutfitThumbnails(retryItems, true);
+      }
     }
   }
 
@@ -594,7 +601,11 @@
       }
       if (result?.status === 429) {
         applyRateLimit(result, 'thumbnail requests');
-        break;
+        for (const [id, item] of pending) {
+          rateLimitedThumbnailItems.set(id, item);
+          setCardThumbnailPlaceholder(id, 'Rate limited · retrying');
+        }
+        return;
       }
       if (result?.ok) {
         const received = normalizeThumbnails(result.payload);
@@ -899,7 +910,9 @@
         panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
         return;
       }
-      outfitDetailsCache.set(outfit.id, result.payload);
+      if (result.payload.catalogAvailable !== false && result.payload.thumbnailsAvailable !== false) {
+        outfitDetailsCache.set(outfit.id, result.payload);
+      }
       renderOutfitDetails(outfit, result.payload);
     } catch {
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
