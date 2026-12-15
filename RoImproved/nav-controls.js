@@ -7,7 +7,7 @@
   const STYLE_ID = 'RoImpr-nc-style';
   const ITEM_ID = 'RoImpr-privacy-nav-item';
   const MENU_ID = 'RoImpr-privacy-menu';
-  const TITLE = 'Privacy, chat and ad controls';
+  const TITLE = 'Privacy, chat and preferences';
   const LABELS = {
     NoOne: 'No one', TrustedFriends: 'Trusted friends', Friends: 'Friends',
     FriendsAndFollowing: 'Friends & following', Following: 'Friends & following',
@@ -47,8 +47,9 @@
       ]
     },
     {
-      id: 'ads', setting: 'adsPreferencesEnabled', title: 'Ads', source: 'ROIMPR_PRIVACY_VALUES',
+      id: 'preferences', setting: 'adsPreferencesEnabled', title: 'Preferences', source: 'ROIMPR_PRIVACY_VALUES',
       rows: [
+        ['personalizedContent', 'Personalized Content', null, 'personalizedContent'],
         ['allowPersonalizedAdvertising', 'Personalized ads', null],
         ['allowSellShareData', 'Sell / share my data', null]
       ]
@@ -104,7 +105,14 @@
   }
 
   function renderRow(row, payload) {
-    const { key, values, control } = row;
+    const { key, values, control, type } = row;
+    if (type === 'personalizedContent') {
+      const available = payload?.available === true;
+      control.checked = available && payload.enabled === true;
+      control.indeterminate = !available;
+      control.disabled = false;
+      return;
+    }
     if (!payload) { control.disabled = true; return; }
     const current = valueOf(payload, key);
     if (!values) {
@@ -150,11 +158,19 @@
     setDisabled(true);
     setStatus('Saving setting');
     try {
-      await send('ROIMPR_PRIVACY_SET', { values: { [row.key]: value } });
-      const payload = await send(row.source);
-      current.payloads[row.source] = payload;
-      renderSource(row.source);
-      if (valueOf(payload, row.key) !== value) throw new Error('Roblox did not confirm the update');
+      if (row.type === 'personalizedContent') {
+        const enabled = value === 'Enabled';
+        const result = await send('ROIMPR_PERSONALIZED_CONTENT_SET', { enabled });
+        current.payloads[row.source] = result;
+        renderSource(row.source);
+        if (result?.available !== true || result.enabled !== enabled) throw new Error('Roblox did not confirm all recommendation settings.');
+      } else {
+        await send('ROIMPR_PRIVACY_SET', { values: { [row.key]: value } });
+        const payload = await send(row.source);
+        current.payloads[row.source] = payload;
+        renderSource(row.source);
+        if (valueOf(payload, row.key) !== value) throw new Error('Roblox did not confirm the update');
+      }
       setStatus('');
     } catch (error) {
       try { current.payloads[row.source] = await send(row.source); } catch {}
@@ -200,23 +216,25 @@
 
   function build() {
     const sections = SECTIONS.filter((section) => enabledIds.includes(section.id));
-    const current = { rows: [], sources: [...new Set(sections.map((s) => s.source))], payloads: {}, sig: enabledIds.join(), busy: false };
+    const current = { rows: [], sources: [], payloads: {}, sig: enabledIds.join(), busy: false };
     current.menu = el('div', { id: MENU_ID, className: 'dropdown-menu new-dropdown-menu', hidden: true });
     current.menu.setAttribute('role', 'dialog');
     current.menu.setAttribute('aria-label', TITLE);
     for (const section of sections) {
       current.menu.appendChild(el('div', { className: 'RoImpr-nc-head', textContent: section.title }));
-      for (const [key, label, values] of section.rows) {
+      for (const [key, label, values, type] of section.rows) {
         const id = `${MENU_ID}-${key}`;
         const control = values
           ? el('select', { id, className: 'form-control RoImpr-nc-select', disabled: true })
           : el('input', { type: 'checkbox', id, className: 'RoImpr-nc-switch', disabled: true });
-        const row = { key, values, control, source: section.source };
+        const source = type === 'personalizedContent' ? 'ROIMPR_PERSONALIZED_CONTENT_GET' : section.source;
+        const row = { key, values, control, source, type: type || '' };
         control.addEventListener('change', () => save(row, values ? control.value : (control.checked ? 'Enabled' : 'Disabled')));
         current.rows.push(row);
         current.menu.appendChild(el('div', { className: 'RoImpr-nc-row' }, el('label', { className: 'RoImpr-nc-label', htmlFor: id, textContent: label }), control));
       }
     }
+    current.sources = [...new Set(current.rows.map((row) => row.source))];
     current.status = el('span', { className: 'RoImpr-nc-status' });
     current.status.setAttribute('role', 'status');
     current.status.setAttribute('aria-live', 'polite');
