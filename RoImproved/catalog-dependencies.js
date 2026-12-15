@@ -368,7 +368,6 @@
     if (revision === routeRevision && requestedAssetId === assetId) render();
   }
 
-  function createThumbnail(entry) {
   async function loadParentBundles() {
     if (bundleLookupState === 'loading' || bundleLookupState === 'loaded' || !assetId) return;
     bundleLookupState = 'loading';
@@ -434,6 +433,8 @@
       section.append(row);
     }
   }
+
+  function createThumbnail(entry) {
 
 
     const wrapper = createElement('div', 'RoImpr-deps-thumb-wrap');
