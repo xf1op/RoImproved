@@ -1672,7 +1672,7 @@ async function fetchOutfitDetails(message) {
       id,
       name: String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120),
       assetType: String(rawAssetType).slice(0, 80),
-      assetTypeId: Number.isSafeInteger(Number(rawAssetTypeId)) ? Number(rawAssetTypeId) : null
+      assetTypeId: rawAssetTypeId != null && Number.isSafeInteger(Number(rawAssetTypeId)) ? Number(rawAssetTypeId) : null
     });
   }
 
@@ -1787,7 +1787,7 @@ async function fetchOutfitDetails(message) {
       thumbnailsAvailable: thumbnailResult?.ok === true,
       bundleLookupAvailable: bundleLookup.failedLookups === 0,
       bundleCatalogAvailable: bundleCatalogResult?.ok === true &&
-        bundleCatalogRows.length === bundleIds.length,
+        bundleIds.every((id) => bundleCatalogById.has(id)),
       retryAfterMs: Math.max(
         catalogResult?.retryAfterMs || 0,
         thumbnailResult?.retryAfterMs || 0,
