@@ -1761,19 +1761,22 @@ async function fetchOutfitDetails(message) {
     const bundle = bundleLookup.selectedByAsset.get(asset.id) || null;
     const bundleProduct = bundle?.product ?? {};
     const bundleResale = bundleProduct.collectibleItemDetail ?? bundleProduct.CollectibleItemDetail ?? {};
-    const bundlePriceValue = bundleProduct.isFree === true || bundleProduct.IsFree === true
-      ? 0
-      : bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
+    const bundlePriceStatus = String(bundleProduct.priceStatus ?? bundleProduct.PriceStatus ?? '').toLowerCase();
+    const bundleIsFree = bundleProduct.isFree === true || bundleProduct.IsFree === true ||
+      bundlePriceStatus === 'free';
+    const bundlePriceValue = bundleIsFree ? 0 :
+      bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
         bundleProduct.price ?? bundleProduct.Price ?? bundleProduct.userBasePriceInRobux ??
         bundleProduct.UserBasePriceInRobux;
     const bundleResaleValue = bundleProduct.lowestResalePrice ?? bundleProduct.lowestPrice ??
       bundleProduct.LowestResalePrice ?? bundleProduct.LowestPrice ??
       bundleResale.lowestResalePrice ?? bundleResale.lowestPrice ??
       bundleResale.LowestResalePrice ?? bundleResale.LowestPrice;
-    const bundlePriceStatus = String(bundleProduct.priceStatus ?? bundleProduct.PriceStatus ?? '').toLowerCase();
-    const bundleIsOffSale = bundleProduct.isForSale === false ||
+    const bundleIsOffSale = !bundleIsFree && (
+      bundleProduct.isForSale === false ||
       bundleProduct.IsForSale === false ||
-      bundlePriceStatus === 'offsale' || bundlePriceStatus === 'noresellers';
+      bundlePriceStatus === 'offsale' || bundlePriceStatus === 'noresellers'
+    );
     return {
       id: asset.id,
       name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
@@ -1784,7 +1787,7 @@ async function fetchOutfitDetails(message) {
       lowestResalePrice: numberOrNull(resaleValue),
       isOffSale: (details.isOffSale ?? details.IsOffSale) === true,
       bundleId: bundle?.id || '',
-      bundleName: String(bundleDetails.name ?? bundleDetails.Name ?? bundle?.name ?? '').slice(0, 120),
+      bundleName: String(bundle?.name ?? '').slice(0, 120),
       bundleType: String(bundle?.bundleType ?? '').slice(0, 48),
       bundlePrice: numberOrNull(bundlePriceValue),
       bundleLowestResalePrice: numberOrNull(bundleResaleValue),
