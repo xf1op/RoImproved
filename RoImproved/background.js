@@ -2788,28 +2788,38 @@ function summarizePersonalizedStates(states) {
 
 async function savePersonalizedRecommendationStates(userId, states) {
   await chrome.storage.local.set({
-    [PERSONALIZED_RECOMMENDATION_CACHE_KEY]: { userId, states }
+    [PERSONALIZED_RECOMMENDATION_CACHE_KEY]: { userId, states, updatedAt: Date.now() }
   });
 }
 
 async function loadPersonalizedRecommendationStates(userId) {
   const stored = await chrome.storage.local.get(PERSONALIZED_RECOMMENDATION_CACHE_KEY);
   const record = stored[PERSONALIZED_RECOMMENDATION_CACHE_KEY];
-  const cached = record?.userId === userId && record.states && typeof record.states === 'object'
-    ? record.states
-    : {};
+  const cacheFresh = record?.userId === userId &&
+    Number.isFinite(record.updatedAt) &&
+    Date.now() - record.updatedAt < 10 * 60 * 1000;
+  const cached = cacheFresh && record.states && typeof record.states === 'object' ? record.states : {};
   const states = {};
   for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
     states[name] = typeof cached[name] === 'boolean' ? cached[name] : null;
   }
-  const serverValues = await fetchUserPrivacyValues();
-  if (serverValues.ok) {
-    const remote = extractPersonalizedSettingStates(serverValues.payload);
+
+  const [valuesResult, optionsResult] = await Promise.all([
+    fetchUserPrivacyValues(),
+    fetchUserPrivacySettings()
+  ]);
+  let hasRemoteValues = false;
+  for (const result of [valuesResult, optionsResult]) {
+    if (!result?.ok) continue;
+    const remote = extractPersonalizedSettingStates(result.payload);
     for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
-      if (typeof remote[name] === 'boolean') states[name] = remote[name];
+      if (typeof remote[name] === 'boolean') {
+        states[name] = remote[name];
+        hasRemoteValues = true;
+      }
     }
   }
-  await savePersonalizedRecommendationStates(userId, states);
+  if (hasRemoteValues) await savePersonalizedRecommendationStates(userId, states);
   return summarizePersonalizedStates(states);
 }
 
