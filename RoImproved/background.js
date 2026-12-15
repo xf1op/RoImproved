@@ -1555,6 +1555,7 @@ async function fetchOutfitAssetBundles(assets) {
     if (result?.ok !== true) {
       failedLookups += 1;
       retryAfterMs = Math.max(retryAfterMs, Number(result?.retryAfterMs) || 0);
+      if (result?.status === 429) break;
       continue;
     }
 
@@ -2025,17 +2026,18 @@ async function fetchCatalogAssetBundles(message) {
         'https://catalog.roblox.com'
       );
       url.searchParams.set('limit', '100');
-      const response = await fetch(url.href, {
+      const response = await pacedFetch(url, {
         method: 'GET',
         credentials: 'omit',
         cache: 'no-store',
         headers: { Accept: 'application/json' }
-      });
-      const payload = await response.json().catch(() => null);
+      }, null);
+      const payload = response.payload;
       if (!response.ok) {
         return {
           ok: false,
           status: response.status,
+          retryAfterMs: response.retryAfterMs || 0,
           message: response.status === 429
             ? 'Roblox is temporarily limiting bundle lookups.'
             : 'Roblox could not load the original bundle for this asset.'
