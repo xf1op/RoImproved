@@ -387,7 +387,7 @@
         bundleLookupMessage = response?.message || 'Bundle lookup unavailable.';
       } else {
         parentBundles = response.bundles.filter((bundle) =>
-          /^\\d{1,20}$/.test(String(bundle?.id || '')) &&
+          /^\d{1,20}$/.test(String(bundle?.id || '')) &&
           Number.isSafeInteger(Number(bundle.id))
         );
         bundleLookupState = 'loaded';
@@ -435,8 +435,6 @@
   }
 
   function createThumbnail(entry) {
-
-
     const wrapper = createElement('div', 'RoImpr-deps-thumb-wrap');
     const image = document.createElement('img');
     image.className = 'RoImpr-deps-thumb';
