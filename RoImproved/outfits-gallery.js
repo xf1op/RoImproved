@@ -796,6 +796,7 @@
   }
 
   function getOutfitItemCost(item) {
+    if (item.bundleId) return null;
     const valid = (value) => value !== null && value !== undefined && value !== '' &&
       Number.isFinite(Number(value)) && Number(value) >= 0;
     if (item.isOffSale) {
@@ -806,6 +807,50 @@
     if (valid(item.price)) return { value: Number(item.price), kind: 'price' };
     if (valid(item.lowestResalePrice)) return { value: Number(item.lowestResalePrice), kind: 'resale' };
     return null;
+  }
+
+  function getOutfitBundleCost(item) {
+    const valid = (value) => value !== null && value !== undefined && value !== '' &&
+      Number.isFinite(Number(value)) && Number(value) >= 0;
+    if (item.bundleIsOffSale) {
+      return valid(item.bundleLowestResalePrice)
+        ? { value: Number(item.bundleLowestResalePrice), kind: 'resale' }
+        : null;
+    }
+    if (valid(item.bundlePrice)) return { value: Number(item.bundlePrice), kind: 'price' };
+    if (valid(item.bundleLowestResalePrice)) {
+      return { value: Number(item.bundleLowestResalePrice), kind: 'resale' };
+    }
+    return null;
+  }
+
+  function getOutfitPricing(items) {
+    const countedBundles = new Set();
+    let knownTotal = 0;
+    let knownCount = 0;
+    let unknownCount = 0;
+    for (const item of items) {
+      if (item.bundleId) {
+        if (countedBundles.has(item.bundleId)) continue;
+        countedBundles.add(item.bundleId);
+        const bundleCost = getOutfitBundleCost(item);
+        if (bundleCost) {
+          knownTotal += bundleCost.value;
+          knownCount += 1;
+        } else {
+          unknownCount += 1;
+        }
+        continue;
+      }
+      const itemCost = getOutfitItemCost(item);
+      if (itemCost) {
+        knownTotal += itemCost.value;
+        knownCount += 1;
+      } else {
+        unknownCount += 1;
+      }
+    }
+    return { knownTotal, knownCount, unknownCount, bundleCount: countedBundles.size };
   }
 
   function renderOutfitDetails(outfit, details) {
@@ -828,26 +873,27 @@
     const cost = document.createElement('div');
     cost.className = 'RoImpr-outfit-details-total';
     main.appendChild(cost);
-    let knownTotal = 0;
-    let knownCount = 0;
-    for (const item of items) {
-      const itemCost = getOutfitItemCost(item);
-      if (itemCost) { knownTotal += itemCost.value; knownCount += 1; }
-    }
-    const unknownCount = Math.max(0, items.length - knownCount);
+    const pricing = getOutfitPricing(items);
     cost.textContent = !items.length ? 'Total unavailable' :
-      unknownCount === 0 ? `Total: ${formatRobux(knownTotal)}` :
-      knownCount ? `Known total: ${formatRobux(knownTotal)} · ${unknownCount} unpriced` :
+      pricing.unknownCount === 0 ? `Total: ${formatRobux(pricing.knownTotal)}` :
+      pricing.knownCount ? `Known total: ${formatRobux(pricing.knownTotal)} · ${pricing.unknownCount} unpriced` :
       'Total unavailable · prices not returned';
 
     itemContainer.replaceChildren();
+    const countedBundleLabels = new Set();
     for (const item of items) {
       const card = document.createElement('a');
       card.className = 'RoImpr-outfit-item';
-      card.href = `https://www.roblox.com/catalog/${encodeURIComponent(String(item.id))}/`;
+      const hasBundle = Boolean(item.bundleId);
+      const bundleName = item.bundleName || 'Original bundle';
+      card.href = hasBundle
+        ? `https://www.roblox.com/bundles/${encodeURIComponent(String(item.bundleId))}/`
+        : `https://www.roblox.com/catalog/${encodeURIComponent(String(item.id))}/`;
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
-      card.setAttribute('aria-label', `Open ${item.name || `Asset ${item.id}`} in Roblox catalog`);
+      card.setAttribute('aria-label', hasBundle
+        ? `Open ${bundleName} bundle in Roblox catalog`
+        : `Open ${item.name || `Asset ${item.id}`} in Roblox catalog`);
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
       const imageUrl = safeImageUrl(item.imageUrl);
@@ -871,11 +917,24 @@
       name.title = name.textContent;
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
-      const itemCost = getOutfitItemCost(item);
-      const priceLabel = itemCost
-        ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
-        : item.isOffSale ? 'Off sale' : 'Price unavailable';
-      meta.textContent = [item.assetType, priceLabel].filter(Boolean).join(' · ');
+      let priceLabel;
+      if (hasBundle) {
+        if (countedBundleLabels.has(item.bundleId)) {
+          priceLabel = `Included in ${bundleName}`;
+        } else {
+          countedBundleLabels.add(item.bundleId);
+          const bundleCost = getOutfitBundleCost(item);
+          priceLabel = bundleCost
+            ? bundleCost.kind === 'resale' ? `Bundle resale: ${formatRobux(bundleCost.value)}` : `Bundle: ${formatRobux(bundleCost.value)}`
+            : item.bundleIsOffSale ? 'Bundle off sale' : 'Bundle price unavailable';
+        }
+      } else {
+        const itemCost = getOutfitItemCost(item);
+        priceLabel = itemCost
+          ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
+          : item.isOffSale ? 'Off sale' : 'Price unavailable';
+      }
+      meta.textContent = [item.assetType, hasBundle ? bundleName : '', priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
       card.append(imageWrap, copy);
       itemContainer.appendChild(card);
@@ -883,6 +942,8 @@
     note.textContent = [
       details.truncated ? 'Only the first 100 items are shown.' : '',
       details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
+      details.bundleLookupAvailable === false || details.bundleCatalogAvailable === false
+        ? 'Some original bundles or bundle prices could not be loaded.' : '',
       details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
     ].filter(Boolean).join(' ');
   }
@@ -935,7 +996,12 @@
       if (result.payload.retryAfterMs > 0) {
         applyRateLimit({ retryAfterMs: result.payload.retryAfterMs }, 'outfit detail requests');
       }
-      if (result.payload.catalogAvailable !== false && result.payload.thumbnailsAvailable !== false) {
+      if (
+        result.payload.catalogAvailable !== false &&
+        result.payload.thumbnailsAvailable !== false &&
+        result.payload.bundleLookupAvailable !== false &&
+        result.payload.bundleCatalogAvailable !== false
+      ) {
         outfitDetailsCache.set(outfit.id, result.payload);
       }
       renderOutfitDetails(outfit, result.payload);
