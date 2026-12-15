@@ -631,6 +631,21 @@
     wrap.appendChild(placeholder);
   }
 
+  function retryOutfitThumbnail(outfit, preview = null) {
+    if (thumbnailImageRetries.has(outfit.id)) {
+      thumbnailStates.set(outfit.id, 'unavailable');
+      setCardThumbnailPlaceholder(outfit.id, 'Preview unavailable');
+      if (preview) preview.textContent = 'Preview unavailable';
+      return;
+    }
+    thumbnailImageRetries.add(outfit.id);
+    thumbnails.delete(outfit.id);
+    thumbnailStates.delete(outfit.id);
+    setCardThumbnailPlaceholder(outfit.id, 'Retrying preview…');
+    if (preview) preview.textContent = 'Retrying preview…';
+    loadOutfitThumbnails([outfit], true);
+  }
+
   function updateOutfitThumbnail(outfit) {
     const wrap = modal?.querySelector(`[data-outfit-id="${outfit.id}"] .RoImpr-outfit-image-wrap`);
     const imageUrl = thumbnails.get(outfit.id);
@@ -644,16 +659,7 @@
     image.src = imageUrl;
     image.addEventListener('error', () => {
       image.remove();
-      if (!thumbnailImageRetries.has(outfit.id)) {
-        thumbnailImageRetries.add(outfit.id);
-        thumbnails.delete(outfit.id);
-        thumbnailStates.delete(outfit.id);
-        setCardThumbnailPlaceholder(outfit.id, 'Retrying preview…');
-        loadOutfitThumbnails([outfit], true);
-      } else {
-        thumbnailStates.set(outfit.id, 'unavailable');
-        setCardThumbnailPlaceholder(outfit.id, 'Preview unavailable');
-      }
+      retryOutfitThumbnail(outfit);
     }, { once: true });
     wrap.appendChild(image);
     if (selectedOutfitId === outfit.id) updateDetailsOutfitImage(outfit.id);
@@ -678,16 +684,7 @@
       image.src = imageUrl;
       image.addEventListener('error', () => {
         image.remove();
-        if (!thumbnailImageRetries.has(outfit.id)) {
-          thumbnailImageRetries.add(outfit.id);
-          thumbnails.delete(outfit.id);
-          thumbnailStates.delete(outfit.id);
-          setCardThumbnailPlaceholder(outfit.id, 'Retrying preview…');
-          loadOutfitThumbnails([outfit], true);
-        } else {
-          thumbnailStates.set(outfit.id, 'unavailable');
-          setCardThumbnailPlaceholder(outfit.id, 'Preview unavailable');
-        }
+        retryOutfitThumbnail(outfit);
       }, { once: true });
       imageWrap.appendChild(image);
     } else {
@@ -762,12 +759,30 @@
     const image = document.createElement('img');
     image.alt = 'Outfit preview';
     image.src = imageUrl;
-    image.addEventListener('error', () => { image.remove(); preview.textContent = 'Preview unavailable'; }, { once: true });
+    image.addEventListener('error', () => {
+      image.remove();
+      const outfit = outfits.find((item) => item.id === outfitId);
+      if (outfit) retryOutfitThumbnail(outfit, preview);
+      else preview.textContent = 'Preview unavailable';
+    }, { once: true });
     preview.appendChild(image);
   }
 
   function formatRobux(value) {
     return Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' Robux';
+  }
+
+  function getOutfitItemCost(item) {
+    const valid = (value) => value !== null && value !== undefined && value !== '' &&
+      Number.isFinite(Number(value)) && Number(value) >= 0;
+    if (item.isOffSale) {
+      return valid(item.lowestResalePrice)
+        ? { value: Number(item.lowestResalePrice), kind: 'resale' }
+        : null;
+    }
+    if (valid(item.price)) return { value: Number(item.price), kind: 'price' };
+    if (valid(item.lowestResalePrice)) return { value: Number(item.lowestResalePrice), kind: 'resale' };
+    return null;
   }
 
   function renderOutfitDetails(outfit, details) {
@@ -793,13 +808,8 @@
     let knownTotal = 0;
     let knownCount = 0;
     for (const item of items) {
-      const price = item.isOffSale && item.lowestResalePrice !== null && item.lowestResalePrice !== undefined
-        ? Number(item.lowestResalePrice)
-        : item.price !== null && item.price !== undefined ? Number(item.price)
-        : item.lowestResalePrice !== null && item.lowestResalePrice !== undefined ? Number(item.lowestResalePrice)
-        : NaN;
-      const hasPrice = Number.isFinite(price) && price >= 0;
-      if (hasPrice) { knownTotal += price; knownCount += 1; }
+      const itemCost = getOutfitItemCost(item);
+      if (itemCost) { knownTotal += itemCost.value; knownCount += 1; }
     }
     const unknownCount = Math.max(0, items.length - knownCount);
     cost.textContent = !items.length ? 'Total unavailable' :
@@ -834,12 +844,10 @@
       name.title = name.textContent;
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
-      const regularPrice = item.price !== null && item.price !== undefined ? Number(item.price) : NaN;
-      const resalePrice = item.lowestResalePrice !== null && item.lowestResalePrice !== undefined
-        ? Number(item.lowestResalePrice) : NaN;
-      if (item.isOffSale && Number.isFinite(resalePrice)) meta.textContent = `Resale: ${formatRobux(resalePrice)}`;
-      else if (Number.isFinite(regularPrice) && regularPrice >= 0) meta.textContent = formatRobux(regularPrice);
-      else if (Number.isFinite(resalePrice) && resalePrice >= 0) meta.textContent = `Resale: ${formatRobux(resalePrice)}`;
+      const itemCost = getOutfitItemCost(item);
+      if (itemCost) meta.textContent = itemCost.kind === 'resale'
+        ? `Resale: ${formatRobux(itemCost.value)}`
+        : formatRobux(itemCost.value);
       else meta.textContent = item.isOffSale ? 'Off sale' : 'Price unavailable';
       copy.append(name, meta);
       card.append(imageWrap, copy);
