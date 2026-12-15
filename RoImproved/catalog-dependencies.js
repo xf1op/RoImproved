@@ -7,6 +7,7 @@
   const STYLE_ID = 'RoImpr-item-dependencies-style';
   const REQUEST_TYPE = 'ROIMPR_ITEM_DEPENDENCIES';
   const ASSET_NAMES_REQUEST_TYPE = 'ROIMPR_ASSET_NAMES';
+  const ASSET_BUNDLES_REQUEST_TYPE = 'ROIMPR_ASSET_BUNDLES';
   const CATALOG_DEPENDENCIES_DEBUG = true;
   let debugSequence = 0;
   let lastMissingMountAssetId = '';
@@ -58,6 +59,9 @@
   let thumbnailStates = new Map();
   let assetNames = new Map();
   let assetNameStates = new Map();
+  let parentBundles = [];
+  let bundleLookupState = 'idle';
+  let bundleLookupMessage = '';
 
   function currentAssetId() {
     const path = location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
@@ -91,7 +95,14 @@
       '#' + PANEL_ID + ' .RoImpr-deps-thumb-placeholder[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-info{display:grid;gap:5px;width:100%;min-width:0;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-name{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}' +
-      '#' + PANEL_ID + ' .RoImpr-deps-actions{display:flex;gap:8px;margin-top:8px;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundles{display:grid;gap:6px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--color-divider,#3b3d43);border-radius:6px;background:var(--color-state-rest,rgba(255,255,255,.035));}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundles[hidden]{display:none;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundle-heading{font-size:13px;font-weight:600;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundle-link{color:var(--color-content-link,#6da9ff);font-size:13px;text-decoration:none;overflow-wrap:anywhere;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundle-link:hover{text-decoration:underline;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundle-meta{color:var(--color-content-muted,#b8b8bd);font-size:12px;overflow-wrap:anywhere;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-bundle-status{color:var(--color-content-muted,#b8b8bd);font-size:12px;}' +
+      '#' + PANEL_ID + ' .RoImpr-deps-actions{display:flex;gap:8px;margin-top:8px;}'
       '#' + PANEL_ID + ' .RoImpr-deps-actions[hidden]{display:none;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action{padding:6px 9px;border-radius:var(--radius-small,4px);font:inherit;font-size:13px;cursor:pointer;}' +
       '#' + PANEL_ID + ' .RoImpr-deps-action[disabled]{opacity:.55;cursor:default;}' +
@@ -358,6 +369,73 @@
   }
 
   function createThumbnail(entry) {
+  async function loadParentBundles() {
+    if (bundleLookupState === 'loading' || bundleLookupState === 'loaded' || !assetId) return;
+    bundleLookupState = 'loading';
+    bundleLookupMessage = '';
+    render();
+
+    const revision = routeRevision;
+    const requestedAssetId = assetId;
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: ASSET_BUNDLES_REQUEST_TYPE,
+        assetId: requestedAssetId
+      });
+      if (revision !== routeRevision || requestedAssetId !== assetId) return;
+      if (response?.ok !== true || !Array.isArray(response.bundles)) {
+        bundleLookupState = 'error';
+        bundleLookupMessage = response?.message || 'Bundle lookup unavailable.';
+      } else {
+        parentBundles = response.bundles.filter((bundle) =>
+          /^\\d{1,20}$/.test(String(bundle?.id || '')) &&
+          Number.isSafeInteger(Number(bundle.id))
+        );
+        bundleLookupState = 'loaded';
+      }
+    } catch {
+      if (revision !== routeRevision || requestedAssetId !== assetId) return;
+      bundleLookupState = 'error';
+      bundleLookupMessage = 'Bundle lookup unavailable.';
+    }
+    if (revision === routeRevision && requestedAssetId === assetId) render();
+  }
+
+  function renderParentBundles(section) {
+    section.replaceChildren();
+    section.hidden = true;
+
+    if (bundleLookupState === 'idle') return;
+    if (bundleLookupState === 'loading') {
+      section.hidden = false;
+      section.append(createElement('span', 'RoImpr-deps-bundle-status', 'Checking original bundle…'));
+      return;
+    }
+    if (bundleLookupState === 'error') {
+      section.hidden = false;
+      section.append(createElement('span', 'RoImpr-deps-bundle-status', bundleLookupMessage));
+      return;
+    }
+    if (!parentBundles.length) return;
+
+    section.hidden = false;
+    section.append(createElement('span', 'RoImpr-deps-bundle-heading',
+      parentBundles.length === 1 ? 'Original bundle' : 'Containing bundles'));
+    for (const bundle of parentBundles) {
+      const row = createElement('div', 'RoImpr-deps-bundle');
+      const link = createElement('a', 'RoImpr-deps-bundle-link', bundle.name || 'Open Roblox bundle');
+      link.href = 'https://www.roblox.com/bundles/' + encodeURIComponent(bundle.id);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', 'Open original Roblox bundle ' + bundle.id);
+      const meta = createElement('span', 'RoImpr-deps-bundle-meta',
+        (bundle.bundleType ? bundle.bundleType + ' · ' : '') + 'Bundle ID: ' + bundle.id);
+      row.append(link, meta);
+      section.append(row);
+    }
+  }
+
+
     const wrapper = createElement('div', 'RoImpr-deps-thumb-wrap');
     const image = document.createElement('img');
     image.className = 'RoImpr-deps-thumb';
@@ -427,13 +505,16 @@
       rowCount: rows.length
     });
     if (open && !loaded && !loading) loadPage('');
+    if (open) loadParentBundles();
   }
 
   function render() {
     if (!root || !root.isConnected) return;
     const panel = root.querySelector('#' + PANEL_ID);
+    const bundleSection = panel.querySelector('.RoImpr-deps-bundles');
     const status = panel.querySelector('.RoImpr-deps-status');
     const list = panel.querySelector('.RoImpr-deps-groups');
+    renderParentBundles(bundleSection);
     const more = panel.querySelector('.RoImpr-deps-more');
     const retry = panel.querySelector('.RoImpr-deps-retry');
     const groups = new Map(TYPE_ORDER.map((type) => [type, []]));
@@ -661,6 +742,8 @@
     panel.setAttribute('role', 'region');
     panel.setAttribute('aria-label', 'Catalog item dependencies');
 
+    const bundleSection = createElement('div', 'RoImpr-deps-bundles');
+    bundleSection.hidden = true;
     const status = createElement('div', 'RoImpr-deps-status');
     status.hidden = true;
     const groups = createElement('div', 'RoImpr-deps-groups');
@@ -676,7 +759,7 @@
     retry.hidden = true;
     retry.addEventListener('click', () => loadPage(retryToken));
     actions.append(more, retry);
-    panel.append(status, groups, actions);
+    panel.append(bundleSection, status, groups, actions);
     wrapper.append(button, panel);
     if (mountPoint.mode === 'after') {
       mountPoint.node.insertAdjacentElement('afterend', wrapper);
@@ -786,6 +869,9 @@
       thumbnailStates.clear();
       assetNames.clear();
       assetNameStates.clear();
+      parentBundles = [];
+      bundleLookupState = 'idle';
+      bundleLookupMessage = '';
     }
     if (assetId) mount();
   }
