@@ -1825,7 +1825,6 @@ async function fetchCatalogAssetName(assetId) {
   }
 }
 
-async function fetchCatalogAssetNames(message) {
 async function fetchCatalogAssetBundles(message) {
   const assetId = validUserId(message?.assetId);
   if (!assetId || !Number.isSafeInteger(Number(assetId))) {
@@ -1903,15 +1902,19 @@ async function fetchCatalogAssetBundles(message) {
   catalogAssetBundlesRequests.set(assetId, request);
   try {
     const result = await request;
-    catalogAssetBundlesCache.set(assetId, { timestamp: Date.now(), result });
-    while (catalogAssetBundlesCache.size > CATALOG_ASSET_BUNDLES_CACHE_MAX) {
-      catalogAssetBundlesCache.delete(catalogAssetBundlesCache.keys().next().value);
+    if (result.ok === true) {
+      catalogAssetBundlesCache.set(assetId, { timestamp: Date.now(), result });
+      while (catalogAssetBundlesCache.size > CATALOG_ASSET_BUNDLES_CACHE_MAX) {
+        catalogAssetBundlesCache.delete(catalogAssetBundlesCache.keys().next().value);
+      }
     }
     return result;
   } finally {
     catalogAssetBundlesRequests.delete(assetId);
   }
 }
+
+async function fetchCatalogAssetNames(message) {
 
 
   const requestedIds = Array.isArray(message?.assetIds) ? message.assetIds : [];
