@@ -1560,17 +1560,34 @@ async function fetchOutfitAssetBundles(assets) {
       if (!id) continue;
       let entry = bundleMap.get(id);
       if (!entry) {
+        const rawBundleType = String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim();
+        const bundleType = ({
+          '1': 'BodyParts',
+          '2': 'Animations',
+          '3': 'Shoes',
+          '4': 'DynamicHead',
+          '5': 'DynamicHeadAvatar'
+        })[rawBundleType] || rawBundleType;
         entry = {
           id,
-          name: typeof bundle?.name === 'string' ? bundle.name.trim().slice(0, 120) : '',
-          bundleType: typeof bundle?.bundleType === 'string' ? bundle.bundleType.trim().slice(0, 48) : '',
+          name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
+          bundleType: bundleType.slice(0, 48),
           assetIds: new Set()
         };
         bundleMap.set(id, entry);
       }
       entry.assetIds.add(assetId);
-      if (!entry.name && typeof bundle?.name === 'string') entry.name = bundle.name.trim().slice(0, 120);
-      if (!entry.bundleType && typeof bundle?.bundleType === 'string') entry.bundleType = bundle.bundleType.trim().slice(0, 48);
+      if (!entry.name) entry.name = String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120);
+      if (!entry.bundleType) {
+        const rawType = String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim();
+        entry.bundleType = ({
+          '1': 'BodyParts',
+          '2': 'Animations',
+          '3': 'Shoes',
+          '4': 'DynamicHead',
+          '5': 'DynamicHeadAvatar'
+        })[rawType] || rawType.slice(0, 48);
+      }
     }
   }
 
@@ -1581,10 +1598,11 @@ async function fetchOutfitAssetBundles(assets) {
     const name = String(asset.name || '').toLowerCase();
     const typeId = Number(asset.assetTypeId);
     const isAnimation = /animation/.test(type) ||
-      [48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
+      [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 78].includes(typeId) ||
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
+    const isFootwear = /shoe/.test(type) || [70, 71].includes(typeId) || /shoe/.test(name);
     const isBodyPart = /(head|body|torso|arm|leg|dynamic)/.test(type) ||
-      [17, 25, 26, 27, 28, 29, 30, 31].includes(typeId) ||
+      [17, 25, 26, 27, 28, 29, 30, 31, 79].includes(typeId) ||
       /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
 
     let best = null;
@@ -1595,10 +1613,11 @@ async function fetchOutfitAssetBundles(assets) {
       if (!bundle) continue;
       const bundleType = String(bundle.bundleType || '').toLowerCase();
       const bundleDescriptor = `${bundleType} ${String(bundle.name || '').toLowerCase()}`;
-      const animationMatch = isAnimation && /(avatar\s*animations|animation)/.test(bundleDescriptor);
-      const bodyMatch = isBodyPart && /(body\s*parts|body|head|character|avatar|package)/.test(bundleDescriptor);
-      const knownBundleType = /(avatar\s*animations|animation|body\s*parts|body|head|character|avatar|package)/.test(bundleDescriptor);
-      const score = (animationMatch || bodyMatch ? 100000 : knownBundleType ? 50000 : 0) +
+      const animationMatch = isAnimation && /(avatar\s*animations|animations?|animation)/.test(bundleDescriptor);
+      const bodyMatch = isBodyPart && /(body\s*parts|body|head|character|avatar|package|dynamichead)/.test(bundleDescriptor);
+      const footwearMatch = isFootwear && /shoes?/.test(bundleDescriptor);
+      const knownBundleType = /(avatar\s*animations|animations?|animation|body\s*parts|body|head|character|avatar|package|dynamichead|shoes?)/.test(bundleDescriptor);
+      const score = (animationMatch || bodyMatch || footwearMatch ? 100000 : knownBundleType ? 50000 : 0) +
         bundle.assetIds.size * 100 + (bundle.name ? 1 : 0);
       if (score > bestScore) {
         best = bundle;
