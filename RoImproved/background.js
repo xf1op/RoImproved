@@ -1427,11 +1427,11 @@ async function fetchOutfitThumbnails(message) {
   }, null);
 }
 
-async function fetchCatalogAssetDetails(assetIds, itemType = 'Asset') {
+async function fetchCatalogAssetDetails(assetIds) {
   if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
   const url = new URL('/v1/catalog/items/details', CATALOG_ORIGIN);
   const body = JSON.stringify({
-    items: assetIds.map((id) => ({ itemType, id: Number(id) }))
+    items: assetIds.map((id) => ({ itemType: 'Asset', id: Number(id) }))
   });
   const origin = url.origin;
   const previous = originQueues.get(origin) || Promise.resolve();
@@ -1673,12 +1673,23 @@ async function fetchOutfitDetails(message) {
   ]);
 
   const bundleIds = [...new Set(bundleLookup.bundles.map((bundle) => bundle.id))].slice(0, 100);
+  const bundleCatalogUrl = new URL('/v1/bundles/details', CATALOG_ORIGIN);
+  for (const id of bundleIds) bundleCatalogUrl.searchParams.append('bundleIds', id);
   const bundleCatalogResult = bundleIds.length
-    ? await fetchCatalogAssetDetails(bundleIds, 'Bundle').catch(() => ({ ok: false, status: 0, payload: null }))
-    : { ok: true, status: 200, payload: { data: [] } };
-  const bundleCatalogRows = Array.isArray(bundleCatalogResult?.payload?.data)
-    ? bundleCatalogResult.payload.data
-    : Array.isArray(bundleCatalogResult?.payload?.items) ? bundleCatalogResult.payload.items : [];
+    ? await pacedFetch(bundleCatalogUrl, {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      }, `outfit-bundle-details:${bundleIds.join(',')}`)
+        .catch(() => ({ ok: false, status: 0, payload: null }))
+    : { ok: true, status: 200, payload: [] };
+  const bundleCatalogRows = Array.isArray(bundleCatalogResult?.payload)
+    ? bundleCatalogResult.payload
+    : Array.isArray(bundleCatalogResult?.payload?.data)
+      ? bundleCatalogResult.payload.data
+      : Array.isArray(bundleCatalogResult?.payload?.bundles)
+        ? bundleCatalogResult.payload.bundles : [];
   const bundleCatalogById = new Map(bundleCatalogRows.map((item) => [
     String(item?.id ?? item?.Id ?? ''),
     item
@@ -1710,9 +1721,15 @@ async function fetchOutfitDetails(message) {
       details.assetType ?? details.AssetType ?? asset.assetType;
     const bundle = bundleLookup.selectedByAsset.get(asset.id) || null;
     const bundleDetails = bundle ? bundleCatalogById.get(bundle.id) || {} : {};
-    const bundlePriceValue = bundleDetails.price ?? bundleDetails.Price;
-    const bundleResaleValue = bundleDetails.lowestResalePrice ?? bundleDetails.LowestResalePrice ??
-      bundleDetails.lowestPrice ?? bundleDetails.LowestPrice;
+    const bundleProduct = bundleDetails.product ?? bundleDetails.Product ?? {};
+    const bundlePriceValue = bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
+      bundleDetails.price ?? bundleDetails.Price;
+    const bundleResaleValue = bundleProduct.lowestResalePrice ?? bundleProduct.lowestPrice ??
+      bundleProduct.LowestResalePrice ?? bundleDetails.lowestResalePrice ??
+      bundleDetails.LowestResalePrice ?? bundleDetails.lowestPrice ?? bundleDetails.LowestPrice;
+    const bundleIsOffSale = bundleProduct.isForSale === false ||
+      bundleProduct.IsForSale === false ||
+      (bundleDetails.isOffSale ?? bundleDetails.IsOffSale) === true;
     return {
       id: asset.id,
       name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
@@ -1726,7 +1743,7 @@ async function fetchOutfitDetails(message) {
       bundleType: String(bundleDetails.bundleType ?? bundleDetails.BundleType ?? bundle?.bundleType ?? '').slice(0, 48),
       bundlePrice: numberOrNull(bundlePriceValue),
       bundleLowestResalePrice: numberOrNull(bundleResaleValue),
-      bundleIsOffSale: (bundleDetails.isOffSale ?? bundleDetails.IsOffSale) === true
+      bundleIsOffSale
     };
   });
 
@@ -1741,7 +1758,8 @@ async function fetchOutfitDetails(message) {
       catalogAvailable: catalogResult?.ok === true,
       thumbnailsAvailable: thumbnailResult?.ok === true,
       bundleLookupAvailable: bundleLookup.failedLookups === 0,
-      bundleCatalogAvailable: bundleCatalogResult?.ok === true,
+      bundleCatalogAvailable: bundleCatalogResult?.ok === true &&
+        bundleCatalogRows.length === bundleIds.length,
       retryAfterMs: Math.max(
         catalogResult?.retryAfterMs || 0,
         thumbnailResult?.retryAfterMs || 0,
