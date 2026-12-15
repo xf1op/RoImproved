@@ -1475,17 +1475,43 @@ async function fetchCatalogAssetDetails(assetIds) {
 
 async function fetchCatalogAssetThumbnails(assetIds) {
   if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
-  const url = new URL('/v1/assets', THUMBNAIL_ORIGIN);
-  url.searchParams.set('assetIds', assetIds.join(','));
-  url.searchParams.set('size', '150x150');
-  url.searchParams.set('format', 'Png');
-  url.searchParams.set('isCircular', 'false');
-  return pacedFetch(url, {
-    method: 'GET',
-    credentials: 'omit',
-    cache: 'no-store',
-    headers: { Accept: 'application/json' }
-  }, null);
+  const pending = new Set(assetIds);
+  const completed = new Map();
+  let lastResult = { ok: true, status: 200, payload: { data: [] } };
+
+  for (let attempt = 0; attempt < 3 && pending.size; attempt += 1) {
+    const url = new URL('/v1/assets', THUMBNAIL_ORIGIN);
+    url.searchParams.set('assetIds', [...pending].join(','));
+    url.searchParams.set('size', '150x150');
+    url.searchParams.set('format', 'Png');
+    url.searchParams.set('isCircular', 'false');
+    lastResult = await pacedFetch(url, {
+      method: 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, null);
+
+    const rows = Array.isArray(lastResult?.payload?.data) ? lastResult.payload.data : [];
+    for (const item of rows) {
+      const id = validUserId(item?.targetId ?? item?.targetID ?? item?.id);
+      const imageUrl = safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '');
+      const state = String(item?.state ?? item?.State ?? '').toLowerCase();
+      if (id && pending.has(id) && imageUrl && state !== 'pending' && state !== 'error') {
+        completed.set(id, item);
+        pending.delete(id);
+      }
+    }
+    if (!lastResult.ok && lastResult.status === 429) break;
+    if (pending.size && attempt < 2) await sleep(300 * (attempt + 1));
+  }
+
+  return {
+    ...lastResult,
+    ok: lastResult.ok || completed.size > 0,
+    status: completed.size ? 200 : lastResult.status,
+    payload: { data: [...completed.values()], pendingIds: [...pending] }
+  };
 }
 
 function safeCatalogImageUrl(value) {
@@ -1525,15 +1551,14 @@ async function fetchOutfitDetails(message) {
     const id = validUserId(asset?.id ?? asset?.Id ?? asset?.assetId ?? asset?.AssetId);
     if (!id || seen.has(id)) continue;
     seen.add(id);
+    const rawAssetType = asset?.assetType?.name ?? asset?.AssetType?.Name ??
+      asset?.assetTypeName ?? asset?.AssetTypeName ??
+      (typeof asset?.assetType === 'string' ? asset.assetType :
+        typeof asset?.AssetType === 'string' ? asset.AssetType : '');
     assets.push({
       id,
       name: String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120),
-      assetType: String(
-        asset?.assetType?.name ?? asset?.AssetType?.Name ??
-        asset?.assetTypeName ?? asset?.AssetTypeName ??
-        (typeof asset?.assetType === 'string' ? asset.assetType : '') ??
-        (typeof asset?.AssetType === 'string' ? asset.AssetType : '')
-      ).slice(0, 80)
+      assetType: String(rawAssetType).slice(0, 80)
     });
   }
 
