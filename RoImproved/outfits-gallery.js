@@ -853,6 +853,66 @@
     return { knownTotal, knownCount, unknownCount, bundleCount: countedBundles.size };
   }
 
+  function isMoodAnimationAsset(item) {
+    const typeId = Number(item.assetTypeId);
+    const labels = `${item.assetType || ''} ${item.name || ''}`.toLowerCase();
+    return typeId === 78 || /moodanimation|face mood/.test(labels);
+  }
+
+  function getBundleDisplayType(bundleType) {
+    const type = String(bundleType || '').toLowerCase();
+    if (type.includes('animation')) return 'Animation pack';
+    if (type.includes('dynamichead')) return 'Dynamic head bundle';
+    if (type.includes('body')) return 'Character bundle';
+    if (type.includes('shoe')) return 'Shoe bundle';
+    return 'Bundle';
+  }
+
+  function getBundleAssetPriority(item, bundleType) {
+    const type = String(bundleType || '').toLowerCase();
+    const id = Number(item.assetTypeId);
+    if (type.includes('animation')) {
+      return ({ 55: 100, 51: 95, 53: 90, 52: 85, 50: 80, 48: 75, 54: 70, 56: 65, 49: 60 })[id] || 0;
+    }
+    if (type.includes('dynamichead')) return id === 79 ? 100 : id === 17 ? 90 : 0;
+    if (type.includes('body')) return id === 17 ? 100 : id === 27 ? 90 : id === 25 || id === 26 ? 80 : 70;
+    if (type.includes('shoe')) return id === 70 ? 100 : id === 71 ? 95 : 0;
+    return item.imageUrl ? 10 : 0;
+  }
+
+  function getOutfitDisplayItems(items) {
+    const displayItems = [];
+    const bundlesById = new Map();
+    for (const item of items) {
+      if (isMoodAnimationAsset(item)) continue;
+      if (!item.bundleId) {
+        displayItems.push(item);
+        continue;
+      }
+      let grouped = bundlesById.get(item.bundleId);
+      if (!grouped) {
+        grouped = {
+          ...item,
+          groupCount: 0,
+          representativePriority: -1
+        };
+        bundlesById.set(item.bundleId, grouped);
+        displayItems.push(grouped);
+      }
+      grouped.groupCount += 1;
+      const priority = getBundleAssetPriority(item, item.bundleType);
+      if (priority > grouped.representativePriority ||
+          (!grouped.imageUrl && item.imageUrl)) {
+        grouped.representativePriority = priority;
+        grouped.id = item.id;
+        grouped.imageUrl = item.imageUrl || grouped.imageUrl;
+        grouped.assetType = item.assetType || grouped.assetType;
+        grouped.assetTypeId = item.assetTypeId ?? grouped.assetTypeId;
+      }
+    }
+    return displayItems;
+  }
+
   function renderOutfitDetails(outfit, details) {
     if (!detailsModal || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
     const panel = detailsModal.querySelector('[data-role="details"]');
@@ -862,8 +922,9 @@
     const itemContainer = panel.querySelector('[data-role="details-items"]');
     const note = panel.querySelector('[data-role="details-note"]');
     title.textContent = details.name || outfit.name;
-    const items = Array.isArray(details.items) ? details.items : [];
-    summary.textContent = `${items.length}${details.truncated ? '+' : ''} items · Outfit ID ${outfit.id}`;
+    const items = Array.isArray(details.items) ? details.items.filter((item) => !isMoodAnimationAsset(item)) : [];
+    const displayItems = getOutfitDisplayItems(items);
+    summary.textContent = `${items.length}${details.truncated ? '+' : ''} assets · ${displayItems.length} entries · Outfit ID ${outfit.id}`;
     main.replaceChildren();
     const preview = document.createElement('div');
     preview.className = 'RoImpr-outfit-details-preview';
@@ -880,8 +941,7 @@
       'Total unavailable · prices not returned';
 
     itemContainer.replaceChildren();
-    const countedBundleLabels = new Set();
-    for (const item of items) {
+    for (const item of displayItems) {
       const card = document.createElement('a');
       card.className = 'RoImpr-outfit-item';
       const hasBundle = Boolean(item.bundleId);
@@ -913,28 +973,28 @@
       copy.className = 'RoImpr-outfit-item-copy';
       const name = document.createElement('span');
       name.className = 'RoImpr-outfit-item-name';
-      name.textContent = item.name || `Asset ${item.id}`;
+      name.textContent = hasBundle
+        ? bundleName
+        : item.name || `Asset ${item.id}`;
       name.title = name.textContent;
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
       let priceLabel;
       if (hasBundle) {
-        if (countedBundleLabels.has(item.bundleId)) {
-          priceLabel = `Included in ${bundleName}`;
-        } else {
-          countedBundleLabels.add(item.bundleId);
-          const bundleCost = getOutfitBundleCost(item);
-          priceLabel = bundleCost
-            ? bundleCost.kind === 'resale' ? `Bundle resale: ${formatRobux(bundleCost.value)}` : `Bundle: ${formatRobux(bundleCost.value)}`
-            : item.bundleIsOffSale ? 'Bundle off sale' : 'Bundle price unavailable';
-        }
+        const bundleCost = getOutfitBundleCost(item);
+        priceLabel = bundleCost
+          ? bundleCost.kind === 'resale' ? `Resale: ${formatRobux(bundleCost.value)}` : formatRobux(bundleCost.value)
+          : item.bundleIsOffSale ? 'Off sale' : 'Bundle price unavailable';
       } else {
         const itemCost = getOutfitItemCost(item);
         priceLabel = itemCost
           ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
           : item.isOffSale ? 'Off sale' : 'Price unavailable';
       }
-      meta.textContent = [item.assetType, hasBundle ? bundleName : '', priceLabel].filter(Boolean).join(' · ');
+      const typeLabel = hasBundle
+        ? `${getBundleDisplayType(item.bundleType)} · ${item.groupCount} assets`
+        : item.assetType;
+      meta.textContent = [typeLabel, priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
       card.append(imageWrap, copy);
       itemContainer.appendChild(card);
@@ -942,7 +1002,7 @@
     note.textContent = [
       details.truncated ? 'Only the first 100 items are shown.' : '',
       details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
-      details.bundleLookupAvailable === false || details.bundleCatalogAvailable === false
+      details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
         ? 'Some original bundles or bundle prices could not be loaded.' : '',
       details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
     ].filter(Boolean).join(' ');
@@ -1000,7 +1060,7 @@
         result.payload.catalogAvailable !== false &&
         result.payload.thumbnailsAvailable !== false &&
         result.payload.bundleLookupAvailable !== false &&
-        result.payload.bundleCatalogAvailable !== false
+        result.payload.bundlePricingAvailable !== false
       ) {
         outfitDetailsCache.set(outfit.id, result.payload);
       }
