@@ -1703,6 +1703,10 @@ const CATALOG_ASSET_NAME_CACHE_MAX = 500;
 const CATALOG_ASSET_NAME_CONCURRENCY = 8;
 const catalogAssetNameCache = new Map();
 const catalogAssetNameRequests = new Map();
+const CATALOG_ASSET_BUNDLES_CACHE_TTL_MS = 30 * 60 * 1000;
+const CATALOG_ASSET_BUNDLES_CACHE_MAX = 500;
+const catalogAssetBundlesCache = new Map();
+const catalogAssetBundlesRequests = new Map();
 
 function catalogDependenciesDebug(stage, details = {}) {
   if (!CATALOG_DEPENDENCIES_DEBUG) return;
@@ -1822,6 +1826,94 @@ async function fetchCatalogAssetName(assetId) {
 }
 
 async function fetchCatalogAssetNames(message) {
+async function fetchCatalogAssetBundles(message) {
+  const assetId = validUserId(message?.assetId);
+  if (!assetId || !Number.isSafeInteger(Number(assetId))) {
+    return { ok: false, status: 400, message: 'Invalid catalog asset ID.' };
+  }
+
+  const cached = catalogAssetBundlesCache.get(assetId);
+  if (cached && Date.now() - cached.timestamp < CATALOG_ASSET_BUNDLES_CACHE_TTL_MS) {
+    return { ...cached.result, cached: true };
+  }
+
+  const active = catalogAssetBundlesRequests.get(assetId);
+  if (active) return active;
+
+  const request = (async () => {
+    try {
+      const url = new URL(
+        `/v1/assets/${encodeURIComponent(assetId)}/bundles`,
+        'https://catalog.roblox.com'
+      );
+      url.searchParams.set('limit', '100');
+      const response = await fetch(url.href, {
+        method: 'GET',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        return {
+          ok: false,
+          status: response.status,
+          message: response.status === 429
+            ? 'Roblox is temporarily limiting bundle lookups.'
+            : 'Roblox could not load the original bundle for this asset.'
+        };
+      }
+
+      const source = Array.isArray(payload?.data) ? payload.data : [];
+      const bundles = [];
+      const seen = new Set();
+      for (const bundle of source) {
+        const id = validUserId(bundle?.id ?? bundle?.Id);
+        if (!id || seen.has(id)) continue;
+        const items = Array.isArray(bundle?.items) ? bundle.items : [];
+        const containsAsset = !items.length || items.some((item) =>
+          validUserId(item?.id ?? item?.Id) === assetId
+        );
+        if (!containsAsset) continue;
+        seen.add(id);
+        bundles.push({
+          id,
+          name: typeof bundle?.name === 'string' ? bundle.name.trim().slice(0, 120) : '',
+          bundleType: typeof bundle?.bundleType === 'string'
+            ? bundle.bundleType.trim().slice(0, 48)
+            : ''
+        });
+      }
+
+      return {
+        ok: true,
+        status: 200,
+        bundles,
+        hasMore: typeof payload?.nextPageCursor === 'string' && payload.nextPageCursor.length > 0
+      };
+    } catch {
+      return {
+        ok: false,
+        status: 0,
+        message: 'Could not load the original bundle for this asset.'
+      };
+    }
+  })();
+
+  catalogAssetBundlesRequests.set(assetId, request);
+  try {
+    const result = await request;
+    catalogAssetBundlesCache.set(assetId, { timestamp: Date.now(), result });
+    while (catalogAssetBundlesCache.size > CATALOG_ASSET_BUNDLES_CACHE_MAX) {
+      catalogAssetBundlesCache.delete(catalogAssetBundlesCache.keys().next().value);
+    }
+    return result;
+  } finally {
+    catalogAssetBundlesRequests.delete(assetId);
+  }
+}
+
+
   const requestedIds = Array.isArray(message?.assetIds) ? message.assetIds : [];
   const assetIds = [...new Set(requestedIds.slice(0, 150)
     .map(validUserId)
@@ -3156,6 +3248,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_ITEM_DEPENDENCIES', (message) => fetchCatalogItemDependencies(message)],
   ['ROIMPR_MUTUAL_FRIENDS', (message) => fetchMutualFriends(message)],
   ['ROIMPR_ASSET_NAMES', (message) => fetchCatalogAssetNames(message)],
+  ['ROIMPR_ASSET_BUNDLES', (message) => fetchCatalogAssetBundles(message)],
   ['ROIMPR_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_DELETED_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_USER_STATUS', (message) => fetchUserBanStatus(message)],
