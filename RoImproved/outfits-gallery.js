@@ -739,7 +739,8 @@
       panel.hidden = true;
       modal?.querySelector('[data-role="details-back"]').setAttribute('hidden', '');
       modal?.querySelector('[data-role="grid-wrap"]')?.removeAttribute('hidden');
-      modal?.querySelector('[data-role="load-wrap"]')?.removeAttribute('hidden');
+      const loadWrap = modal?.querySelector('[data-role="load-wrap"]');
+      if (loadWrap) loadWrap.hidden = !nextCursor;
       panel.querySelector('[data-role="details-main"]').replaceChildren();
       panel.querySelector('[data-role="details-items"]').replaceChildren();
       panel.querySelector('[data-role="details-note"]').textContent = '';
