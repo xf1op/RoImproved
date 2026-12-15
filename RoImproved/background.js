@@ -1680,11 +1680,16 @@ async function fetchOutfitDetails(message) {
       asset?.assetTypeId ?? asset?.AssetTypeId ??
       (typeof asset?.assetType === 'number' ? asset.assetType :
         typeof asset?.AssetType === 'number' ? asset.AssetType : null);
+    const assetTypeId = rawAssetTypeId != null && Number.isSafeInteger(Number(rawAssetTypeId))
+      ? Number(rawAssetTypeId) : null;
+    const assetName = String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120);
+    const assetTypeName = String(rawAssetType).slice(0, 80);
+    if (assetTypeId === 78 || /moodanimation|face mood/i.test(`${assetTypeName} ${assetName}`)) continue;
     assets.push({
       id,
-      name: String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120),
-      assetType: String(rawAssetType).slice(0, 80),
-      assetTypeId: rawAssetTypeId != null && Number.isSafeInteger(Number(rawAssetTypeId)) ? Number(rawAssetTypeId) : null
+      name: assetName,
+      assetType: assetTypeName,
+      assetTypeId
     });
   }
 
@@ -1756,6 +1761,7 @@ async function fetchOutfitDetails(message) {
       id: asset.id,
       name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
       assetType: String(catalogAssetType).slice(0, 80),
+      assetTypeId: asset.assetTypeId,
       imageUrl: thumbnailsById.get(asset.id) || '',
       price: numberOrNull(priceValue),
       lowestResalePrice: numberOrNull(resaleValue),
