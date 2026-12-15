@@ -2854,8 +2854,10 @@ async function updatePersonalizedContentSettings(enabled) {
   }
   const states = { ...state.states };
   const option = enabled ? 'Enabled' : 'Disabled';
+  let requestCount = 0;
 
   for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+    if (requestCount > 0) await new Promise((resolve) => setTimeout(resolve, 250));
     const requestBody = {
       variables: {
         userId: account.userId,
@@ -2905,6 +2907,7 @@ async function updatePersonalizedContentSettings(enabled) {
     }
     states[name] = enabled;
     await savePersonalizedRecommendationStates(account.userId, states);
+    requestCount += 1;
   }
 
   return { ok: true, status: 200, payload: summarizePersonalizedStates(states) };
