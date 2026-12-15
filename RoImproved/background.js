@@ -2703,12 +2703,211 @@ async function fetchMutualFriends(message) {
   }
 }
 
+
+const PERSONALIZED_RECOMMENDATION_AUDIT_DATA = Object.freeze({
+  PersonalizedRecommendationsGameSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTEzIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzgzMCI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjA4OF82MTUiOnsiaGFzaCI6ImZiOTRkNGU5In0sInRleHRfMTIxODIzNDRfMTI5Ijp7Imhhc2giOiJlNmNmOTBkOCJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsUserSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfODUxIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzQwNiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjYwMF81MzAiOnsiaGFzaCI6Ijc1YjIwZTIyIn0sInRleHRfMTIxODI4NTZfMzkzIjp7Imhhc2giOiI4NjY1MTdlMiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsAvatarSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTUwIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzIzNCI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MzExMl83OTEiOnsiaGFzaCI6ImQ3YmEyMzEwIn0sInRleHRfMTIxODMzNjhfMTQ5Ijp7Imhhc2giOiJkZTA1MjIyMSJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsPeopleYouMayKnow: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTQzIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzg3NiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NDEzNl82NSI6eyJoYXNoIjoiNGE3YzlmMTcifSwidGV4dF8xMjE4NDM5Ml81MTYiOnsiaGFzaCI6ImMyYWFiZTA2In19LCJzdXJmYWNlIjoiTWFuYWdlUmVjb21tZW5kYXRpb25zUGFnZSJ9',
+  PersonalizedRecommendationsGameRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNzk1Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzkyNSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MzYyNF82MjciOnsiaGFzaCI6ImRiYjUwN2E3In0sInRleHRfMTIxODM4ODBfNTg3Ijp7Imhhc2giOiIxN2VhYWZkZCJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsGameItemRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfMzIyIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzM5MSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NDY0OF80NjciOnsiaGFzaCI6IjU2YjY3ZDlmIn0sInRleHRfMTIxODQ5MDRfMTIzIjp7Imhhc2giOiIyYTAzNzI3YiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsAvatarRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfMzgiOnsiaGFzaCI6Ijc3YThhYTAzIn0sInRleHRfMTIxODE4MzJfMjEwIjp7Imhhc2giOiI1YzM1N2Q1OCIsImxpbmtTdGFydCI6Imh0dHBzOi8vaGVscC5yb2Jsb3guY29tL2hjL2FydGljbGVzLzIxNDE2OTQxMDM2NTY0IiwibGlua0VuZCI6IiJ9LCJ0ZXh0XzEyMTg1MTYwXzU0NiI6eyJoYXNoIjoiYWZiMjVkNTUifSwidGV4dF8xMjE4NTQxNl8zNjUiOnsiaGFzaCI6Ijk0YjcxOTM5In19LCJzdXJmYWNlIjoiTWFuYWdlUmVjb21tZW5kYXRpb25zUGFnZSJ9',
+  PersonalizedRecommendationsRobuxRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTg1Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzU0MSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjA4OV82MTkiOnsiaGFzaCI6IjQ3Njg2MTA1In0sInRleHRfMTIxODU2NzJfOTM5Ijp7Imhhc2giOiJiMjUyYjI3YiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsMoments: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfOTg5Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzcwNiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NTkyOF8xNjMiOnsiaGFzaCI6ImViYTA2YjRhIn0sInRleHRfMTIxODYxODRfMTczIjp7Imhhc2giOiIxNjQ2MGI0NiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ'
+});
+const PERSONALIZED_RECOMMENDATION_NAMES = Object.freeze(Object.keys(PERSONALIZED_RECOMMENDATION_AUDIT_DATA));
+const PERSONALIZED_RECOMMENDATION_CACHE_KEY = 'roimprPersonalizedRecommendationStates';
+const PERSONALIZED_RECOMMENDATION_MUTATION_URL =
+  'https://apis.roblox.com/account-management-api/graphql/UpdateUserSettingMutation/cJcRNSfGgBH-FaIUmIfwmw';
+
+function parsePersonalizedBoolean(value) {
+  if (typeof value === 'boolean') return value;
+  if (value === 'Enabled' || value === 'true') return true;
+  if (value === 'Disabled' || value === 'false') return false;
+  return null;
+}
+
+function decodePersonalizedSettingId(value) {
+  if (typeof value !== 'string' || value.length > 512) return '';
+  try { return atob(value); } catch { return ''; }
+}
+
+function extractPersonalizedSettingStates(payload) {
+  const found = {};
+  const visited = new Set();
+  const visit = (node, hint = '') => {
+    if (!node || typeof node !== 'object' || visited.has(node)) return;
+    visited.add(node);
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child, hint);
+      return;
+    }
+    const names = [node.name, node.settingName, node.key, hint, decodePersonalizedSettingId(node.id)];
+    const settingName = PERSONALIZED_RECOMMENDATION_NAMES.find((name) =>
+      names.some((candidate) => typeof candidate === 'string' && candidate.includes(name))
+    );
+    if (settingName) {
+      const candidates = [
+        node.enabled, node.isEnabled, node.currentValue, node.value,
+        node.value?.option, node.value?.option?.value,
+        node.currentValue?.option, node.currentValue?.option?.value,
+        node.setting?.enabled, node.setting?.currentValue
+      ];
+      for (const candidate of candidates) {
+        const parsed = parsePersonalizedBoolean(candidate);
+        if (parsed !== null) { found[settingName] = parsed; break; }
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      const keyName = PERSONALIZED_RECOMMENDATION_NAMES.find((name) => key === name);
+      if (keyName) {
+        const direct = parsePersonalizedBoolean(child);
+        if (direct !== null) found[keyName] = direct;
+        else visit(child, keyName);
+      } else {
+        visit(child, '');
+      }
+    }
+  };
+  visit(payload);
+  return found;
+}
+
+function summarizePersonalizedStates(states) {
+  const values = PERSONALIZED_RECOMMENDATION_NAMES.map((name) =>
+    typeof states?.[name] === 'boolean' ? states[name] : null
+  );
+  const enabled = values.some((value) => value === true);
+  const allKnown = values.every((value) => value !== null);
+  return {
+    available: enabled || allKnown,
+    enabled,
+    states: Object.fromEntries(PERSONALIZED_RECOMMENDATION_NAMES.map((name, index) => [name, values[index]]))
+  };
+}
+
+async function savePersonalizedRecommendationStates(userId, states) {
+  await chrome.storage.local.set({
+    [PERSONALIZED_RECOMMENDATION_CACHE_KEY]: { userId, states }
+  });
+}
+
+async function loadPersonalizedRecommendationStates(userId) {
+  const stored = await chrome.storage.local.get(PERSONALIZED_RECOMMENDATION_CACHE_KEY);
+  const record = stored[PERSONALIZED_RECOMMENDATION_CACHE_KEY];
+  const cached = record?.userId === userId && record.states && typeof record.states === 'object'
+    ? record.states
+    : {};
+  const states = {};
+  for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+    states[name] = typeof cached[name] === 'boolean' ? cached[name] : null;
+  }
+  const serverValues = await fetchUserPrivacyValues();
+  if (serverValues.ok) {
+    const remote = extractPersonalizedSettingStates(serverValues.payload);
+    for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+      if (typeof remote[name] === 'boolean') states[name] = remote[name];
+    }
+  }
+  await savePersonalizedRecommendationStates(userId, states);
+  return summarizePersonalizedStates(states);
+}
+
+async function fetchPersonalizedContentSettings() {
+  const account = await fetchAuthenticatedTransactionUser();
+  if (!account.ok) {
+    return { ok: false, status: account.status, message: account.message || 'Sign in to Roblox to manage personalized content.' };
+  }
+  try {
+    return { ok: true, status: 200, payload: await loadPersonalizedRecommendationStates(account.userId) };
+  } catch {
+    return { ok: false, status: 0, message: 'Could not load personalized content settings.' };
+  }
+}
+
+async function updatePersonalizedContentSettings(enabled) {
+  if (typeof enabled !== 'boolean') {
+    return { ok: false, status: 400, message: 'Invalid personalized content setting.' };
+  }
+  const account = await fetchAuthenticatedTransactionUser();
+  if (!account.ok) {
+    return { ok: false, status: account.status, message: account.message || 'Sign in to Roblox to manage personalized content.' };
+  }
+
+  let state;
+  try {
+    state = await loadPersonalizedRecommendationStates(account.userId);
+  } catch {
+    state = {
+      states: Object.fromEntries(PERSONALIZED_RECOMMENDATION_NAMES.map((name) => [name, null]))
+    };
+  }
+  const states = { ...state.states };
+  const option = enabled ? 'Enabled' : 'Disabled';
+
+  for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+    const requestBody = {
+      variables: {
+        userId: account.userId,
+        input: {
+          name,
+          value: { option },
+          auditData: PERSONALIZED_RECOMMENDATION_AUDIT_DATA[name]
+        }
+      }
+    };
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json;charset=UTF-8' };
+    let response;
+    let payload;
+    try {
+      response = await fetch(PERSONALIZED_RECOMMENDATION_MUTATION_URL, {
+        method: 'POST', credentials: 'include', cache: 'no-store', headers,
+        body: JSON.stringify(requestBody)
+      });
+      if (response.status === 403) {
+        const csrfToken = response.headers.get('x-csrf-token');
+        if (csrfToken) {
+          response = await fetch(PERSONALIZED_RECOMMENDATION_MUTATION_URL, {
+            method: 'POST', credentials: 'include', cache: 'no-store',
+            headers: { ...headers, 'x-csrf-token': csrfToken },
+            body: JSON.stringify(requestBody)
+          });
+        }
+      }
+      payload = await response.json().catch(() => null);
+    } catch {
+      await savePersonalizedRecommendationStates(account.userId, states).catch(() => {});
+      return {
+        ok: false, status: 0, message: 'Could not update ' + name + '.',
+        payload: summarizePersonalizedStates(states)
+      };
+    }
+
+    const updated = payload?.data?.updateUserSetting?.settings?.[0];
+    const errors = Array.isArray(payload?.errors) ? payload.errors : [];
+    if (!response.ok || errors.length || typeof updated?.enabled !== 'boolean' || updated.enabled !== enabled) {
+      await savePersonalizedRecommendationStates(account.userId, states).catch(() => {});
+      return {
+        ok: false, status: response.status,
+        message: errors[0]?.message || 'Roblox rejected ' + name + '.',
+        payload: summarizePersonalizedStates(states)
+      };
+    }
+    states[name] = enabled;
+    await savePersonalizedRecommendationStates(account.userId, states);
+  }
+
+  return { ok: true, status: 200, payload: summarizePersonalizedStates(states) };
+}
+
 const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_PAGE', (message) => fetchOutfitPage(message)],
   ['ROIMPR_OUTFITS_THUMBNAILS', (message) => fetchOutfitThumbnails(message)],
   ['ROIMPR_PRIVACY_GET', () => fetchUserPrivacySettings()],
   ['ROIMPR_PRIVACY_SET', (message) => postUserPrivacySettings(message.values)],
   ['ROIMPR_PRIVACY_VALUES', () => fetchUserPrivacyValues()],
+  ['ROIMPR_PERSONALIZED_CONTENT_GET', () => fetchPersonalizedContentSettings()],
+  ['ROIMPR_PERSONALIZED_CONTENT_SET', (message) => updatePersonalizedContentSettings(message.enabled)],
   ['ROIMPR_VOICE_STATUS_GET', (message) => fetchVoiceChatStatus(message.force === true)],
   ['ROIMPR_TRANSACTION_PAGE', (message) => fetchTransactionPage(message)],
   ['ROIMPR_TRANSACTION_USER', () => fetchAuthenticatedTransactionUser()],
