@@ -1527,15 +1527,25 @@ function safeCatalogImageUrl(value) {
 }
 
 async function fetchOutfitAssetBundles(assets) {
+  const bundleAssets = assets.filter((asset) => {
+    const typeId = Number(asset.assetTypeId);
+    if (typeId === 78) return false;
+    const type = String(asset.assetType || '').toLowerCase();
+    const name = String(asset.name || '').toLowerCase();
+    return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
+      /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
+      /^(walk|run|swim|idle|jump|fall|climb|pose)(?:\\s|$)/.test(name) ||
+      /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
+  });
   const bundlesByAsset = new Map();
   let nextIndex = 0;
   let failedLookups = 0;
   let retryAfterMs = 0;
-  const workerCount = Math.min(4, assets.length);
+  const workerCount = Math.min(4, bundleAssets.length);
 
   const workers = Array.from({ length: workerCount }, async () => {
-    while (nextIndex < assets.length) {
-      const asset = assets[nextIndex++];
+    while (nextIndex < bundleAssets.length) {
+      const asset = bundleAssets[nextIndex++];
       let result;
       try {
         result = await fetchCatalogAssetBundles({ assetId: asset.id });
@@ -1548,7 +1558,7 @@ async function fetchOutfitAssetBundles(assets) {
         failedLookups += 1;
         retryAfterMs = Math.max(retryAfterMs, Number(result?.retryAfterMs) || 0);
       }
-      if (nextIndex < assets.length) await sleep(120);
+      if (nextIndex < bundleAssets.length) await sleep(120);
     }
   });
   await Promise.all(workers);
@@ -1572,12 +1582,14 @@ async function fetchOutfitAssetBundles(assets) {
           id,
           name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
           bundleType: bundleType.slice(0, 48),
+          product: bundle?.product ?? bundle?.Product ?? null,
           assetIds: new Set()
         };
         bundleMap.set(id, entry);
       }
       entry.assetIds.add(assetId);
       if (!entry.name) entry.name = String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120);
+      if (!entry.product) entry.product = bundle?.product ?? bundle?.Product ?? null;
       if (!entry.bundleType) {
         const rawType = String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim();
         entry.bundleType = ({
@@ -1592,13 +1604,13 @@ async function fetchOutfitAssetBundles(assets) {
   }
 
   const selectedByAsset = new Map();
-  for (const asset of assets) {
+  for (const asset of bundleAssets) {
     const candidates = bundlesByAsset.get(asset.id) || [];
     const type = String(asset.assetType || '').toLowerCase();
     const name = String(asset.name || '').toLowerCase();
     const typeId = Number(asset.assetTypeId);
     const isAnimation = /animation/.test(type) ||
-      [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 78].includes(typeId) ||
+      [48, 49, 50, 51, 52, 53, 54, 55, 56].includes(typeId) ||
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
     const isFootwear = /shoe/.test(type) || [70, 71].includes(typeId) || /shoe/.test(name);
     const isBodyPart = /(head|body|torso|arm|leg|dynamic)/.test(type) ||
@@ -1700,28 +1712,7 @@ async function fetchOutfitDetails(message) {
     }))
   ]);
 
-  const bundleIds = [...new Set(bundleLookup.bundles.map((bundle) => bundle.id))].slice(0, 100);
-  const bundleCatalogUrl = new URL('/v1/bundles/details', CATALOG_ORIGIN);
-  for (const id of bundleIds) bundleCatalogUrl.searchParams.append('bundleIds', id);
-  const bundleCatalogResult = bundleIds.length
-    ? await pacedFetch(bundleCatalogUrl, {
-        method: 'GET',
-        credentials: 'include',
-        cache: 'no-store',
-        headers: { Accept: 'application/json' }
-      }, `outfit-bundle-details:${bundleIds.join(',')}`)
-        .catch(() => ({ ok: false, status: 0, payload: null }))
-    : { ok: true, status: 200, payload: [] };
-  const bundleCatalogRows = Array.isArray(bundleCatalogResult?.payload)
-    ? bundleCatalogResult.payload
-    : Array.isArray(bundleCatalogResult?.payload?.data)
-      ? bundleCatalogResult.payload.data
-      : Array.isArray(bundleCatalogResult?.payload?.bundles)
-        ? bundleCatalogResult.payload.bundles : [];
-  const bundleCatalogById = new Map(bundleCatalogRows.map((item) => [
-    String(item?.id ?? item?.Id ?? ''),
-    item
-  ]));
+
 
   const catalogRows = Array.isArray(catalogResult?.payload?.data) ? catalogResult.payload.data :
     Array.isArray(catalogResult?.payload?.items) ? catalogResult.payload.items : [];
@@ -1748,16 +1739,19 @@ async function fetchOutfitDetails(message) {
     const catalogAssetType = details.assetType?.name ?? details.AssetType?.Name ??
       details.assetType ?? details.AssetType ?? asset.assetType;
     const bundle = bundleLookup.selectedByAsset.get(asset.id) || null;
-    const bundleDetails = bundle ? bundleCatalogById.get(bundle.id) || {} : {};
-    const bundleProduct = bundleDetails.product ?? bundleDetails.Product ?? {};
+    const bundleProduct = bundle?.product ?? {};
+    const bundleResale = bundleProduct.collectibleItemDetail ?? bundleProduct.CollectibleItemDetail ?? {};
     const bundlePriceValue = bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
-      bundleDetails.price ?? bundleDetails.Price;
+      bundleProduct.price ?? bundleProduct.Price ?? bundleProduct.userBasePriceInRobux ??
+      bundleProduct.UserBasePriceInRobux;
     const bundleResaleValue = bundleProduct.lowestResalePrice ?? bundleProduct.lowestPrice ??
-      bundleProduct.LowestResalePrice ?? bundleDetails.lowestResalePrice ??
-      bundleDetails.LowestResalePrice ?? bundleDetails.lowestPrice ?? bundleDetails.LowestPrice;
+      bundleProduct.LowestResalePrice ?? bundleProduct.LowestPrice ??
+      bundleResale.lowestResalePrice ?? bundleResale.lowestPrice ??
+      bundleResale.LowestResalePrice ?? bundleResale.LowestPrice;
+    const bundlePriceStatus = String(bundleProduct.priceStatus ?? bundleProduct.PriceStatus ?? '').toLowerCase();
     const bundleIsOffSale = bundleProduct.isForSale === false ||
       bundleProduct.IsForSale === false ||
-      (bundleDetails.isOffSale ?? bundleDetails.IsOffSale) === true;
+      bundlePriceStatus === 'offsale' || bundlePriceStatus === 'noresellers';
     return {
       id: asset.id,
       name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
@@ -1768,7 +1762,7 @@ async function fetchOutfitDetails(message) {
       isOffSale: (details.isOffSale ?? details.IsOffSale) === true,
       bundleId: bundle?.id || '',
       bundleName: String(bundleDetails.name ?? bundleDetails.Name ?? bundle?.name ?? '').slice(0, 120),
-      bundleType: String(bundleDetails.bundleType ?? bundleDetails.BundleType ?? bundle?.bundleType ?? '').slice(0, 48),
+      bundleType: String(bundle?.bundleType ?? '').slice(0, 48),
       bundlePrice: numberOrNull(bundlePriceValue),
       bundleLowestResalePrice: numberOrNull(bundleResaleValue),
       bundleIsOffSale
@@ -1786,12 +1780,10 @@ async function fetchOutfitDetails(message) {
       catalogAvailable: catalogResult?.ok === true,
       thumbnailsAvailable: thumbnailResult?.ok === true,
       bundleLookupAvailable: bundleLookup.failedLookups === 0,
-      bundleCatalogAvailable: bundleCatalogResult?.ok === true &&
-        bundleIds.every((id) => bundleCatalogById.has(id)),
+      bundlePricingAvailable: bundleLookup.bundles.every((bundle) => Boolean(bundle.product)),
       retryAfterMs: Math.max(
         catalogResult?.retryAfterMs || 0,
         thumbnailResult?.retryAfterMs || 0,
-        bundleCatalogResult?.retryAfterMs || 0,
         bundleLookup.retryAfterMs || 0
       )
     }
@@ -2034,7 +2026,8 @@ async function fetchCatalogAssetBundles(message) {
       for (const bundle of source) {
         const id = validUserId(bundle?.id ?? bundle?.Id);
         if (!id || seen.has(id)) continue;
-        const items = Array.isArray(bundle?.items) ? bundle.items : [];
+        const items = Array.isArray(bundle?.items) ? bundle.items :
+          Array.isArray(bundle?.Items) ? bundle.Items : [];
         const containsAsset = !items.length || items.some((item) =>
           validUserId(item?.id ?? item?.Id) === assetId
         );
@@ -2042,10 +2035,9 @@ async function fetchCatalogAssetBundles(message) {
         seen.add(id);
         bundles.push({
           id,
-          name: typeof bundle?.name === 'string' ? bundle.name.trim().slice(0, 120) : '',
-          bundleType: typeof bundle?.bundleType === 'string'
-            ? bundle.bundleType.trim().slice(0, 48)
-            : ''
+          name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
+          bundleType: String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim().slice(0, 48),
+          product: bundle?.product ?? bundle?.Product ?? null
         });
       }
 
