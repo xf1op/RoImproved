@@ -1448,7 +1448,7 @@ async function fetchCatalogAssetDetails(assetIds) {
       const requestHeaders = csrfToken ? { ...headers, 'x-csrf-token': csrfToken } : headers;
       const response = await fetch(url, {
         method: 'POST',
-        credentials: 'include',
+        credentials: 'omit',
         cache: 'no-store',
         headers: requestHeaders,
         body
