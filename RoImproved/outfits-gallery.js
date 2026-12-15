@@ -11,7 +11,7 @@
   const MODAL_ID = 'RoImpr-profile-outfits-modal';
   const STYLE_ID = 'RoImpr-profile-outfits-style';
   const ROUTE_EVENT = 'roimpr:route-change';
-  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:10px 18px 18px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:4px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:7px 3px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfit-card-id{margin:2px 3px 3px;color:var(--color-content-muted,#72777d);font-size:10px}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:6px 8px 8px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:2px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:3px 2px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfit-card-id{margin:2px 3px 3px;color:var(--color-content-muted,#72777d);font-size:10px}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}#${MODAL_ID} .RoImpr-outfit-details{position:relative;display:flex;flex-direction:column;gap:8px;margin:0 8px 6px;padding:10px;border:1px solid var(--color-border-default,rgba(0,0,0,.12));border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));max-height:340px;overflow:auto}#${MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:28px}#${MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:14px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-summary{margin:3px 0 0;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:20px;cursor:pointer}#${MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${MODAL_ID} .RoImpr-outfit-details-main{display:flex;align-items:center;gap:10px;min-height:64px}#${MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;width:72px;height:72px;flex:0 0 72px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-details-total{font-size:13px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:4px}#${MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:5px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:11px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:10px;line-height:1.2}#${MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:11px}`;
 
   let enabled = false;
   let currentUserId = null;
@@ -31,6 +31,11 @@
   let loadedUserId = null;
   let outfits = [];
   let thumbnails = new Map();
+  let thumbnailStates = new Map();
+  let thumbnailImageRetries = new Set();
+  let selectedOutfitId = null;
+  let detailRequestToken = 0;
+  let outfitDetailsCache = new Map();
   let rateLimitUntil = 0;
   let rateLimitTimer = null;
   let rateLimitContext = '';
@@ -376,6 +381,18 @@
           <button class="RoImpr-outfits-close" type="button" aria-label="Close outfits">×</button>
         </header>
         <div class="RoImpr-outfits-status" data-role="status" aria-live="polite"></div>
+        <section class="RoImpr-outfit-details" data-role="details" aria-live="polite" hidden>
+          <div class="RoImpr-outfit-details-header">
+            <div>
+              <h3 class="RoImpr-outfit-details-title" data-role="details-title">Outfit details</h3>
+              <p class="RoImpr-outfit-details-summary" data-role="details-summary"></p>
+            </div>
+          </div>
+          <button class="RoImpr-outfit-details-close" type="button" data-role="details-close" aria-label="Close outfit details">×</button>
+          <div class="RoImpr-outfit-details-main" data-role="details-main"></div>
+          <div class="RoImpr-outfit-details-items" data-role="details-items"></div>
+          <div class="RoImpr-outfit-details-note" data-role="details-note"></div>
+        </section>
         <div class="RoImpr-outfits-grid-wrap">
           <div class="RoImpr-outfits-grid" data-role="grid"></div>
         </div>
@@ -385,9 +402,23 @@
       </section>`;
 
     overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) closeGallery();
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target.closest('[data-role="details-close"]')) return;
+      if (target.closest('.RoImpr-outfits-close')) return;
+      if (target === overlay) {
+        if (isOutfitDetailsOpen()) closeOutfitDetails();
+        else closeGallery();
+        return;
+      }
+      if (
+        isOutfitDetailsOpen() &&
+        !target.closest('[data-role="details"]') &&
+        !target.closest('.RoImpr-outfit-card')
+      ) closeOutfitDetails();
     });
     overlay.querySelector('.RoImpr-outfits-close').addEventListener('click', closeGallery);
+    overlay.querySelector('[data-role="details-close"]').addEventListener('click', closeOutfitDetails);
     overlay.querySelector('[data-role="load-more"]').addEventListener('click', () => loadOutfitPage(false));
     document.body.appendChild(overlay);
     modal = overlay;
@@ -400,6 +431,10 @@
     loadedUserId = null;
     outfits = [];
     thumbnails = new Map();
+    thumbnailStates = new Map();
+    thumbnailImageRetries = new Set();
+    outfitDetailsCache = new Map();
+    closeOutfitDetails();
     if (modal) {
       modal.querySelector('[data-role="grid"]').replaceChildren();
       modal.querySelector('[data-role="status"]').textContent = 'Open to load outfits.';
@@ -424,6 +459,7 @@
   }
 
   function closeGallery() {
+    closeOutfitDetails();
     if (modal) modal.dataset.open = 'false';
     trigger?.setAttribute('aria-expanded', 'false');
     if (keydownAttached) {
@@ -509,14 +545,18 @@
     const result = new Map();
     for (const item of list) {
       const id = String(item?.targetId ?? item?.userOutfitId ?? item?.id ?? '');
-      const imageUrl = String(item?.imageUrl ?? item?.image ?? '');
-      if (!/^\d{1,20}$/.test(id) || !imageUrl) continue;
-      try {
-        const url = new URL(imageUrl);
-        if (url.protocol === 'https:' && (url.hostname === 'rbxcdn.com' || url.hostname.endsWith('.rbxcdn.com'))) {
-          result.set(id, url.href);
-        }
-      } catch {}
+      if (!/^\d{1,20}$/.test(id)) continue;
+      const state = String(item?.state ?? item?.State ?? '').trim().toLowerCase();
+      const rawUrl = String(item?.imageUrl ?? item?.image ?? '');
+      let imageUrl = '';
+      if (rawUrl) {
+        try {
+          const url = new URL(rawUrl);
+          if (url.protocol === 'https:' && !url.username && !url.password &&
+              (url.hostname === 'rbxcdn.com' || url.hostname.endsWith('.rbxcdn.com'))) imageUrl = url.href;
+        } catch {}
+      }
+      result.set(id, { state, imageUrl });
     }
     return result;
   }
@@ -527,6 +567,96 @@
 
   async function requestThumbnails(ids) {
     return chrome.runtime.sendMessage({ type: 'ROIMPR_OUTFITS_THUMBNAILS', outfitIds: ids });
+  }
+
+  async function requestOutfitDetails(outfitId) {
+    return chrome.runtime.sendMessage({ type: 'ROIMPR_OUTFITS_DETAILS', outfitId });
+  }
+
+  async function loadOutfitThumbnails(items, force = false) {
+    const validItems = items.filter((item) => item && /^\d{1,20}$/.test(String(item.id)));
+    if (!validItems.length) return;
+    if (force) {
+      for (const item of validItems) {
+        thumbnails.delete(item.id);
+        thumbnailStates.delete(item.id);
+      }
+    }
+    let pending = new Map(validItems.filter((item) => !thumbnails.has(item.id)).map((item) => [item.id, item]));
+    if (!pending.size) return;
+
+    for (let attempt = 0; attempt < 3 && pending.size; attempt += 1) {
+      let result;
+      try {
+        result = await requestThumbnails([...pending.keys()]);
+      } catch {
+        result = { ok: false, status: 0 };
+      }
+      if (result?.status === 429) {
+        applyRateLimit(result, 'thumbnail requests');
+        break;
+      }
+      if (result?.ok) {
+        const received = normalizeThumbnails(result.payload);
+        for (const [id, item] of pending) {
+          const thumbnail = received.get(id);
+          const state = thumbnail?.state || '';
+          if (thumbnail?.imageUrl && state !== 'pending' && state !== 'error') {
+            thumbnails.set(id, thumbnail.imageUrl);
+            thumbnailStates.set(id, 'completed');
+            pending.delete(id);
+            updateOutfitThumbnail(item);
+          } else {
+            thumbnailStates.set(id, state || 'pending');
+          }
+        }
+      }
+      if (pending.size && attempt < 2) await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+
+    for (const [id] of pending) {
+      thumbnailStates.set(id, 'unavailable');
+      setCardThumbnailPlaceholder(id, 'Preview unavailable');
+      if (selectedOutfitId === id) updateDetailsOutfitImage(id);
+    }
+  }
+
+  function setCardThumbnailPlaceholder(outfitId, message) {
+    const wrap = modal?.querySelector(`[data-outfit-id="${outfitId}"] .RoImpr-outfit-image-wrap`);
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const placeholder = document.createElement('span');
+    placeholder.className = 'RoImpr-outfit-placeholder';
+    placeholder.textContent = message;
+    wrap.appendChild(placeholder);
+  }
+
+  function updateOutfitThumbnail(outfit) {
+    const wrap = modal?.querySelector(`[data-outfit-id="${outfit.id}"] .RoImpr-outfit-image-wrap`);
+    const imageUrl = thumbnails.get(outfit.id);
+    if (!wrap || !imageUrl) return;
+    wrap.replaceChildren();
+    const image = document.createElement('img');
+    image.className = 'RoImpr-outfit-image';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = outfit.name;
+    image.src = imageUrl;
+    image.addEventListener('error', () => {
+      image.remove();
+      if (!thumbnailImageRetries.has(outfit.id)) {
+        thumbnailImageRetries.add(outfit.id);
+        thumbnails.delete(outfit.id);
+        thumbnailStates.delete(outfit.id);
+        setCardThumbnailPlaceholder(outfit.id, 'Retrying preview…');
+        loadOutfitThumbnails([outfit], true);
+      } else {
+        thumbnailStates.set(outfit.id, 'unavailable');
+        setCardThumbnailPlaceholder(outfit.id, 'Preview unavailable');
+      }
+    }, { once: true });
+    wrap.appendChild(image);
+    if (selectedOutfitId === outfit.id) updateDetailsOutfitImage(outfit.id);
   }
 
   function createOutfitCard(outfit) {
@@ -548,30 +678,33 @@
       image.src = imageUrl;
       image.addEventListener('error', () => {
         image.remove();
-        const placeholder = document.createElement('span');
-        placeholder.className = 'RoImpr-outfit-placeholder';
-        placeholder.textContent = 'Preview unavailable';
-        imageWrap.appendChild(placeholder);
+        if (!thumbnailImageRetries.has(outfit.id)) {
+          thumbnailImageRetries.add(outfit.id);
+          thumbnails.delete(outfit.id);
+          thumbnailStates.delete(outfit.id);
+          setCardThumbnailPlaceholder(outfit.id, 'Retrying preview…');
+          loadOutfitThumbnails([outfit], true);
+        } else {
+          thumbnailStates.set(outfit.id, 'unavailable');
+          setCardThumbnailPlaceholder(outfit.id, 'Preview unavailable');
+        }
       }, { once: true });
       imageWrap.appendChild(image);
     } else {
       const placeholder = document.createElement('span');
       placeholder.className = 'RoImpr-outfit-placeholder';
-      placeholder.textContent = 'Preview unavailable';
+      placeholder.textContent = thumbnailStates.get(outfit.id) === 'unavailable'
+        ? 'Preview unavailable' : 'Loading preview…';
       imageWrap.appendChild(placeholder);
     }
 
     const name = document.createElement('span');
     name.className = 'RoImpr-outfit-name';
     name.textContent = outfit.name;
-    const id = document.createElement('span');
-    id.className = 'RoImpr-outfit-card-id';
-    id.textContent = `ID: ${outfit.id}`;
-    card.append(imageWrap, name, id);
+    card.append(imageWrap, name);
     card.addEventListener('click', () => selectOutfit(outfit, card));
     return card;
   }
-
   function renderOutfits(newItems) {
     if (!modal) return;
     const grid = modal.querySelector('[data-role="grid"]');
@@ -584,23 +717,139 @@
     loadButton.disabled = loading || isRateLimited();
   }
 
-  async function copyOutfitId(id) {
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(id);
-        return true;
-      } catch {}
+  function isOutfitDetailsOpen() {
+    return Boolean(modal?.querySelector('[data-role="details"]') && !modal.querySelector('[data-role="details"]').hidden);
+  }
+
+  function closeOutfitDetails() {
+    detailRequestToken += 1;
+    selectedOutfitId = null;
+    const panel = modal?.querySelector('[data-role="details"]');
+    if (panel) {
+      panel.hidden = true;
+      panel.querySelector('[data-role="details-main"]').replaceChildren();
+      panel.querySelector('[data-role="details-items"]').replaceChildren();
+      panel.querySelector('[data-role="details-note"]').textContent = '';
     }
-    const field = document.createElement('textarea');
-    field.value = id;
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    let copied = false;
-    try { copied = document.execCommand('copy'); } catch {}
-    field.remove();
-    return copied;
+    modal?.querySelectorAll('.RoImpr-outfit-card[aria-pressed="true"]').forEach((card) => {
+      card.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function safeImageUrl(value) {
+    if (typeof value !== 'string' || value.length > 4096) return '';
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      return url.protocol === 'https:' && !url.username && !url.password &&
+        (host === 'rbxcdn.com' || host.endsWith('.rbxcdn.com')) ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function updateDetailsOutfitImage(outfitId) {
+    if (selectedOutfitId !== outfitId || !isOutfitDetailsOpen()) return;
+    const preview = modal.querySelector('[data-role="details-main"] .RoImpr-outfit-details-preview');
+    if (!preview) return;
+    const imageUrl = thumbnails.get(outfitId);
+    if (!imageUrl) {
+      preview.textContent = thumbnailStates.get(outfitId) === 'unavailable'
+        ? 'Preview unavailable' : 'Loading preview…';
+      return;
+    }
+    preview.replaceChildren();
+    const image = document.createElement('img');
+    image.alt = 'Outfit preview';
+    image.src = imageUrl;
+    image.addEventListener('error', () => { image.remove(); preview.textContent = 'Preview unavailable'; }, { once: true });
+    preview.appendChild(image);
+  }
+
+  function formatRobux(value) {
+    return Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' Robux';
+  }
+
+  function renderOutfitDetails(outfit, details) {
+    if (!modal || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
+    const panel = modal.querySelector('[data-role="details"]');
+    const title = panel.querySelector('[data-role="details-title"]');
+    const summary = panel.querySelector('[data-role="details-summary"]');
+    const main = panel.querySelector('[data-role="details-main"]');
+    const itemContainer = panel.querySelector('[data-role="details-items"]');
+    const note = panel.querySelector('[data-role="details-note"]');
+    title.textContent = details.name || outfit.name;
+    const items = Array.isArray(details.items) ? details.items : [];
+    summary.textContent = `${items.length}${details.truncated ? '+' : ''} items · Outfit ID ${outfit.id}`;
+    main.replaceChildren();
+    const preview = document.createElement('div');
+    preview.className = 'RoImpr-outfit-details-preview';
+    main.appendChild(preview);
+    updateDetailsOutfitImage(outfit.id);
+
+    const cost = document.createElement('div');
+    cost.className = 'RoImpr-outfit-details-total';
+    main.appendChild(cost);
+    let knownTotal = 0;
+    let knownCount = 0;
+    for (const item of items) {
+      const price = item.isOffSale && item.lowestResalePrice !== null && item.lowestResalePrice !== undefined
+        ? Number(item.lowestResalePrice)
+        : item.price !== null && item.price !== undefined ? Number(item.price)
+        : item.lowestResalePrice !== null && item.lowestResalePrice !== undefined ? Number(item.lowestResalePrice)
+        : NaN;
+      const hasPrice = Number.isFinite(price) && price >= 0;
+      if (hasPrice) { knownTotal += price; knownCount += 1; }
+    }
+    const unknownCount = Math.max(0, items.length - knownCount);
+    cost.textContent = !items.length ? 'Total unavailable' :
+      unknownCount === 0 ? `Total: ${formatRobux(knownTotal)}` :
+      knownCount ? `Known total: ${formatRobux(knownTotal)} · ${unknownCount} unpriced` :
+      'Total unavailable · prices not returned';
+
+    itemContainer.replaceChildren();
+    for (const item of items) {
+      const card = document.createElement('div');
+      card.className = 'RoImpr-outfit-item';
+      const imageWrap = document.createElement('div');
+      imageWrap.className = 'RoImpr-outfit-item-image';
+      const imageUrl = safeImageUrl(item.imageUrl);
+      if (imageUrl) {
+        const image = document.createElement('img');
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.alt = '';
+        image.src = imageUrl;
+        image.addEventListener('error', () => { image.remove(); imageWrap.textContent = 'No image'; }, { once: true });
+        imageWrap.appendChild(image);
+      } else {
+        imageWrap.textContent = 'No image';
+      }
+
+      const copy = document.createElement('div');
+      copy.className = 'RoImpr-outfit-item-copy';
+      const name = document.createElement('span');
+      name.className = 'RoImpr-outfit-item-name';
+      name.textContent = item.name || `Asset ${item.id}`;
+      name.title = name.textContent;
+      const meta = document.createElement('span');
+      meta.className = 'RoImpr-outfit-item-meta';
+      const regularPrice = item.price !== null && item.price !== undefined ? Number(item.price) : NaN;
+      const resalePrice = item.lowestResalePrice !== null && item.lowestResalePrice !== undefined
+        ? Number(item.lowestResalePrice) : NaN;
+      if (item.isOffSale && Number.isFinite(resalePrice)) meta.textContent = `Resale: ${formatRobux(resalePrice)}`;
+      else if (Number.isFinite(regularPrice) && regularPrice >= 0) meta.textContent = formatRobux(regularPrice);
+      else if (Number.isFinite(resalePrice) && resalePrice >= 0) meta.textContent = `Resale: ${formatRobux(resalePrice)}`;
+      else meta.textContent = item.isOffSale ? 'Off sale' : 'Price unavailable';
+      copy.append(name, meta);
+      card.append(imageWrap, copy);
+      itemContainer.appendChild(card);
+    }
+    note.textContent = [
+      details.truncated ? 'Only the first 100 items are shown.' : '',
+      details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
+      details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
+    ].filter(Boolean).join(' ');
   }
 
   async function selectOutfit(outfit, card) {
@@ -608,14 +857,48 @@
     for (const item of modal.querySelectorAll('.RoImpr-outfit-card')) {
       item.setAttribute('aria-pressed', String(item === card));
     }
+    selectedOutfitId = outfit.id;
+    const token = ++detailRequestToken;
+    const panel = modal.querySelector('[data-role="details"]');
+    panel.hidden = false;
+    panel.querySelector('[data-role="details-title"]').textContent = outfit.name;
+    panel.querySelector('[data-role="details-summary"]').textContent = 'Loading outfit items…';
+    panel.querySelector('[data-role="details-main"]').replaceChildren();
+    const preview = document.createElement('div');
+    preview.className = 'RoImpr-outfit-details-preview';
+    preview.textContent = 'Loading preview…';
+    panel.querySelector('[data-role="details-main"]').appendChild(preview);
+    const loading = document.createElement('div');
+    loading.className = 'RoImpr-outfit-details-loading';
+    loading.textContent = 'Loading items and prices…';
+    panel.querySelector('[data-role="details-main"]').appendChild(loading);
+    panel.querySelector('[data-role="details-items"]').replaceChildren();
+    panel.querySelector('[data-role="details-note"]').textContent = '';
+
+    const cached = outfitDetailsCache.get(outfit.id);
+    if (cached) {
+      renderOutfitDetails(outfit, cached);
+      return;
+    }
     try {
-      const copied = await copyOutfitId(outfit.id);
-      setStatus(copied ? `Copied outfit ID ${outfit.id}.` : `Outfit ID: ${outfit.id}`);
+      const result = await requestOutfitDetails(outfit.id);
+      if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
+      if (!result?.ok || !result.payload || !Array.isArray(result.payload.items)) {
+        const error = document.createElement('div');
+        error.className = 'RoImpr-outfit-details-loading';
+        error.textContent = result?.message || 'Could not load outfit details.';
+        panel.querySelector('[data-role="details-main"]').replaceChildren(preview, error);
+        panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
+        return;
+      }
+      outfitDetailsCache.set(outfit.id, result.payload);
+      renderOutfitDetails(outfit, result.payload);
     } catch {
-      setStatus(`Outfit ID: ${outfit.id} · Clipboard unavailable`);
+      if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
+      panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
+      panel.querySelector('[data-role="details-main"]').textContent = 'Could not connect to Roblox.';
     }
   }
-
   function apiErrorMessage(result) {
     if (result?.status === 403 || result?.status === 401) return 'Roblox does not allow this outfit list to be viewed.';
     if (result?.status === 429) return 'Roblox is rate-limiting outfit requests.';
@@ -651,21 +934,12 @@
 
       const normalized = normalizeOutfits(result.payload);
       const newItems = normalized.items.filter((item) => !outfits.some((existing) => existing.id === item.id));
-      if (newItems.length) {
-        const thumbResult = await requestThumbnails(newItems.map((item) => item.id));
-        if (thumbResult?.ok) {
-          const received = normalizeThumbnails(thumbResult.payload);
-          for (const [id, url] of received) thumbnails.set(id, url);
-        } else if (thumbResult?.status === 429) {
-          applyRateLimit(thumbResult, 'thumbnail requests');
-        }
-      }
-
       outfits.push(...newItems);
       nextCursor = normalized.nextCursor;
       loadedUserId = currentUserId;
       if (result.retryAfterMs > 0 && nextCursor) applyRateLimit(result, 'outfit requests');
       renderOutfits(newItems);
+      if (newItems.length) loadOutfitThumbnails(newItems);
       if (!outfits.length) {
         const empty = document.createElement('div');
         empty.className = 'RoImpr-outfits-empty';
@@ -693,7 +967,9 @@
   }
 
   function onKeydown(event) {
-    if (event.key === 'Escape' && modal?.dataset.open === 'true') closeGallery();
+    if (event.key !== 'Escape' || modal?.dataset.open !== 'true') return;
+    if (isOutfitDetailsOpen()) closeOutfitDetails();
+    else closeGallery();
   }
 
   function setEnabled(value) {
