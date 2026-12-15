@@ -107,9 +107,8 @@
   function renderRow(row, payload) {
     const { key, values, control, type } = row;
     if (type === 'personalizedContent') {
-      const available = payload?.available === true;
-      control.checked = available && payload.enabled === true;
-      control.indeterminate = !available;
+      control.checked = payload?.enabled === true;
+      control.indeterminate = false;
       control.disabled = false;
       return;
     }
@@ -163,7 +162,7 @@
         const result = await send('ROIMPR_PERSONALIZED_CONTENT_SET', { enabled });
         current.payloads[row.source] = result;
         renderSource(row.source);
-        if (result?.available !== true || result.enabled !== enabled) throw new Error('Roblox did not confirm all recommendation settings.');
+        if (typeof result?.enabled !== 'boolean' || result.enabled !== enabled) throw new Error('Roblox did not confirm all recommendation settings.');
       } else {
         await send('ROIMPR_PRIVACY_SET', { values: { [row.key]: value } });
         const payload = await send(row.source);
