@@ -856,10 +856,10 @@
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
       const itemCost = getOutfitItemCost(item);
-      if (itemCost) meta.textContent = itemCost.kind === 'resale'
-        ? `Resale: ${formatRobux(itemCost.value)}`
-        : formatRobux(itemCost.value);
-      else meta.textContent = item.isOffSale ? 'Off sale' : 'Price unavailable';
+      const priceLabel = itemCost
+        ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
+        : item.isOffSale ? 'Off sale' : 'Price unavailable';
+      meta.textContent = [item.assetType, priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
       card.append(imageWrap, copy);
       itemContainer.appendChild(card);
