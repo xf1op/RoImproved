@@ -823,9 +823,13 @@
 
   function scanFriendsCards() {
     if (!featureEnabled || !isFriendsRoute()) return;
-    const list = document.querySelector('.friends-content ul.avatar-cards, ul.hlist.avatar-cards');
-    if (!list) return;
-    for (const card of list.querySelectorAll('li.avatar-card[id]')) inspectDeletedFriendCard(card);
+    const lists = document.querySelectorAll('.friends-content ul.avatar-cards, ul.hlist.avatar-cards');
+    for (const list of lists) {
+      if (list.closest('#RoImpr-mutual-friends-pane')) continue;
+      for (const card of list.querySelectorAll('li.avatar-card[id]')) {
+        inspectDeletedFriendCard(card);
+      }
+    }
   }
 
   function stopFriendsWatcher() {
