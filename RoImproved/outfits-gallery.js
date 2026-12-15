@@ -903,12 +903,16 @@
       const result = await requestOutfitDetails(outfit.id);
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
       if (!result?.ok || !result.payload || !Array.isArray(result.payload.items)) {
+        if (result?.status === 429) applyRateLimit(result, 'outfit detail requests');
         const error = document.createElement('div');
         error.className = 'RoImpr-outfit-details-loading';
         error.textContent = result?.message || 'Could not load outfit details.';
         panel.querySelector('[data-role="details-main"]').replaceChildren(preview, error);
         panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
         return;
+      }
+      if (result.payload.retryAfterMs > 0) {
+        applyRateLimit({ retryAfterMs: result.payload.retryAfterMs }, 'outfit detail requests');
       }
       if (result.payload.catalogAvailable !== false && result.payload.thumbnailsAvailable !== false) {
         outfitDetailsCache.set(outfit.id, result.payload);
