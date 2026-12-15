@@ -877,7 +877,7 @@
 
   async function loadFriends(userId, section) {
     try {
-      const payload = await requestJson('friends', `/v1/users/${userId}/friends/find?userSort=2&limit=10`);
+      const payload = await requestJson('friends', `/v1/users/${userId}/friends/find?findFriendsType=0&limit=10`);
       if (!profileIsCurrent(userId)) return;
       const rows = Array.isArray(payload?.PageItems) ? payload.PageItems.slice(0, 10) : [];
       if (!rows.length) return updateSection(section, []);
