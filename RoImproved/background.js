@@ -4,6 +4,7 @@ importScripts('asset-dependency-parser.js');
 
 const API_ORIGIN = 'https://avatar.roblox.com';
 const THUMBNAIL_ORIGIN = 'https://thumbnails.roblox.com';
+const CATALOG_ORIGIN = 'https://catalog.roblox.com';
 const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
@@ -1416,13 +1417,193 @@ async function fetchOutfitThumbnails(message) {
   url.searchParams.set('format', 'Png');
   url.searchParams.set('isCircular', 'false');
 
-  const cacheKey = `thumbnails:${ids.join(',')}`;
+  // Never reuse a Pending or partial thumbnail response. The gallery retries
+  // unresolved IDs and needs each attempt to reach the live thumbnail service.
   return pacedFetch(url, {
     method: 'GET',
     credentials: 'omit',
-    cache: 'default',
+    cache: 'no-store',
     headers: { Accept: 'application/json' }
-  }, cacheKey);
+  }, null);
+}
+
+async function fetchCatalogAssetDetails(assetIds) {
+  if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const url = new URL('/v1/catalog/items/details', CATALOG_ORIGIN);
+  const body = JSON.stringify({
+    items: assetIds.map((id) => ({ itemType: 'Asset', id: Number(id) }))
+  });
+  const origin = url.origin;
+  const previous = originQueues.get(origin) || Promise.resolve();
+  const task = previous.catch(() => {}).then(async () => {
+    const resetWait = Math.max(0, (originRateLimitUntil.get(origin) || 0) - Date.now());
+    const elapsed = Date.now() - (lastRequestAt.get(origin) || 0);
+    const pacingWait = Math.max(0, REQUEST_GAP_MS - elapsed);
+    const wait = Math.max(resetWait, pacingWait);
+    if (wait > 0) await sleep(wait);
+    if ((originRateLimitUntil.get(origin) || 0) <= Date.now()) originRateLimitUntil.delete(origin);
+
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    const send = async (csrfToken = '') => {
+      const requestHeaders = csrfToken ? { ...headers, 'x-csrf-token': csrfToken } : headers;
+      const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: requestHeaders,
+        body
+      });
+      const payload = await response.json().catch(() => null);
+      return { response, payload };
+    };
+
+    let responseData = await send();
+    if (responseData.response.status === 403) {
+      const csrfToken = responseData.response.headers.get('x-csrf-token');
+      if (csrfToken) responseData = await send(csrfToken);
+    }
+    lastRequestAt.set(origin, Date.now());
+    const result = jsonResult(responseData.response, responseData.payload);
+    if (result.retryAfterMs > 0) {
+      originRateLimitUntil.set(origin, Date.now() + result.retryAfterMs + 250);
+    }
+    return result;
+  });
+  originQueues.set(origin, task.then(() => undefined, () => undefined));
+  return task;
+}
+
+async function fetchCatalogAssetThumbnails(assetIds) {
+  if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const url = new URL('/v1/assets', THUMBNAIL_ORIGIN);
+  url.searchParams.set('assetIds', assetIds.join(','));
+  url.searchParams.set('size', '150x150');
+  url.searchParams.set('format', 'Png');
+  url.searchParams.set('isCircular', 'false');
+  return pacedFetch(url, {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
+}
+
+function safeCatalogImageUrl(value) {
+  if (typeof value !== 'string' || value.length > 4096) return '';
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    return host === 'rbxcdn.com' || host.endsWith('.rbxcdn.com') ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+async function fetchOutfitDetails(message) {
+  const outfitId = validUserId(message.outfitId);
+  if (!outfitId) return { ok: false, status: 400, message: 'Invalid outfit ID.' };
+
+  const url = new URL(`/v4/outfits/${outfitId}/details`, API_ORIGIN);
+  const outfitResult = await pacedFetch(url, {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, `outfit-details:${outfitId}`);
+  if (!outfitResult.ok) return outfitResult;
+
+  const model = outfitResult.payload?.outfit ||
+    outfitResult.payload?.outfitModel ||
+    outfitResult.payload?.outfitDefinition?.outfit ||
+    outfitResult.payload;
+  const rawAssets = Array.isArray(model?.assets) ? model.assets :
+    Array.isArray(model?.Assets) ? model.Assets : [];
+  const assets = [];
+  const seen = new Set();
+  for (const asset of rawAssets) {
+    const id = validUserId(asset?.id ?? asset?.Id ?? asset?.assetId ?? asset?.AssetId);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    assets.push({
+      id,
+      name: String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120),
+      assetType: String(
+        asset?.assetType?.name ?? asset?.AssetType?.Name ??
+        asset?.assetTypeName ?? asset?.AssetTypeName ??
+        (typeof asset?.assetType === 'string' ? asset.assetType : '') ??
+        (typeof asset?.AssetType === 'string' ? asset.AssetType : '')
+      ).slice(0, 80)
+    });
+  }
+
+  if (!assets.length) {
+    return {
+      ok: true,
+      status: 200,
+      payload: {
+        outfitId,
+        name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
+        items: [],
+        truncated: false
+      }
+    };
+  }
+
+  const truncated = assets.length > PAGE_SIZE;
+  const requestedAssets = assets.slice(0, PAGE_SIZE);
+  const ids = requestedAssets.map((asset) => asset.id);
+  const [catalogResult, thumbnailResult] = await Promise.all([
+    fetchCatalogAssetDetails(ids).catch(() => ({ ok: false, status: 0, payload: null })),
+    fetchCatalogAssetThumbnails(ids).catch(() => ({ ok: false, status: 0, payload: null }))
+  ]);
+
+  const catalogRows = Array.isArray(catalogResult?.payload?.data) ? catalogResult.payload.data :
+    Array.isArray(catalogResult?.payload?.items) ? catalogResult.payload.items : [];
+  const catalogById = new Map(catalogRows.map((item) => [
+    String(item?.id ?? item?.Id ?? ''),
+    item
+  ]));
+  const thumbnailRows = Array.isArray(thumbnailResult?.payload?.data) ? thumbnailResult.payload.data : [];
+  const thumbnailsById = new Map(thumbnailRows.map((item) => [
+    String(item?.targetId ?? item?.targetID ?? item?.id ?? ''),
+    safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '')
+  ]));
+
+  const items = requestedAssets.map((asset) => {
+    const details = catalogById.get(asset.id) || {};
+    const priceValue = details.price ?? details.Price;
+    const resaleValue = details.lowestResalePrice ?? details.LowestResalePrice ??
+      details.lowestPrice ?? details.LowestPrice;
+    const numberOrNull = (value) => {
+      const number = Number(value);
+      return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
+        ? number : null;
+    };
+    return {
+      id: asset.id,
+      name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
+      assetType: String(details.assetType ?? details.AssetType ?? asset.assetType).slice(0, 80),
+      imageUrl: thumbnailsById.get(asset.id) || '',
+      price: numberOrNull(priceValue),
+      lowestResalePrice: numberOrNull(resaleValue),
+      isOffSale: (details.isOffSale ?? details.IsOffSale) === true
+    };
+  });
+
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      outfitId,
+      name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
+      items,
+      truncated,
+      catalogAvailable: catalogResult?.ok === true,
+      thumbnailsAvailable: thumbnailResult?.ok === true,
+      retryAfterMs: Math.max(catalogResult?.retryAfterMs || 0, thumbnailResult?.retryAfterMs || 0)
+    }
+  };
 }
 
 async function fetchBadgesPage(message) {
@@ -2929,6 +3110,7 @@ async function updatePersonalizedContentSettings(enabled) {
 const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_PAGE', (message) => fetchOutfitPage(message)],
   ['ROIMPR_OUTFITS_THUMBNAILS', (message) => fetchOutfitThumbnails(message)],
+  ['ROIMPR_OUTFITS_DETAILS', (message) => fetchOutfitDetails(message)],
   ['ROIMPR_PRIVACY_GET', () => fetchUserPrivacySettings()],
   ['ROIMPR_PRIVACY_SET', (message) => postUserPrivacySettings(message.values)],
   ['ROIMPR_PRIVACY_VALUES', () => fetchUserPrivacyValues()],
