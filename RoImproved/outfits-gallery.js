@@ -895,12 +895,16 @@
         grouped = {
           ...item,
           groupCount: 0,
-          representativePriority: -1
+          representativePriority: -1,
+          bundleImageUrl: item.bundleImageUrl || ''
         };
         bundlesById.set(item.bundleId, grouped);
         displayItems.push(grouped);
       }
       grouped.groupCount += 1;
+      if (!grouped.bundleImageUrl && item.bundleImageUrl) {
+        grouped.bundleImageUrl = item.bundleImageUrl;
+      }
       const priority = getBundleAssetPriority(item, item.bundleType);
       if (priority > grouped.representativePriority ||
           (!grouped.imageUrl && item.imageUrl)) {
@@ -957,7 +961,7 @@
         : `Open ${item.name || `Asset ${item.id}`} in Roblox catalog`);
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
-      const imageUrl = safeImageUrl(item.imageUrl);
+      const imageUrl = safeImageUrl(hasBundle ? item.bundleImageUrl || item.imageUrl : item.imageUrl);
       if (imageUrl) {
         const image = document.createElement('img');
         image.loading = 'lazy';
@@ -1005,6 +1009,7 @@
       details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
       details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
         ? 'Some original bundles or bundle prices could not be loaded.' : '',
+      details.bundleThumbnailsAvailable === false ? 'Some original bundle images may be unavailable.' : '',
       details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
     ].filter(Boolean).join(' ');
   }
@@ -1061,7 +1066,8 @@
         result.payload.catalogAvailable !== false &&
         result.payload.thumbnailsAvailable !== false &&
         result.payload.bundleLookupAvailable !== false &&
-        result.payload.bundlePricingAvailable !== false
+        result.payload.bundlePricingAvailable !== false &&
+        result.payload.bundleThumbnailsAvailable !== false
       ) {
         outfitDetailsCache.set(outfit.id, result.payload);
       }
