@@ -830,6 +830,7 @@
     let knownCount = 0;
     let unknownCount = 0;
     for (const item of items) {
+      if (isMoodAnimationAsset(item)) continue;
       if (item.bundleId) {
         if (countedBundles.has(item.bundleId)) continue;
         countedBundles.add(item.bundleId);
