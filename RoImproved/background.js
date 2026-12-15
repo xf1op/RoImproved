@@ -1537,31 +1537,45 @@ async function fetchOutfitAssetBundles(assets) {
       /^(walk|run|swim|idle|jump|fall|climb|pose)(?:\\s|$)/.test(name) ||
       /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
   });
+  const bundleAssetsById = new Map(bundleAssets.map((asset) => [asset.id, asset]));
   const bundlesByAsset = new Map();
-  let nextIndex = 0;
+  const queriedAssets = new Set();
   let failedLookups = 0;
   let retryAfterMs = 0;
-  const workerCount = Math.min(4, bundleAssets.length);
 
-  const workers = Array.from({ length: workerCount }, async () => {
-    while (nextIndex < bundleAssets.length) {
-      const asset = bundleAssets[nextIndex++];
-      let result;
-      try {
-        result = await fetchCatalogAssetBundles({ assetId: asset.id });
-      } catch {
-        result = { ok: false, status: 0 };
-      }
-      if (result?.ok === true) {
-        bundlesByAsset.set(asset.id, Array.isArray(result.bundles) ? result.bundles : []);
-      } else {
-        failedLookups += 1;
-        retryAfterMs = Math.max(retryAfterMs, Number(result?.retryAfterMs) || 0);
-      }
-      if (nextIndex < bundleAssets.length) await sleep(120);
+  for (const asset of bundleAssets) {
+    if (queriedAssets.has(asset.id)) continue;
+    queriedAssets.add(asset.id);
+    let result;
+    try {
+      result = await fetchCatalogAssetBundles({ assetId: asset.id });
+    } catch {
+      result = { ok: false, status: 0 };
     }
-  });
-  await Promise.all(workers);
+    if (result?.ok !== true) {
+      failedLookups += 1;
+      retryAfterMs = Math.max(retryAfterMs, Number(result?.retryAfterMs) || 0);
+      continue;
+    }
+
+    const bundles = Array.isArray(result.bundles) ? result.bundles : [];
+    bundlesByAsset.set(asset.id, bundles);
+    for (const bundle of bundles) {
+      const id = validUserId(bundle?.id);
+      if (!id) continue;
+      const memberIds = Array.isArray(bundle.assetIds) ? bundle.assetIds : [asset.id];
+      for (const memberIdValue of memberIds) {
+        const memberId = validUserId(memberIdValue);
+        if (!memberId || !bundleAssetsById.has(memberId)) continue;
+        const memberBundles = bundlesByAsset.get(memberId) || [];
+        if (!memberBundles.some((entry) => String(entry?.id) === id)) {
+          memberBundles.push(bundle);
+          bundlesByAsset.set(memberId, memberBundles);
+        }
+        queriedAssets.add(memberId);
+      }
+    }
+  }
 
   const bundleMap = new Map();
   for (const [assetId, bundles] of bundlesByAsset) {
@@ -1746,9 +1760,11 @@ async function fetchOutfitDetails(message) {
     const bundle = bundleLookup.selectedByAsset.get(asset.id) || null;
     const bundleProduct = bundle?.product ?? {};
     const bundleResale = bundleProduct.collectibleItemDetail ?? bundleProduct.CollectibleItemDetail ?? {};
-    const bundlePriceValue = bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
-      bundleProduct.price ?? bundleProduct.Price ?? bundleProduct.userBasePriceInRobux ??
-      bundleProduct.UserBasePriceInRobux;
+    const bundlePriceValue = bundleProduct.isFree === true || bundleProduct.IsFree === true
+      ? 0
+      : bundleProduct.priceInRobux ?? bundleProduct.PriceInRobux ??
+        bundleProduct.price ?? bundleProduct.Price ?? bundleProduct.userBasePriceInRobux ??
+        bundleProduct.UserBasePriceInRobux;
     const bundleResaleValue = bundleProduct.lowestResalePrice ?? bundleProduct.lowestPrice ??
       bundleProduct.LowestResalePrice ?? bundleProduct.LowestPrice ??
       bundleResale.lowestResalePrice ?? bundleResale.lowestPrice ??
@@ -2039,11 +2055,16 @@ async function fetchCatalogAssetBundles(message) {
         );
         if (!containsAsset) continue;
         seen.add(id);
+        const bundleAssetIds = [...new Set(items
+          .map((item) => validUserId(item?.id ?? item?.Id))
+          .filter(Boolean))];
+        if (!bundleAssetIds.includes(assetId)) bundleAssetIds.push(assetId);
         bundles.push({
           id,
           name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
           bundleType: String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim().slice(0, 48),
-          product: bundle?.product ?? bundle?.Product ?? null
+          product: bundle?.product ?? bundle?.Product ?? null,
+          assetIds: bundleAssetIds
         });
       }
 
