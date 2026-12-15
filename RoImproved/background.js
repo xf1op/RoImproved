@@ -1579,9 +1579,12 @@ async function fetchOutfitAssetBundles(assets) {
     const candidates = bundlesByAsset.get(asset.id) || [];
     const type = String(asset.assetType || '').toLowerCase();
     const name = String(asset.name || '').toLowerCase();
+    const typeId = Number(asset.assetTypeId);
     const isAnimation = /animation/.test(type) ||
+      [48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
     const isBodyPart = /(head|body|torso|arm|leg|dynamic)/.test(type) ||
+      [17, 25, 26, 27, 28, 29, 30, 31].includes(typeId) ||
       /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
 
     let best = null;
@@ -1591,9 +1594,10 @@ async function fetchOutfitAssetBundles(assets) {
       const bundle = id ? bundleMap.get(id) : null;
       if (!bundle) continue;
       const bundleType = String(bundle.bundleType || '').toLowerCase();
-      const animationMatch = isAnimation && /animation/.test(bundleType);
-      const bodyMatch = isBodyPart && /(body|head|character|avatar|package)/.test(bundleType);
-      const knownBundleType = /(animation|body|head|character|avatar|package)/.test(bundleType);
+      const bundleDescriptor = `${bundleType} ${String(bundle.name || '').toLowerCase()}`;
+      const animationMatch = isAnimation && /(avatar\s*animations|animation)/.test(bundleDescriptor);
+      const bodyMatch = isBodyPart && /(body\s*parts|body|head|character|avatar|package)/.test(bundleDescriptor);
+      const knownBundleType = /(avatar\s*animations|animation|body\s*parts|body|head|character|avatar|package)/.test(bundleDescriptor);
       const score = (animationMatch || bodyMatch ? 100000 : knownBundleType ? 50000 : 0) +
         bundle.assetIds.size * 100 + (bundle.name ? 1 : 0);
       if (score > bestScore) {
@@ -1641,10 +1645,15 @@ async function fetchOutfitDetails(message) {
       asset?.assetTypeName ?? asset?.AssetTypeName ??
       (typeof asset?.assetType === 'string' ? asset.assetType :
         typeof asset?.AssetType === 'string' ? asset.AssetType : '');
+    const rawAssetTypeId = asset?.assetType?.id ?? asset?.AssetType?.Id ??
+      asset?.assetTypeId ?? asset?.AssetTypeId ??
+      (typeof asset?.assetType === 'number' ? asset.assetType :
+        typeof asset?.AssetType === 'number' ? asset.AssetType : null);
     assets.push({
       id,
       name: String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120),
-      assetType: String(rawAssetType).slice(0, 80)
+      assetType: String(rawAssetType).slice(0, 80),
+      assetTypeId: Number.isSafeInteger(Number(rawAssetTypeId)) ? Number(rawAssetTypeId) : null
     });
   }
 
