@@ -1482,7 +1482,7 @@ async function fetchCatalogAssetThumbnails(assetIds) {
   for (let attempt = 0; attempt < 3 && pending.size; attempt += 1) {
     const url = new URL('/v1/assets', THUMBNAIL_ORIGIN);
     url.searchParams.set('assetIds', [...pending].join(','));
-    url.searchParams.set('size', '420x420');
+    url.searchParams.set('size', '150x150');
     url.searchParams.set('format', 'Png');
     url.searchParams.set('isCircular', 'false');
     lastResult = await pacedFetch(url, {
@@ -1835,7 +1835,7 @@ async function fetchCatalogBundleThumbnails(bundleIds) {
   if (!bundleIds.length) return { ok: true, status: 200, payload: { data: [] } };
   const url = new URL('/v1/bundles/thumbnails', THUMBNAIL_ORIGIN);
   url.searchParams.set('bundleIds', [...new Set(bundleIds)].join(','));
-  url.searchParams.set('size', '420x420');
+  url.searchParams.set('size', '150x150');
   url.searchParams.set('format', 'Png');
   url.searchParams.set('isCircular', 'false');
   return pacedFetch(url, {
