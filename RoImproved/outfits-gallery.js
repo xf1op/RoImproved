@@ -502,7 +502,6 @@
     if (trigger?.isConnected) {
       trigger.disabled = locked;
       trigger.setAttribute('aria-disabled', String(locked));
-      trigger.title = locked ? `Roblox rate limit · Try again in ${formatRemaining(remaining)}` : 'Show this user’s outfits';
     }
     const loadButton = modal?.querySelector('[data-role="load-more"]');
     if (loadButton) loadButton.disabled = loading || locked;
@@ -981,7 +980,6 @@
       name.textContent = hasBundle
         ? bundleName
         : item.name || `Asset ${item.id}`;
-      name.title = name.textContent;
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
       let priceLabel;
