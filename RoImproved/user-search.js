@@ -128,7 +128,7 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.dataset.username = user.name || requestedUsername;
-    link.title = 'Open user profile';
+    link.setAttribute('aria-label', 'Open user profile');
 
     const avatar = document.createElement('span');
     avatar.className = 'RoImpr-user-avatar';
@@ -381,7 +381,7 @@
       const link = document.createElement('a');
       link.className = 'RoImpr-nav-user-link';
       link.setAttribute('role', 'menuitem');
-      link.title = 'Open user profile';
+      link.setAttribute('aria-label', 'Open user profile');
 
       const avatarWrap = document.createElement('span');
       avatarWrap.className = 'RoImpr-nav-user-avatar';
