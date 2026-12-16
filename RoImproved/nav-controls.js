@@ -97,7 +97,6 @@
   function setStatus(text) {
     if (!ui) return;
     ui.status.textContent = text || '';
-    ui.trigger.title = text ? `${TITLE}: ${text}` : TITLE;
   }
 
   function setDisabled(value) {
@@ -239,7 +238,7 @@
     current.status.setAttribute('aria-live', 'polite');
     current.menu.appendChild(current.status);
 
-    current.trigger = el('button', { type: 'button', className: 'btn-navigation-nav-settings-md RoImpr-nc-trigger', title: TITLE });
+    current.trigger = el('button', { type: 'button', className: 'btn-navigation-nav-settings-md RoImpr-nc-trigger' });
     current.trigger.setAttribute('aria-label', TITLE);
     current.trigger.setAttribute('aria-haspopup', 'dialog');
     current.trigger.setAttribute('aria-expanded', 'false');
