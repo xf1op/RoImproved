@@ -231,7 +231,7 @@
     const button = wrap.firstElementChild;
     wrap.dataset.on = String(on);
     button.setAttribute('aria-checked', String(on));
-    button.title = on ? 'On sale: click to take off sale' : 'Off sale: click to put on sale';
+    button.setAttribute('aria-label', on ? 'On sale: click to take off sale' : 'Off sale: click to put on sale');
     button.disabled = wrap.dataset.busy === 'true';
     paint(card, on, prices.get(assetId), assetId);
   }
@@ -272,7 +272,7 @@
         delete wrap.dataset.busy;
         sync(card, wrap, id);
         if (errorMessage) {
-          button.title = errorMessage;
+          button.setAttribute('aria-label', `Sale update failed: ${errorMessage}`);
           window.setTimeout(() => {
             if (!wrap.isConnected) return;
             wrap.removeAttribute('data-error');
