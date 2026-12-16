@@ -11,6 +11,8 @@ const DEFAULTS = Object.freeze({
   betterServerListEnabled: true,
   quickSaleToggleEnabled: true,
   profileOutfitsEnabled: false,
+  mutualFriendsEnabled: true,
+  pendingRobuxEnabled: true,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,
   gameServerListsEnabled: false,
