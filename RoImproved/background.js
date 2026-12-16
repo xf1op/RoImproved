@@ -8,6 +8,10 @@ const CATALOG_ORIGIN = 'https://catalog.roblox.com';
 const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
+const ECONOMY_ORIGIN = 'https://economy.roblox.com';
+const PENDING_ROBUX_CACHE_KEY = 'roimprPendingRobuxCache';
+const PENDING_ROBUX_CACHE_TTL_MS = 5 * 60 * 1000;
+let pendingRobuxRequestPromise = null;
 const FRIENDS_ORIGIN = 'https://friends.roblox.com';
 const PRESENCE_ORIGIN = 'https://presence.roblox.com';
 const GAMES_ORIGIN = 'https://games.roblox.com';
@@ -201,6 +205,10 @@ function buildContentScriptRegistrations(settings) {
   });
   registrations.push({
     id: 'roimpr-mutual-friends', matches: ROBLOX_USER_FRIEND_PAGES, js: ['mutual-friends.js'],
+    runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+  });
+  registrations.push({
+    id: 'roimpr-pending-robux', matches: ROBLOX_ALL_PAGES, js: ['pending-robux.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
 
@@ -2943,6 +2951,92 @@ async function fetchUserBanStatus(message) {
   };
 }
 
+async function loadPendingRobux() {
+  const account = await fetchAuthenticatedTransactionUser();
+  if (!account.ok) {
+    return {
+      ok: false,
+      status: account.status,
+      message: account.status === 401
+        ? 'Sign in to Roblox to view pending Robux.'
+        : account.message || 'Could not identify the signed-in Roblox account.'
+    };
+  }
+
+  let cachedRecord = null;
+  try {
+    const stored = await chrome.storage.local.get(PENDING_ROBUX_CACHE_KEY);
+    const candidate = stored[PENDING_ROBUX_CACHE_KEY];
+    if (
+      candidate?.userId === account.userId &&
+      Number.isSafeInteger(candidate.value) &&
+      candidate.value >= 0 &&
+      Number.isFinite(candidate.updatedAt)
+    ) cachedRecord = candidate;
+  } catch {}
+
+  const now = Date.now();
+  if (cachedRecord && now - cachedRecord.updatedAt < PENDING_ROBUX_CACHE_TTL_MS) {
+    return {
+      ok: true,
+      status: 200,
+      payload: { value: cachedRecord.value, cached: true, updatedAt: cachedRecord.updatedAt }
+    };
+  }
+
+  const url = new URL(
+    `/v2/users/${encodeURIComponent(account.userId)}/transaction-totals`,
+    ECONOMY_ORIGIN
+  );
+  url.searchParams.set('timeFrame', 'Year');
+  url.searchParams.set('transactionType', 'summary');
+  const result = await pacedFetch(url, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
+
+  const rawValue = result.payload?.pendingRobuxTotal;
+  const value = Number(rawValue);
+  if (!result.ok || rawValue === null || rawValue === undefined || rawValue === '' ||
+      !Number.isSafeInteger(value) || value < 0) {
+    if (cachedRecord) {
+      return {
+        ok: true,
+        status: 200,
+        payload: { value: cachedRecord.value, cached: true, stale: true, updatedAt: cachedRecord.updatedAt }
+      };
+    }
+    return {
+      ok: false,
+      status: result.status || 0,
+      message: result.message || 'Could not load pending Robux.'
+    };
+  }
+
+  const record = { userId: account.userId, value, updatedAt: Date.now() };
+  try {
+    await chrome.storage.local.set({ [PENDING_ROBUX_CACHE_KEY]: record });
+  } catch {
+    // The current value remains usable even if local caching fails.
+  }
+  return {
+    ok: true,
+    status: 200,
+    payload: { value, cached: false, updatedAt: record.updatedAt }
+  };
+}
+
+function fetchPendingRobux() {
+  if (!pendingRobuxRequestPromise) {
+    pendingRobuxRequestPromise = loadPendingRobux().finally(() => {
+      pendingRobuxRequestPromise = null;
+    });
+  }
+  return pendingRobuxRequestPromise;
+}
+
 async function fetchTransactionPage(message) {
   const cursor = message.cursor == null ? '' : String(message.cursor);
   if (cursor.length > 8192 || typeof message.url !== 'string' || message.url.length > 8192) {
@@ -3460,6 +3554,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_VOICE_STATUS_GET', (message) => fetchVoiceChatStatus(message.force === true)],
   ['ROIMPR_TRANSACTION_PAGE', (message) => fetchTransactionPage(message)],
   ['ROIMPR_TRANSACTION_USER', () => fetchAuthenticatedTransactionUser()],
+  ['ROIMPR_PENDING_ROBUX_GET', () => fetchPendingRobux()],
   ['ROIMPR_GAME_SERVERS', (message) => fetchGameServers(message)],
   ['ROIMPR_GAME_SERVER_FRIEND_NAMES', (message) => fetchGameServerFriendNames(message)],
   ['ROIMPR_BADGES_PAGE', (message) => fetchBadgesPage(message)],
