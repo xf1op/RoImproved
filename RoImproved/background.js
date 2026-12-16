@@ -3687,10 +3687,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const files = [];
         if (settings.privacyControlsEnabled || settings.chatSettingsEnabled || settings.adsPreferencesEnabled) files.push('nav-controls.js');
         if (settings.voiceChatStatusEnabled) files.push('voice-chat-status.js');
-        if (!files.length) return { ok: true, skipped: true };
-        return chrome.scripting.executeScript({
-          target: { tabId: sender.tab.id, frameIds: [0] }, files, world: 'ISOLATED'
-        }).then(() => ({ ok: true }));
+        const target = { tabId: sender.tab.id, frameIds: [0] };
+        const installVoiceObserver = settings.voiceChatStatusEnabled
+          ? chrome.scripting.executeScript({
+              target, files: ['voice-chat-watch-main.js'], world: 'MAIN'
+            })
+          : Promise.resolve();
+        return installVoiceObserver.then(() => {
+          if (!files.length) return { ok: true, skipped: true };
+          return chrome.scripting.executeScript({
+            target, files, world: 'ISOLATED'
+          }).then(() => ({ ok: true }));
+        });
       })
       .then(sendResponse)
       .catch(() => sendResponse({ ok: false, status: 0, message: 'Could not initialize navigation controls.' }));
