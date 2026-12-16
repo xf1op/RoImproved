@@ -274,3 +274,105 @@ clearThumbnailApiKeyButton?.addEventListener('click', async () => {
 
 testThumbnailApiKeyButton?.addEventListener('click', runThumbnailTest);
 refreshThumbnailKeyStatus();
+
+
+const PENDING_ROBUX_GROUP_IDS_KEY = 'roimprPendingRobuxGroupIds';
+const pendingRobuxGroupList = document.getElementById('pendingRobuxGroupList');
+const addPendingRobuxGroupButton = document.getElementById('addPendingRobuxGroup');
+let pendingRobuxGroupDraft = [];
+let pendingRobuxGroupWrite = Promise.resolve();
+
+function renderPendingRobuxGroupInputs() {
+  if (!pendingRobuxGroupList) return;
+  pendingRobuxGroupList.replaceChildren();
+
+  pendingRobuxGroupDraft.forEach((value, index) => {
+    const row = document.createElement('div');
+    row.className = 'pending-robux-group-row';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.maxLength = 20;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.placeholder = 'Group ID';
+    input.setAttribute('aria-label', 'Roblox group ID');
+    input.value = value;
+    input.addEventListener('change', () => {
+      pendingRobuxGroupDraft[index] = input.value.trim();
+      savePendingRobuxGroupIds();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') input.blur();
+    });
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.title = 'Remove group ID';
+    remove.setAttribute('aria-label', 'Remove group ID');
+    remove.addEventListener('click', () => {
+      pendingRobuxGroupDraft.splice(index, 1);
+      renderPendingRobuxGroupInputs();
+      savePendingRobuxGroupIds();
+    });
+
+    row.append(input, remove);
+    pendingRobuxGroupList.append(row);
+  });
+}
+
+function savePendingRobuxGroupIds() {
+  const ids = [];
+  for (const rawValue of pendingRobuxGroupDraft) {
+    const value = String(rawValue || '').trim();
+    if (!value) continue;
+    if (!/^\d{1,20}$/.test(value)) {
+      setStatus('Group IDs must contain numbers only.');
+      return;
+    }
+    if (!ids.includes(value)) ids.push(value);
+  }
+
+  if (ids.length > 20) {
+    setStatus('Maximum 20 group IDs.');
+    return;
+  }
+
+  pendingRobuxGroupWrite = pendingRobuxGroupWrite.catch(() => {}).then(() =>
+    chrome.storage.local.set({ [PENDING_ROBUX_GROUP_IDS_KEY]: ids })
+  );
+  pendingRobuxGroupWrite.then(() => {
+    setStatus('Group IDs saved. Refresh open Roblox tabs to update the total.');
+  }).catch(() => {
+    setStatus('Could not save group IDs.');
+  });
+}
+
+async function loadPendingRobuxGroupIds() {
+  try {
+    const stored = await chrome.storage.local.get(PENDING_ROBUX_GROUP_IDS_KEY);
+    const values = stored[PENDING_ROBUX_GROUP_IDS_KEY];
+    pendingRobuxGroupDraft = Array.isArray(values)
+      ? [...new Set(values.map((value) => String(value || '').trim())
+          .filter((value) => /^\d{1,20}$/.test(value)))]
+          .slice(0, 20)
+      : [];
+    renderPendingRobuxGroupInputs();
+  } catch {
+    setStatus('Could not load saved group IDs.');
+  }
+}
+
+addPendingRobuxGroupButton?.addEventListener('click', () => {
+  if (pendingRobuxGroupDraft.length >= 20) {
+    setStatus('Maximum 20 group IDs.');
+    return;
+  }
+  pendingRobuxGroupDraft.push('');
+  renderPendingRobuxGroupInputs();
+  pendingRobuxGroupList?.lastElementChild?.querySelector('input')?.focus();
+});
+
+loadPendingRobuxGroupIds();
