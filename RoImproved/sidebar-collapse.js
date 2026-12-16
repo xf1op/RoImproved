@@ -2,22 +2,22 @@
 
 (() => {
   const STORAGE_DEFAULTS = {
-    sidebarEnabled: false,
-    sidebarCollapsed: false,
-    sidebarButtonsEnabled: true,
-    sidebarButtonProfileCard: true,
-    sidebarButtonHome: true,
-    sidebarButtonProfile: true,
-    sidebarButtonRobloxPlus: true,
-    sidebarButtonMessages: true,
-    sidebarButtonFriends: true,
-    sidebarButtonAvatar: true,
-    sidebarButtonInventory: true,
-    sidebarButtonTrade: true,
-    sidebarButtonCommunities: true,
-    sidebarButtonNewsroom: true,
-    sidebarButtonOfficialStore: true,
-    sidebarButtonGiftCards: true,
+    sidebarEnabled: true,
+    sidebarCollapsed: true,
+    sidebarButtonsEnabled: false,
+    sidebarButtonProfileCard: false,
+    sidebarButtonHome: false,
+    sidebarButtonProfile: false,
+    sidebarButtonRobloxPlus: false,
+    sidebarButtonMessages: false,
+    sidebarButtonFriends: false,
+    sidebarButtonAvatar: false,
+    sidebarButtonInventory: false,
+    sidebarButtonTrade: false,
+    sidebarButtonCommunities: false,
+    sidebarButtonNewsroom: false,
+    sidebarButtonOfficialStore: false,
+    sidebarButtonGiftCards: false,
   };
   const ENABLED_ATTRIBUTE = 'data-roimpr-sidebar-enabled';
   const ROOT_ATTRIBUTE = 'data-roimpr-sidebar-state';
@@ -48,7 +48,7 @@
 
   let enabled = false;
   let collapsed = false;
-  let sidebarButtonsEnabled = true;
+  let sidebarButtonsEnabled = false;
   let buttonSettings = { ...STORAGE_DEFAULTS };
   let toggleButton = null;
   let observer = null;
