@@ -2950,7 +2950,7 @@ async function fetchUserBanStatus(message) {
 }
 
 async function loadPendingRobux(userId) {
-  if (!/^\\d{1,20}$/.test(String(userId || ''))) {
+  if (!/^\d{1,20}$/.test(String(userId || ''))) {
     return { ok: false, status: 400, message: 'Invalid Roblox account.' };
   }
 
