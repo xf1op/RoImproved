@@ -91,7 +91,7 @@
   }
 
   function formatRobux(value) {
-    return 'Total: ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + 'R
+    return 'Total: ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + 'R$';
   }
 
   function showResult(result) {
@@ -110,80 +110,6 @@
       row.title = notes.length
         ? notes.join(' ')
         : 'Combined personal pending balance and ' + (payload.groupCount || 0) + ' group balance(s).';
-      return;
-    }
-    row.textContent = result?.status === 401 ? 'Total: Sign in required' : 'Total: Unavailable';
-    row.title = result?.message || 'Could not load pending Robux.';
-  }
-
-  function loadPendingRobux(menu) {
-    const row = ensureRow(menu);
-    if (requestResult) {
-      showResult(requestResult);
-      return;
-    }
-
-    if (requestPromise) {
-      row.textContent = 'Total: Loading…';
-      row.title = '';
-      return;
-    }
-
-    row.textContent = 'Total: Loading…';
-    row.title = '';
-
-    try {
-      requestPromise = Promise.resolve(chrome.runtime.sendMessage({
-        type: 'ROIMPR_PENDING_ROBUX_GET'
-      })).then((result) => {
-        requestResult = result || {
-          ok: false,
-          message: 'Could not load pending Robux.'
-        };
-        showResult(requestResult);
-        return requestResult;
-      }).catch(() => {
-        requestResult = {
-          ok: false,
-          message: 'Could not connect to RoImproved.'
-        };
-        showResult(requestResult);
-        return requestResult;
-      }).finally(() => {
-        requestPromise = null;
-      });
-    } catch {
-      requestResult = {
-        ok: false,
-        message: 'Could not connect to RoImproved.'
-      };
-      showResult(requestResult);
-    }
-  }
-
-  function onDocumentClick(event) {
-    if (!isRobuxTrigger(event)) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const menu = findOpenRobuxMenu();
-      if (menu) loadPendingRobux(menu);
-    }));
-  }
-
-  document.addEventListener('click', onDocumentClick, true);
-})();
-;
-  }
-
-  function showResult(result) {
-    const menu = findOpenRobuxMenu();
-    if (!menu) return;
-    const row = ensureRow(menu);
-    const payload = result?.payload;
-    if (result?.ok && Number.isSafeInteger(payload?.value) && payload.value >= 0) {
-      row.textContent = formatRobux(payload.value);
-      row.title = payload.stale
-        ? 'Last saved value; Roblox could not refresh it.'
-        : payload.cached ? 'Saved value' : 'Updated just now';
       return;
     }
     row.textContent = result?.status === 401 ? 'Total: Sign in required' : 'Total: Unavailable';
