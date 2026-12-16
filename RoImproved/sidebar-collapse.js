@@ -96,10 +96,7 @@
       const label = String(item.textContent || '').replace(/\s+/g, ' ').trim();
       if (!label) continue;
       if (!item.hasAttribute('aria-label')) item.setAttribute('aria-label', label);
-      if (enabled && collapsed && !item.hasAttribute('title')) {
-        item.setAttribute('title', label);
-        item.dataset.roimprTooltip = 'true';
-      } else if ((!enabled || !collapsed) && item.dataset.roimprTooltip === 'true') {
+      if (item.dataset.roimprTooltip === 'true') {
         item.removeAttribute('title');
         delete item.dataset.roimprTooltip;
       }
@@ -110,7 +107,6 @@
     if (toggleButton) {
       toggleButton.dataset.collapsed = String(collapsed);
       toggleButton.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-      toggleButton.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     }
     updateNavigationLabels();
   }
@@ -559,7 +555,6 @@
     button.id = BUTTON_ID;
     button.type = 'button';
     button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-    button.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     button.innerHTML = '<span aria-hidden="true"></span>';
     button.addEventListener('click', () => setCollapsed(!collapsed, true));
     nav.appendChild(button);
