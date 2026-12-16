@@ -11,7 +11,7 @@ const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
 const ECONOMY_ORIGIN = 'https://economy.roblox.com';
 const PENDING_ROBUX_CACHE_KEY = 'roimprPendingRobuxCache';
 const PENDING_ROBUX_CACHE_TTL_MS = 5 * 60 * 1000;
-let pendingRobuxRequestPromise = null;
+const pendingRobuxRequestPromises = new Map();
 const FRIENDS_ORIGIN = 'https://friends.roblox.com';
 const PRESENCE_ORIGIN = 'https://presence.roblox.com';
 const GAMES_ORIGIN = 'https://games.roblox.com';
@@ -2951,16 +2951,9 @@ async function fetchUserBanStatus(message) {
   };
 }
 
-async function loadPendingRobux() {
-  const account = await fetchAuthenticatedTransactionUser();
-  if (!account.ok) {
-    return {
-      ok: false,
-      status: account.status,
-      message: account.status === 401
-        ? 'Sign in to Roblox to view pending Robux.'
-        : account.message || 'Could not identify the signed-in Roblox account.'
-    };
+async function loadPendingRobux(userId) {
+  if (!/^\\d{1,20}$/.test(String(userId || ''))) {
+    return { ok: false, status: 400, message: 'Invalid Roblox account.' };
   }
 
   let cachedRecord = null;
@@ -2968,7 +2961,7 @@ async function loadPendingRobux() {
     const stored = await chrome.storage.local.get(PENDING_ROBUX_CACHE_KEY);
     const candidate = stored[PENDING_ROBUX_CACHE_KEY];
     if (
-      candidate?.userId === account.userId &&
+      candidate?.userId === userId &&
       Number.isSafeInteger(candidate.value) &&
       candidate.value >= 0 &&
       Number.isFinite(candidate.updatedAt)
@@ -2985,7 +2978,7 @@ async function loadPendingRobux() {
   }
 
   const url = new URL(
-    `/v2/users/${encodeURIComponent(account.userId)}/transaction-totals`,
+    `/v2/users/${encodeURIComponent(userId)}/transaction-totals`,
     ECONOMY_ORIGIN
   );
   url.searchParams.set('timeFrame', 'Year');
@@ -3015,7 +3008,7 @@ async function loadPendingRobux() {
     };
   }
 
-  const record = { userId: account.userId, value, updatedAt: Date.now() };
+  const record = { userId, value, updatedAt: Date.now() };
   try {
     await chrome.storage.local.set({ [PENDING_ROBUX_CACHE_KEY]: record });
   } catch {
@@ -3029,12 +3022,33 @@ async function loadPendingRobux() {
 }
 
 function fetchPendingRobux() {
-  if (!pendingRobuxRequestPromise) {
-    pendingRobuxRequestPromise = loadPendingRobux().finally(() => {
-      pendingRobuxRequestPromise = null;
-    });
-  }
-  return pendingRobuxRequestPromise;
+  return fetchAuthenticatedTransactionUser().then((account) => {
+    if (!account.ok) {
+      return {
+        ok: false,
+        status: account.status,
+        message: account.status === 401
+          ? 'Sign in to Roblox to view pending Robux.'
+          : account.message || 'Could not identify the signed-in Roblox account.'
+      };
+    }
+
+    const userId = account.userId;
+    let request = pendingRobuxRequestPromises.get(userId);
+    if (!request) {
+      request = loadPendingRobux(userId).finally(() => {
+        if (pendingRobuxRequestPromises.get(userId) === request) {
+          pendingRobuxRequestPromises.delete(userId);
+        }
+      });
+      pendingRobuxRequestPromises.set(userId, request);
+    }
+    return request;
+  }).catch(() => ({
+    ok: false,
+    status: 0,
+    message: 'Could not load pending Robux.'
+  }));
 }
 
 async function fetchTransactionPage(message) {
