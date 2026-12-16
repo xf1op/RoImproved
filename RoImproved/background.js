@@ -9,8 +9,6 @@ const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
 const ECONOMY_ORIGIN = 'https://economy.roblox.com';
-const PENDING_ROBUX_CACHE_KEY = 'roimprPendingRobuxCache';
-const PENDING_ROBUX_CACHE_TTL_MS = 5 * 60 * 1000;
 const pendingRobuxRequestPromises = new Map();
 const FRIENDS_ORIGIN = 'https://friends.roblox.com';
 const PRESENCE_ORIGIN = 'https://presence.roblox.com';
@@ -2952,29 +2950,8 @@ async function fetchUserBanStatus(message) {
 }
 
 async function loadPendingRobux(userId) {
-  if (!/^\d{1,20}$/.test(String(userId || ''))) {
+  if (!/^\\d{1,20}$/.test(String(userId || ''))) {
     return { ok: false, status: 400, message: 'Invalid Roblox account.' };
-  }
-
-  let cachedRecord = null;
-  try {
-    const stored = await chrome.storage.local.get(PENDING_ROBUX_CACHE_KEY);
-    const candidate = stored[PENDING_ROBUX_CACHE_KEY];
-    if (
-      candidate?.userId === userId &&
-      Number.isSafeInteger(candidate.value) &&
-      candidate.value >= 0 &&
-      Number.isFinite(candidate.updatedAt)
-    ) cachedRecord = candidate;
-  } catch {}
-
-  const now = Date.now();
-  if (cachedRecord && now - cachedRecord.updatedAt < PENDING_ROBUX_CACHE_TTL_MS) {
-    return {
-      ok: true,
-      status: 200,
-      payload: { value: cachedRecord.value, cached: true, updatedAt: cachedRecord.updatedAt }
-    };
   }
 
   const url = new URL(
@@ -2994,13 +2971,6 @@ async function loadPendingRobux(userId) {
   const value = Number(rawValue);
   if (!result.ok || rawValue === null || rawValue === undefined || rawValue === '' ||
       !Number.isSafeInteger(value) || value < 0) {
-    if (cachedRecord) {
-      return {
-        ok: true,
-        status: 200,
-        payload: { value: cachedRecord.value, cached: true, stale: true, updatedAt: cachedRecord.updatedAt }
-      };
-    }
     return {
       ok: false,
       status: result.status || 0,
@@ -3008,16 +2978,10 @@ async function loadPendingRobux(userId) {
     };
   }
 
-  const record = { userId, value, updatedAt: Date.now() };
-  try {
-    await chrome.storage.local.set({ [PENDING_ROBUX_CACHE_KEY]: record });
-  } catch {
-    // The current value remains usable even if local caching fails.
-  }
   return {
     ok: true,
     status: 200,
-    payload: { value, cached: false, updatedAt: record.updatedAt }
+    payload: { value, cached: false, updatedAt: Date.now() }
   };
 }
 
