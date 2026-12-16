@@ -40,13 +40,13 @@
   }
 
   const ROUTE_SETTINGS_DEFAULTS = {
-    accessoryLimitEnabled: true,
+    accessoryLimitEnabled: false,
     voiceChatStatusEnabled: false,
     privacyControlsEnabled: false,
     chatSettingsEnabled: false,
     adsPreferencesEnabled: false,
     profileOutfitsEnabled: false,
-    favoritePlacesEnabled: true
+    favoritePlacesEnabled: false
   };
 
   chrome.storage.local.get(ROUTE_SETTINGS_DEFAULTS)
