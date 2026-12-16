@@ -15,7 +15,6 @@
   let item = null;
   let trigger = null;
   let menu = null;
-  let hoverTimer = 0;
   let countdownTimer = 0;
   let pinned = false;
   let inFlight = null;
@@ -273,8 +272,6 @@
     if (menu) menu.hidden = true;
     trigger?.setAttribute('aria-expanded', 'false');
     pinned = false;
-    if (hoverTimer) clearTimeout(hoverTimer);
-    hoverTimer = 0;
     if (cachedPayload) updateCountdown(cachedPayload);
     detachCloseListeners();
   }
@@ -305,19 +302,6 @@
     trigger.removeAttribute('title');
     trigger.innerHTML = '<svg class="RoImpr-voicechat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg>';
 
-    trigger.addEventListener('mouseenter', () => {
-      if (pinned || !menu?.hidden) return;
-      if (hoverTimer) clearTimeout(hoverTimer);
-      hoverTimer = window.setTimeout(() => {
-        hoverTimer = 0;
-        if (item?.matches(':hover') && !pinned) openMenu(false);
-      }, 250);
-    });
-    item.addEventListener('mouseleave', () => {
-      if (hoverTimer) clearTimeout(hoverTimer);
-      hoverTimer = 0;
-      if (!pinned) closeMenu();
-    });
     trigger.addEventListener('click', () => {
       if (menu.hidden) openMenu(true);
       else if (pinned) closeMenu();
@@ -438,9 +422,8 @@
     attachFrame = 0;
     started = false;
     closeMenu();
-    if (hoverTimer) clearTimeout(hoverTimer);
     if (countdownTimer) clearTimeout(countdownTimer);
-    hoverTimer = countdownTimer = 0;
+    countdownTimer = 0;
     item?.remove();
     item = trigger = menu = null;
     document.getElementById(STYLE_ID)?.remove();
