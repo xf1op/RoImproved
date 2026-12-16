@@ -23,7 +23,7 @@ const DEFAULTS = Object.freeze({
   accessoryLimitEnabled: false,
   avatarDeferredApplyEnabled: false,
   removeShimmerEnabled: false,
-  sidebarEnabled: true,
+  sidebarEnabled: false,
   sidebarCollapsed: true,
   sidebarButtonsEnabled: false,
   sidebarButtonHome: false,
@@ -37,7 +37,7 @@ const DEFAULTS = Object.freeze({
   sidebarButtonCommunities: false,
   sidebarButtonNewsroom: false,
   sidebarButtonOfficialStore: false,
-  sidebarButtonGiftCards: false
+  sidebarButtonGiftCards: false,
   sidebarButtonProfileCard: false,
   sidebarButtonPlusPromo: false
 });
