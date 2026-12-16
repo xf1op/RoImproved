@@ -145,13 +145,10 @@
     const presenceType = Number(user.userPresenceType);
     if (presenceType === 2) {
       presenceIcon.className = 'game icon-game';
-      presenceIcon.title = user.lastLocation || 'In Game';
     } else if (presenceType === 3) {
       presenceIcon.className = 'studio icon-studio';
-      presenceIcon.title = 'In Studio';
     } else if (presenceType === 1 || presenceType === 4) {
       presenceIcon.className = 'online icon-online';
-      presenceIcon.title = 'Online';
     }
     const avatarStatus = document.createElement('div');
     avatarStatus.className = 'avatar-status';
@@ -236,14 +233,7 @@
     heading.className = 'RoImpr-mutual-heading';
     heading.textContent = 'Mutuals (0)';
 
-    const tooltip = document.createElement('span');
-    tooltip.className = 'tooltip-container';
-    tooltip.setAttribute('aria-hidden', 'true');
-    const tooltipIcon = document.createElement('span');
-    tooltipIcon.className = 'icon-moreinfo';
-    tooltip.appendChild(tooltipIcon);
-
-    subtitle.append(heading, tooltip);
+    subtitle.appendChild(heading);
     header.appendChild(subtitle);
     headerRoot.appendChild(header);
 
