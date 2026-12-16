@@ -9,6 +9,7 @@ const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
 const ECONOMY_ORIGIN = 'https://economy.roblox.com';
+const PENDING_ROBUX_GROUP_IDS_KEY = 'roimprPendingRobuxGroupIds';
 const pendingRobuxRequestPromises = new Map();
 const FRIENDS_ORIGIN = 'https://friends.roblox.com';
 const PRESENCE_ORIGIN = 'https://presence.roblox.com';
@@ -2954,34 +2955,123 @@ async function loadPendingRobux(userId) {
     return { ok: false, status: 400, message: 'Invalid Roblox account.' };
   }
 
-  const url = new URL(
-    `/v2/users/${encodeURIComponent(userId)}/transaction-totals`,
+  let configuredGroupIds = [];
+  try {
+    const stored = await chrome.storage.local.get(PENDING_ROBUX_GROUP_IDS_KEY);
+    const values = stored[PENDING_ROBUX_GROUP_IDS_KEY];
+    if (Array.isArray(values)) {
+      configuredGroupIds = [...new Set(values
+        .map((value) => String(value || '').trim())
+        .filter((value) => /^\d{1,20}$/.test(value)))]
+        .slice(0, 20);
+    }
+  } catch {}
+
+  const userUrl = new URL(
+    '/v2/users/' + encodeURIComponent(userId) + '/transaction-totals',
     ECONOMY_ORIGIN
   );
-  url.searchParams.set('timeFrame', 'Year');
-  url.searchParams.set('transactionType', 'summary');
-  const result = await pacedFetch(url, {
-    method: 'GET',
-    credentials: 'include',
-    cache: 'no-store',
-    headers: { Accept: 'application/json' }
-  }, null);
+  userUrl.searchParams.set('timeFrame', 'Year');
+  userUrl.searchParams.set('transactionType', 'summary');
+  let userResult;
+  try {
+    userResult = await pacedFetch(userUrl, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, null);
+  } catch {
+    userResult = { ok: false, status: 0, message: 'Could not load personal pending Robux.' };
+  }
 
-  const rawValue = result.payload?.pendingRobuxTotal;
-  const value = Number(rawValue);
-  if (!result.ok || rawValue === null || rawValue === undefined || rawValue === '' ||
-      !Number.isSafeInteger(value) || value < 0) {
+  let total = 0;
+  let hasValue = false;
+  let accountUnavailable = false;
+  const unavailableGroupIds = [];
+
+  const rawUserValue = userResult?.payload?.pendingRobuxTotal;
+  const userValue = Number(rawUserValue);
+  if (
+    userResult?.ok &&
+    rawUserValue !== null &&
+    rawUserValue !== undefined &&
+    rawUserValue !== '' &&
+    Number.isSafeInteger(userValue) &&
+    userValue >= 0
+  ) {
+    total += userValue;
+    hasValue = true;
+  } else {
+    accountUnavailable = true;
+  }
+
+  if (userResult?.retryAfterMs > 0) {
+    unavailableGroupIds.push(...configuredGroupIds);
+  } else {
+    for (let index = 0; index < configuredGroupIds.length; index += 1) {
+      const groupId = configuredGroupIds[index];
+      const groupUrl = new URL(
+        '/v1/groups/' + encodeURIComponent(groupId) + '/revenue/summary/Year',
+        ECONOMY_ORIGIN
+      );
+      let result;
+      try {
+        result = await pacedFetch(groupUrl, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        }, null);
+      } catch {
+        result = { ok: false, status: 0 };
+      }
+
+      const rawGroupValue = result?.payload?.pendingRobux;
+      const groupValue = rawGroupValue === null || rawGroupValue === undefined
+        ? 0
+        : Number(rawGroupValue);
+      if (
+        result?.ok &&
+        result.payload &&
+        typeof result.payload === 'object' &&
+        Number.isSafeInteger(groupValue) &&
+        groupValue >= 0
+      ) {
+        total += groupValue;
+        hasValue = true;
+      } else {
+        unavailableGroupIds.push(groupId);
+      }
+
+      if (result?.retryAfterMs > 0) {
+        unavailableGroupIds.push(...configuredGroupIds.slice(index + 1));
+        break;
+      }
+    }
+  }
+
+  if (!hasValue) {
     return {
       ok: false,
-      status: result.status || 0,
-      message: result.message || 'Could not load pending Robux.'
+      status: accountUnavailable ? userResult?.status || 0 : 0,
+      message: accountUnavailable && userResult?.status === 401
+        ? 'Sign in to Roblox to view pending Robux.'
+        : 'No pending balances could be loaded. Check group access and try again.'
     };
   }
 
   return {
     ok: true,
     status: 200,
-    payload: { value, cached: false, updatedAt: Date.now() }
+    payload: {
+      value: total,
+      cached: false,
+      updatedAt: Date.now(),
+      accountUnavailable,
+      unavailableGroupIds,
+      groupCount: configuredGroupIds.length
+    }
   };
 }
 
