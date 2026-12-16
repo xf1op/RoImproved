@@ -7,7 +7,7 @@
   window[KEY] = true;
   // Registered only while the voice-status feature is enabled. Observe existing
   // Roblox requests passively; never create a polling request here.
-  function isVoiceSettingsRequest(input) {
+  function isRobloxApiRequest(input) {
     try {
       const raw = typeof input === 'string'
         ? input
@@ -16,7 +16,8 @@
           : input?.url;
       if (typeof raw !== 'string') return false;
       const url = new URL(raw, location.href);
-      return url.origin === 'https://voice.roblox.com' && url.pathname === '/v1/settings';
+      return url.protocol === 'https:' &&
+        (url.hostname === 'roblox.com' || url.hostname.endsWith('.roblox.com'));
     } catch {
       return false;
     }
@@ -44,7 +45,7 @@
   if (typeof window.fetch === 'function' && !window.fetch.__roimprVoiceObserved) {
     const originalFetch = window.fetch;
     const observedFetch = function (...args) {
-      const watch = isVoiceSettingsRequest(args[0]);
+      const watch = isRobloxApiRequest(args[0]);
       const result = Reflect.apply(originalFetch, this, args);
       if (watch && result && typeof result.then === 'function') {
         result.then((response) => {
@@ -63,7 +64,7 @@
     const originalSend = XMLHttpRequest.prototype.send;
 
     const observedOpen = function (method, url, ...rest) {
-      this.__roimprVoiceSettingsRequest = isVoiceSettingsRequest(String(url));
+      this.__roimprVoiceSettingsRequest = isRobloxApiRequest(String(url));
       return Reflect.apply(originalOpen, this, [method, url, ...rest]);
     };
     Object.defineProperty(observedOpen, '__roimprVoiceObserved', { value: true });
