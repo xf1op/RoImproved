@@ -6,7 +6,8 @@
   window[KEY] = true;
 
   const ROW_ID = 'RoImpr-pending-robux-row';
-    let requestPromise = null;
+  let requestPromise = null;
+  let requestResult = null;
 
   function isInsideRobuxPopover(path) {
     return path.some((node) =>
@@ -111,30 +112,46 @@
 
   function loadPendingRobux(menu) {
     const row = ensureRow(menu);
-    row.textContent = 'Pending: Loading…';
-    row.title = '';
-
-    if (requestPromise) {
-      requestPromise.then(showResult);
+    if (requestResult) {
+      showResult(requestResult);
       return;
     }
+
+    if (requestPromise) {
+      row.textContent = 'Pending: Loading…';
+      row.title = '';
+      return;
+    }
+
+    row.textContent = 'Pending: Loading…';
+    row.title = '';
 
     try {
       requestPromise = Promise.resolve(chrome.runtime.sendMessage({
         type: 'ROIMPR_PENDING_ROBUX_GET'
       })).then((result) => {
-        showResult(result);
-        return result;
+        requestResult = result || {
+          ok: false,
+          message: 'Could not load pending Robux.'
+        };
+        showResult(requestResult);
+        return requestResult;
       }).catch(() => {
-        showResult({ ok: false, message: 'Could not connect to RoImproved.' });
-        return null;
+        requestResult = {
+          ok: false,
+          message: 'Could not connect to RoImproved.'
+        };
+        showResult(requestResult);
+        return requestResult;
       }).finally(() => {
         requestPromise = null;
       });
     } catch {
-      requestPromise = null;
-      row.textContent = 'Pending: Unavailable';
-      row.title = 'Could not connect to RoImproved.';
+      requestResult = {
+        ok: false,
+        message: 'Could not connect to RoImproved.'
+      };
+      showResult(requestResult);
     }
   }
 
