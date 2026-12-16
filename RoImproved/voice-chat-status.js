@@ -10,15 +10,12 @@
   const STYLE_ID = 'RoImpr-voicechat-style';
   const PRIVACY_ITEM_ID = 'RoImpr-privacy-nav-item';
   const CACHE_MS = 60000;
-  const STATUS_POLL_MS = 5000;
-  const STATUS_RETRY_MS = 15000;
   const OBSERVED_EVENT = 'roimpr:voice-settings-response';
 
   let item = null;
   let trigger = null;
   let menu = null;
   let countdownTimer = 0;
-  let statusPollTimer = 0;
   let pinned = false;
   let inFlight = null;
   let cachedPayload = null;
@@ -229,32 +226,6 @@
     return inFlight;
   }
 
-  function scheduleStatusPoll(delay = STATUS_POLL_MS) {
-    if (statusPollTimer) clearTimeout(statusPollTimer);
-    statusPollTimer = 0;
-    if (!featureEnabled || document.visibilityState === 'hidden') return;
-
-    statusPollTimer = window.setTimeout(async () => {
-      statusPollTimer = 0;
-      if (!featureEnabled || document.visibilityState === 'hidden') return;
-      const result = await loadStatus(true);
-      scheduleStatusPoll(result?.ok ? STATUS_POLL_MS : STATUS_RETRY_MS);
-    }, delay);
-  }
-
-  function handleVisibilityChange() {
-    if (document.visibilityState === 'hidden') {
-      if (statusPollTimer) clearTimeout(statusPollTimer);
-      statusPollTimer = 0;
-      return;
-    }
-    scheduleStatusPoll(0);
-  }
-
-  function handleWindowFocus() {
-    if (document.visibilityState !== 'hidden') scheduleStatusPoll(0);
-  }
-
   function acceptObservedPayload(raw) {
     if (!featureEnabled) return;
     let payload;
@@ -264,7 +235,6 @@
     cachedAt = Date.now();
     lastObservedAt = cachedAt;
     render(cachedPayload);
-    scheduleStatusPoll(STATUS_POLL_MS);
   }
 
   function handleDocumentClick(event) {
@@ -401,7 +371,7 @@
       installStyles();
       createItem();
       if (cachedPayload) render(cachedPayload);
-      else loadStatus(false);
+      else loadStatus(true);
     }
     if (item.parentElement !== document.body) (document.body || document.documentElement).appendChild(item);
     const list = findList();
@@ -424,9 +394,6 @@
     observeNav();
     attach();
     window.addEventListener(OBSERVED_EVENT, observedHandler);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleWindowFocus);
-    scheduleStatusPoll(STATUS_POLL_MS);
     window.addEventListener('roimpr:route-change', routeHandler);
     window.addEventListener('pageshow', routeHandler);
     window.addEventListener('hashchange', routeHandler);
@@ -450,14 +417,10 @@
       window.removeEventListener('hashchange', routeHandler);
       window.removeEventListener('resize', routeHandler);
       window.removeEventListener(OBSERVED_EVENT, observedHandler);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleWindowFocus);
     }
     if (attachFrame) cancelAnimationFrame(attachFrame);
     attachFrame = 0;
     started = false;
-    if (statusPollTimer) clearTimeout(statusPollTimer);
-    statusPollTimer = 0;
     closeMenu();
     if (countdownTimer) clearTimeout(countdownTimer);
     countdownTimer = 0;
