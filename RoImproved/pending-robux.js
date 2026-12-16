@@ -6,8 +6,7 @@
   window[KEY] = true;
 
   const ROW_ID = 'RoImpr-pending-robux-row';
-  const VALUE_SELECTOR = '[data-roimpr-pending-robux-value]';
-  let requestPromise = null;
+    let requestPromise = null;
 
   function isInsideRobuxPopover(path) {
     return path.some((node) =>
@@ -66,68 +65,54 @@
     let row = menu.querySelector('#' + ROW_ID);
     if (row) return row;
 
-    const separator = document.createElement('div');
-    separator.className = 'foundation-web-menu-separator [margin-inline:calc(var(--padding-small)*-1)] [margin-block:var(--padding-small)]';
-    separator.setAttribute('role', 'separator');
-
     row = document.createElement('div');
     row.id = ROW_ID;
-    row.className = 'foundation-web-menu-item flex content-default text-truncate-split width-full [box-sizing:border-box] items-center text-body-large min-height-1200 padding-x-[var(--size-350)] padding-y-medium gap-x-small radius-medium';
-    row.setAttribute('role', 'none');
-    row.setAttribute('aria-label', 'Pending Robux');
-    row.style.display = 'flex';
-    row.style.justifyContent = 'space-between';
-    row.style.gap = '16px';
+    row.className = 'RoImpr-pending-robux-row';
+    row.setAttribute('role', 'status');
+    row.setAttribute('aria-live', 'polite');
+    row.style.margin = '0';
+    row.style.padding = '4px 12px';
+    row.style.color = 'var(--color-content-muted, #8b8b8b)';
+    row.style.fontSize = '13px';
+    row.style.lineHeight = '18px';
+    row.style.fontWeight = '500';
+    row.style.fontVariantNumeric = 'tabular-nums';
+    row.style.whiteSpace = 'nowrap';
     row.style.cursor = 'default';
     row.style.userSelect = 'none';
+    row.textContent = 'Pending: Loading…';
 
-    const label = document.createElement('span');
-    label.className = 'foundation-web-menu-item-title min-width-0 text-no-wrap text-truncate-split content-emphasis';
-    label.textContent = 'Pending Robux';
-
-    const value = document.createElement('span');
-    value.className = 'foundation-web-menu-item-title content-emphasis';
-    value.setAttribute('data-roimpr-pending-robux-value', '');
-    value.setAttribute('role', 'status');
-    value.setAttribute('aria-live', 'polite');
-    value.style.fontVariantNumeric = 'tabular-nums';
-    value.style.whiteSpace = 'nowrap';
-    value.textContent = 'Loading…';
-
-    row.append(label, value);
     const groups = [...menu.children].filter((child) => child.getAttribute('role') === 'group');
     const lastGroup = groups[groups.length - 1];
-    if (lastGroup) lastGroup.after(separator, row);
-    else menu.append(separator, row);
+    if (lastGroup) lastGroup.append(row);
+    else menu.append(row);
     return row;
   }
 
   function formatRobux(value) {
-    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + ' Robux';
+    return 'Pending: ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + 'R$';
   }
 
   function showResult(result) {
     const menu = findOpenRobuxMenu();
     if (!menu) return;
     const row = ensureRow(menu);
-    const value = row.querySelector(VALUE_SELECTOR);
     const payload = result?.payload;
     if (result?.ok && Number.isSafeInteger(payload?.value) && payload.value >= 0) {
-      value.textContent = formatRobux(payload.value);
-      value.title = payload.stale
+      row.textContent = formatRobux(payload.value);
+      row.title = payload.stale
         ? 'Last saved value; Roblox could not refresh it.'
         : payload.cached ? 'Saved value' : 'Updated just now';
       return;
     }
-    value.textContent = result?.status === 401 ? 'Sign in required' : 'Unavailable';
-    value.title = result?.message || 'Could not load pending Robux.';
+    row.textContent = result?.status === 401 ? 'Pending: Sign in required' : 'Pending: Unavailable';
+    row.title = result?.message || 'Could not load pending Robux.';
   }
 
   function loadPendingRobux(menu) {
     const row = ensureRow(menu);
-    const value = row.querySelector(VALUE_SELECTOR);
-    value.textContent = 'Loading…';
-    value.title = '';
+    row.textContent = 'Pending: Loading…';
+    row.title = '';
 
     if (requestPromise) {
       requestPromise.then(showResult);
@@ -148,8 +133,8 @@
       });
     } catch {
       requestPromise = null;
-      value.textContent = 'Unavailable';
-      value.title = 'Could not connect to RoImproved.';
+      row.textContent = 'Pending: Unavailable';
+      row.title = 'Could not connect to RoImproved.';
     }
   }
 
