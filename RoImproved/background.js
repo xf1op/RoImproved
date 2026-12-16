@@ -46,7 +46,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   accessoryLimitEnabled: false,
   avatarDeferredApplyEnabled: false,
   removeShimmerEnabled: false,
-  sidebarEnabled: true,
+  sidebarEnabled: false,
   sidebarCollapsed: true,
   sidebarButtonsEnabled: false,
   sidebarButtonProfileCard: false,
