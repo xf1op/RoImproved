@@ -34,6 +34,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   betterServerListEnabled: true,
   quickSaleToggleEnabled: true,
   profileOutfitsEnabled: false,
+  mutualFriendsEnabled: true,
+  pendingRobuxEnabled: true,
   transactionCounterEnabled: false,
   gameQuickJoinEnabled: true,
   gameServerListsEnabled: false,
@@ -110,7 +112,7 @@ const contentSettingKeys = new Set([
   'betterServerListEnabled', 'quickSaleToggleEnabled',
   'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
-  'transactionCounterEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
+  'transactionCounterEnabled', 'mutualFriendsEnabled', 'pendingRobuxEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
   'privacyControlsEnabled', 'voiceChatStatusEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'accessoryLimitEnabled', 'avatarDeferredApplyEnabled', 'removeShimmerEnabled',
   'sidebarEnabled', 'sidebarCollapsed', 'sidebarButtonsEnabled'
 ]);
@@ -121,7 +123,7 @@ function buildContentScriptRegistrations(settings) {
   const registrations = [];
   const routeFeatureNeeded = Boolean(
     settings.cleanHomePage || settings.removeLinkParameters || settings.deletedUserSearchEnabled ||
-    settings.profileOutfitsEnabled || settings.transactionCounterEnabled ||
+    settings.profileOutfitsEnabled || settings.transactionCounterEnabled || settings.mutualFriendsEnabled ||
     settings.gameQuickJoinEnabled || settings.gameServerListsEnabled ||
     settings.privacyControlsEnabled || settings.voiceChatStatusEnabled || settings.chatSettingsEnabled || settings.adsPreferencesEnabled || settings.badgeSortingEnabled || settings.favoritePlacesEnabled ||
     settings.accessoryLimitEnabled
@@ -202,11 +204,11 @@ function buildContentScriptRegistrations(settings) {
     id: 'roimpr-catalog-dependencies', matches: ROBLOX_CATALOG_ITEM_PAGES, js: ['catalog-dependencies.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
-  registrations.push({
+  if (settings.mutualFriendsEnabled) registrations.push({
     id: 'roimpr-mutual-friends', matches: ROBLOX_USER_FRIEND_PAGES, js: ['mutual-friends.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
-  registrations.push({
+  if (settings.pendingRobuxEnabled) registrations.push({
     id: 'roimpr-pending-robux', matches: ROBLOX_ALL_PAGES, js: ['pending-robux.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
@@ -298,7 +300,7 @@ function routeFeatureFiles(href, settings) {
     return settings.profileOutfitsEnabled ? [{ file: 'outfits-gallery.js', world: 'ISOLATED' }] : [];
   }
   if (/^\/users\/\d+\/friends(?:\/|$)/.test(path)) {
-    return [{ file: 'mutual-friends.js', world: 'ISOLATED' }];
+    return settings.mutualFriendsEnabled ? [{ file: 'mutual-friends.js', world: 'ISOLATED' }] : [];
   }
   if (/^\/transactions(?:\/|$)/.test(path)) {
     return settings.transactionCounterEnabled ? [{ file: 'transaction-counter.js', world: 'ISOLATED' }] : [];
