@@ -310,7 +310,6 @@ function renderPendingRobuxGroupInputs() {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = '×';
-    remove.title = 'Remove group ID';
     remove.setAttribute('aria-label', 'Remove group ID');
     remove.addEventListener('click', () => {
       pendingRobuxGroupDraft.splice(index, 1);
