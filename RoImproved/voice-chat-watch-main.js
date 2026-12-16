@@ -5,15 +5,8 @@
   const EVENT = 'roimpr:voice-settings-response';
   if (window[KEY]) return;
   window[KEY] = true;
-  let enabled = false;
-
-  window.addEventListener('message', (event) => {
-    if (event.source !== window || event.origin !== location.origin ||
-        event.data?.__roImprVoiceChatSetting !== true ||
-        typeof event.data.enabled !== 'boolean') return;
-    enabled = event.data.enabled;
-  });
-
+  // Registered only while the voice-status feature is enabled. Observe existing
+  // Roblox requests passively; never create a polling request here.
   function isVoiceSettingsRequest(input) {
     try {
       const raw = typeof input === 'string'
@@ -51,7 +44,6 @@
   if (typeof window.fetch === 'function' && !window.fetch.__roimprVoiceObserved) {
     const originalFetch = window.fetch;
     const observedFetch = function (...args) {
-      if (!enabled) return Reflect.apply(originalFetch, this, args);
       const watch = isVoiceSettingsRequest(args[0]);
       const result = Reflect.apply(originalFetch, this, args);
       if (watch && result && typeof result.then === 'function') {
@@ -71,7 +63,7 @@
     const originalSend = XMLHttpRequest.prototype.send;
 
     const observedOpen = function (method, url, ...rest) {
-      this.__roimprVoiceSettingsRequest = enabled && isVoiceSettingsRequest(String(url));
+      this.__roimprVoiceSettingsRequest = isVoiceSettingsRequest(String(url));
       return Reflect.apply(originalOpen, this, [method, url, ...rest]);
     };
     Object.defineProperty(observedOpen, '__roimprVoiceObserved', { value: true });
