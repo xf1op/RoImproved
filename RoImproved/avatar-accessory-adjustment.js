@@ -637,7 +637,6 @@
       itemNodes.set(asset.id, button);
     }
     button._id = asset.id;
-    button.title = asset.name;
     button.setAttribute('aria-label', asset.name);
     button.setAttribute('aria-pressed', String(asset.id === selectedId));
     const image = button.firstElementChild;
