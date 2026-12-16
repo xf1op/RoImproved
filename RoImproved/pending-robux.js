@@ -43,7 +43,7 @@
         icon?.getAttribute('data-test'),
         icon?.getAttribute('aria-label')
       ].filter(Boolean).join(' ');
-      if (/\\brobux\\b/i.test(labels)) return true;
+      if (/\brobux\b/i.test(labels)) return true;
     }
     return false;
   }
@@ -53,7 +53,7 @@
       '[data-radix-popper-content-wrapper] [role="dialog"][aria-label]'
     );
     for (const dialog of dialogs) {
-      if (!/^Robux(?:\\s*:|\\b)/i.test(dialog.getAttribute('aria-label') || '')) continue;
+      if (!/^Robux(?:\s*:|\b)/i.test(dialog.getAttribute('aria-label') || '')) continue;
       const state = dialog.getAttribute('data-state');
       if (state && state !== 'open') continue;
       const menu = dialog.querySelector('.nav-foundation-menu[role="menu"],[role="menu"]');
