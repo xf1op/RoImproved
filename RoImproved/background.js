@@ -1536,21 +1536,29 @@ function safeCatalogImageUrl(value) {
   }
 }
 
+function isHeadMoodOutfitAsset(asset) {
+  const typeId = Number(asset?.assetTypeId);
+  const labels = `${asset?.assetType || ''} ${asset?.name || ''}`.toLowerCase();
+  return typeId === 78 || /moodanimation|face mood|head mood/.test(labels);
+}
+
 function isAnimationOutfitAsset(asset) {
+  if (isHeadMoodOutfitAsset(asset)) return false;
   const typeId = Number(asset?.assetTypeId);
   const type = String(asset?.assetType || '').toLowerCase();
-  return [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 78].includes(typeId) ||
+  return [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
     /animation/.test(type);
 }
 
 function isOutfitBundleCandidate(asset) {
+  if (isHeadMoodOutfitAsset(asset)) return false;
   const typeId = Number(asset?.assetTypeId);
   const type = String(asset?.assetType || '').toLowerCase();
   const name = String(asset?.name || '').toLowerCase();
   return isAnimationOutfitAsset(asset) ||
     [17, 25, 26, 27, 28, 29, 30, 31, 70, 71, 79].includes(typeId) ||
     /(head|body|torso|arm|leg|dynamic|shoe)/.test(type) ||
-    /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
+    /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
 }
 
 async function fetchOutfitAssetBundles(assets) {
@@ -1704,6 +1712,7 @@ async function fetchOutfitDetails(message) {
     const name = String(asset?.name ?? asset?.Name ?? 'Item').slice(0, 120);
     const assetType = String(rawType || '').slice(0, 80);
 
+    if (isHeadMoodOutfitAsset({ assetTypeId, assetType, name })) continue;
     assets.push({ id, name, assetType, assetTypeId });
   }
 
