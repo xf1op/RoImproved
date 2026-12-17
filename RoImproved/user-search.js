@@ -764,7 +764,7 @@
     const hash = String(location.hash || '').toLowerCase();
     if (hash.includes('followers')) return 'followers';
     if (hash.includes('friends')) return 'friends';
-    return '';
+    return 'friends';
   }
 
   function relationshipActionRequest(action, userId) {
