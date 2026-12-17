@@ -64,6 +64,74 @@
     }
   }
 
+  async function requestRelationshipAction(action, userId) {
+    const id = validId(userId);
+    if (!id) return { ok: false, status: 400, message: 'Invalid user ID.' };
+    const target = action === 'unfollow'
+      ? { api: 'friends', path: `/v1/users/${id}/unfollow/` }
+      : action === 'unfriend'
+        ? { api: 'friends', path: `/v1/users/${id}/unfriend/` }
+        : action === 'block'
+          ? { api: 'userBlocking', path: `/user-blocking-api/v1/users/${id}/block-user` }
+          : null;
+    if (!target) return { ok: false, status: 400, message: 'Unsupported relationship action.' };
+    try {
+      return await chrome.runtime.sendMessage({
+        type: 'ROIMPR_DELETED_PROFILE_API',
+        ...target,
+        method: 'POST',
+        parallel: true
+      });
+    } catch {
+      return { ok: false, status: 0, message: 'Could not contact Roblox.' };
+    }
+  }
+
+  function createRelationshipActions(userId) {
+    const root = makeElement('div', 'RoImpr-rv-actions');
+    const trigger = makeElement('button', 'RoImpr-rv-actions-trigger', 'Actions');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-expanded', 'false');
+    const menu = makeElement('div', 'RoImpr-rv-actions-menu');
+    menu.hidden = true;
+    const status = makeElement('div', 'RoImpr-rv-actions-status');
+    status.setAttribute('aria-live', 'polite');
+
+    for (const [action, label] of [['unfollow', 'Unfollow'], ['unfriend', 'Unfriend'], ['block', 'Block']]) {
+      const button = makeElement('button', 'RoImpr-rv-action', label);
+      button.type = 'button';
+      button.dataset.action = action;
+      menu.appendChild(button);
+    }
+    menu.appendChild(status);
+
+    trigger.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+      trigger.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    menu.addEventListener('click', async (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || button.disabled) return;
+      const action = button.dataset.action;
+      if (action === 'block' && !window.confirm('Block this user on Roblox?')) return;
+      for (const control of menu.querySelectorAll('button[data-action]')) control.disabled = true;
+      button.textContent = 'Working…';
+      status.textContent = '';
+      const result = await requestRelationshipAction(action, userId);
+      if (result?.ok) {
+        button.textContent = action === 'unfollow' ? 'Unfollowed' : action === 'unfriend' ? 'Unfriended' : 'Blocked';
+        status.textContent = 'Action completed.';
+      } else {
+        button.textContent = action === 'unfollow' ? 'Unfollow' : action === 'unfriend' ? 'Unfriend' : 'Block';
+        for (const control of menu.querySelectorAll('button[data-action]')) control.disabled = false;
+        status.textContent = result?.message || result?.payload?.errors?.[0]?.message || `Roblox rejected this action (${result?.status || 'network error'}).`;
+      }
+    });
+
+    root.append(trigger, menu);
+    return root;
+  }
+
   async function requestGeneratedProfileThumbnail(userId) {
     try {
       const result = await chrome.runtime.sendMessage({
@@ -359,6 +427,7 @@
       stats.appendChild(pill);
     }
     header.appendChild(stats);
+    header.appendChild(createRelationshipActions(target.id));
 
     const initialDescription = safeText(user?.description, 4000);
     if (initialDescription) {
