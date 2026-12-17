@@ -910,6 +910,17 @@
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
   }
 
+  function isOutfitBundleCandidate(item) {
+    const typeId = Number(item?.assetTypeId);
+    if (typeId === 78) return false;
+    const type = String(item?.assetType || '').toLowerCase();
+    const name = String(item?.name || '').toLowerCase();
+    return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
+      /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
+      /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\\s|$)/.test(name) ||
+      /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
+  }
+
   function getOutfitDisplayItems(items) {
     const displayItems = [];
     const bundlesById = new Map();
@@ -1158,6 +1169,14 @@
       renderOutfitDetails(outfit, base);
       if (!base.detailsPending) return;
 
+      const needsBundles = base.items.some(isOutfitBundleCandidate);
+      const bundlePromise = needsBundles
+        ? requestOutfitDetailsBundleEnrichment(outfit.id, base).catch(() => ({
+            ok: false,
+            message: 'Could not connect to Roblox.'
+          }))
+        : Promise.resolve(null);
+
       let enriched;
       try {
         enriched = await requestOutfitDetailsEnrichment(outfit.id, base);
@@ -1189,11 +1208,12 @@
         return;
       }
 
-      let bundles;
-      try {
-        bundles = await requestOutfitDetailsBundleEnrichment(outfit.id, catalogDetails);
-      } catch {
-        bundles = { ok: false, message: 'Could not connect to Roblox.' };
+      let bundles = await bundlePromise;
+      if (!bundles) {
+        bundles = await requestOutfitDetailsBundleEnrichment(outfit.id, catalogDetails).catch(() => ({
+          ok: false,
+          message: 'Could not connect to Roblox.'
+        }));
       }
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
 
@@ -1211,7 +1231,28 @@
       if (bundles.payload.retryAfterMs > 0) {
         applyRateLimit({ retryAfterMs: bundles.payload.retryAfterMs }, 'outfit bundle requests');
       }
-      renderOutfitDetails(outfit, bundles.payload);
+      const bundleItems = new Map(bundles.payload.items.map((item) => [String(item.id), item]));
+      const mergedItems = catalogDetails.items.map((item) => {
+        const bundleItem = bundleItems.get(String(item.id));
+        if (!bundleItem) return item;
+        return {
+          ...item,
+          bundleId: bundleItem.bundleId,
+          bundleName: bundleItem.bundleName,
+          bundleType: bundleItem.bundleType,
+          bundleImageUrl: bundleItem.bundleImageUrl,
+          bundlePrice: bundleItem.bundlePrice,
+          bundleLowestResalePrice: bundleItem.bundleLowestResalePrice,
+          bundleIsOffSale: bundleItem.bundleIsOffSale
+        };
+      });
+      const finalDetails = {
+        ...catalogDetails,
+        ...bundles.payload,
+        items: mergedItems,
+        bundlePending: false
+      };
+      renderOutfitDetails(outfit, finalDetails);
       if (
         catalogDetails.catalogAvailable &&
         catalogDetails.thumbnailsAvailable &&
@@ -1219,7 +1260,7 @@
         bundles.payload.bundlePricingAvailable &&
         bundles.payload.bundleThumbnailsAvailable
       ) {
-        outfitDetailsCache.set(outfit.id, bundles.payload);
+        outfitDetailsCache.set(outfit.id, finalDetails);
       }
     } catch {
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
