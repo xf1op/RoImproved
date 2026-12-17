@@ -819,11 +819,7 @@
     if (item.bundleId) return null;
     const valid = (value) => value !== null && value !== undefined && value !== '' &&
       Number.isFinite(Number(value)) && Number(value) >= 0;
-    if (item.isOffSale) {
-      return valid(item.lowestResalePrice)
-        ? { value: Number(item.lowestResalePrice), kind: 'resale' }
-        : null;
-    }
+    if (item.isOffSale) return null;
     if (valid(item.price)) return { value: Number(item.price), kind: 'price' };
     if (valid(item.lowestResalePrice)) return { value: Number(item.lowestResalePrice), kind: 'resale' };
     return null;
@@ -832,11 +828,7 @@
   function getOutfitBundleCost(item) {
     const valid = (value) => value !== null && value !== undefined && value !== '' &&
       Number.isFinite(Number(value)) && Number(value) >= 0;
-    if (item.bundleIsOffSale) {
-      return valid(item.bundleLowestResalePrice)
-        ? { value: Number(item.bundleLowestResalePrice), kind: 'resale' }
-        : null;
-    }
+    if (item.bundleIsOffSale) return null;
     if (valid(item.bundlePrice)) return { value: Number(item.bundlePrice), kind: 'price' };
     if (valid(item.bundleLowestResalePrice)) {
       return { value: Number(item.bundleLowestResalePrice), kind: 'resale' };
@@ -1010,7 +1002,7 @@
     const pricing = getOutfitPricing(items);
     cost.textContent = pending ? 'Loading prices…' : !items.length || failed || !pricing.knownCount
       ? 'Value unavailable'
-      : 'Value: ' + formatRobux(pricing.knownTotal) + (pricing.unknownCount ? '+' : '');
+      : 'Value: ' + formatRobux(pricing.knownTotal);
 
     const fragment = document.createDocumentFragment();
     for (const item of displayItems) {
@@ -1055,25 +1047,19 @@
       if (pending) {
         priceLabel = 'Loading…';
       } else if (!failed) {
-        if (isAnimation && item.bundleId) {
-          if (!item.animationBundlePriceOwner) {
-            priceLabel = 'Included';
-          } else {
-            const bundleCost = getOutfitBundleCost(item);
-            priceLabel = bundleCost
-              ? 'Value: ' + formatRobux(bundleCost.value)
-              : item.bundleIsOffSale ? 'Off sale' : 'Value unavailable';
-          }
+        if (isAnimation && item.bundleId && !item.animationBundlePriceOwner) {
+          priceLabel = 'Included';
+        } else if (item.bundleIsOffSale || item.isOffSale) {
+          priceLabel = 'Not on sale';
+        } else if (isAnimation && item.bundleId) {
+          const bundleCost = getOutfitBundleCost(item);
+          priceLabel = bundleCost ? 'Value: ' + formatRobux(bundleCost.value) : 'Value unavailable';
         } else if (hasBundle) {
           const bundleCost = getOutfitBundleCost(item);
-          priceLabel = bundleCost
-            ? 'Value: ' + formatRobux(bundleCost.value)
-            : item.bundleIsOffSale ? 'Off sale' : 'Value unavailable';
+          priceLabel = bundleCost ? 'Value: ' + formatRobux(bundleCost.value) : 'Value unavailable';
         } else {
           const itemCost = getOutfitItemCost(item);
-          priceLabel = itemCost
-            ? 'Value: ' + formatRobux(itemCost.value)
-            : item.isOffSale ? 'Off sale' : 'Value unavailable';
+          priceLabel = itemCost ? 'Value: ' + formatRobux(itemCost.value) : 'Value unavailable';
         }
       }
 
