@@ -860,7 +860,7 @@
         unknownCount += 1;
       }
     }
-    return { knownTotal, knownCount, unknownCount, bundleCount: countedBundles.size };
+    return { knownTotal, knownCount, unknownCount };
   }
 
   function isMoodAnimationAsset(item) {
@@ -903,14 +903,12 @@
       if (!grouped) {
         grouped = {
           ...item,
-          groupCount: 0,
           representativePriority: -1,
           bundleImageUrl: item.bundleImageUrl || ''
         };
         bundlesById.set(item.bundleId, grouped);
         displayItems.push(grouped);
       }
-      grouped.groupCount += 1;
       if (!grouped.bundleImageUrl && item.bundleImageUrl) {
         grouped.bundleImageUrl = item.bundleImageUrl;
       }
@@ -929,8 +927,8 @@
 
   function getAssetTypeLabel(item) {
     const value = String(item?.assetType || '').trim();
-    if (!value || /^\\d+$/.test(value)) return '';
-    return value.replace(/[\\s(\\[]+\\d+[)\\]]?\\s*$/, '').trim();
+    if (!value || /^\d+$/.test(value)) return '';
+    return value.replace(/[\s(\[]+\d+[)\]]?\s*$/, '').trim();
   }
 
   function renderOutfitDetails(outfit, details) {
