@@ -849,11 +849,28 @@
     let knownTotal = 0;
     let knownCount = 0;
     let unknownCount = 0;
+
     for (const item of items) {
       if (isMoodAnimationAsset(item)) continue;
+
+      if (isAnimationAsset(item)) {
+        if (item.bundleId && !countedBundles.has(String(item.bundleId))) {
+          countedBundles.add(String(item.bundleId));
+          const bundleCost = getOutfitBundleCost(item);
+          if (bundleCost) {
+            knownTotal += bundleCost.value;
+            knownCount += 1;
+          } else {
+            unknownCount += 1;
+          }
+        }
+        continue;
+      }
+
       if (item.bundleId) {
-        if (countedBundles.has(item.bundleId)) continue;
-        countedBundles.add(item.bundleId);
+        const bundleId = String(item.bundleId);
+        if (countedBundles.has(bundleId)) continue;
+        countedBundles.add(bundleId);
         const bundleCost = getOutfitBundleCost(item);
         if (bundleCost) {
           knownTotal += bundleCost.value;
@@ -863,6 +880,7 @@
         }
         continue;
       }
+
       const itemCost = getOutfitItemCost(item);
       if (itemCost) {
         knownTotal += itemCost.value;
@@ -871,6 +889,9 @@
         unknownCount += 1;
       }
     }
+
+    const animations = items.filter((item) => !isMoodAnimationAsset(item) && isAnimationAsset(item));
+    if (animations.length && !animations.some((item) => item.bundleId)) unknownCount += 1;
     return { knownTotal, knownCount, unknownCount };
   }
 
@@ -906,7 +927,8 @@
     const type = String(item?.assetType || '').toLowerCase();
     const name = String(item?.name || '').toLowerCase();
     return /animation/.test(type) ||
-      [48, 49, 50, 51, 52, 53, 54, 55, 56].includes(typeId) ||
+      [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
+      /animation/.test(name) ||
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
   }
 
@@ -915,8 +937,9 @@
     if (typeId === 78) return false;
     const type = String(item?.assetType || '').toLowerCase();
     const name = String(item?.name || '').toLowerCase();
-    return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
+    return [17, 24, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 70, 71, 79].includes(typeId) ||
       /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
+      /animation/.test(name) ||
       /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name) ||
       /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
   }
@@ -927,20 +950,21 @@
 
     for (const item of items) {
       if (isMoodAnimationAsset(item)) continue;
-      const isAnimationBundle = Boolean(item.bundleId) && isAnimationAsset(item);
-      if (!item.bundleId) {
+      const isAnimationPack = isAnimationAsset(item);
+      if (!item.bundleId && !isAnimationPack) {
         displayItems.push(item);
         continue;
       }
 
-      const groupKey = isAnimationBundle ? '__roimpr-animation-pack__' : String(item.bundleId);
+      const groupKey = isAnimationPack ? '__roimpr-animation-pack__' : String(item.bundleId);
       let grouped = bundlesById.get(groupKey);
       if (!grouped) {
         grouped = {
           ...item,
+          isAnimationPack,
           representativePriority: -1,
           bundleImageUrl: item.bundleImageUrl || '',
-          animationBundleIds: isAnimationBundle ? new Set() : null,
+          animationBundleIds: isAnimationPack ? new Set() : null,
           animationBundleTotal: 0,
           animationBundleHasPrice: false,
           animationBundleMissingPrice: false,
@@ -950,18 +974,24 @@
         displayItems.push(grouped);
       }
 
-      if (isAnimationBundle) {
+      if (isAnimationPack) {
+        grouped.isAnimationPack = true;
         grouped.bundleName = 'Animation pack';
         grouped.bundleType = 'Animations';
-        if (!grouped.animationBundleIds.has(String(item.bundleId))) {
-          grouped.animationBundleIds.add(String(item.bundleId));
-          const bundleCost = getOutfitBundleCost(item);
-          if (bundleCost) {
-            grouped.animationBundleTotal += bundleCost.value;
-            grouped.animationBundleHasPrice = true;
-            if (bundleCost.kind === 'resale') grouped.animationBundleHasResale = true;
-          } else {
-            grouped.animationBundleMissingPrice = true;
+
+        if (item.bundleId) {
+          if (!grouped.bundleId) grouped.bundleId = item.bundleId;
+          const bundleId = String(item.bundleId);
+          if (!grouped.animationBundleIds.has(bundleId)) {
+            grouped.animationBundleIds.add(bundleId);
+            const bundleCost = getOutfitBundleCost(item);
+            if (bundleCost) {
+              grouped.animationBundleTotal += bundleCost.value;
+              grouped.animationBundleHasPrice = true;
+              if (bundleCost.kind === 'resale') grouped.animationBundleHasResale = true;
+            } else {
+              grouped.animationBundleMissingPrice = true;
+            }
           }
         }
       }
@@ -994,6 +1024,7 @@
         grouped.bundlePrice = null;
         grouped.bundleLowestResalePrice = null;
       }
+      grouped.bundleIsOffSale = false;
       delete grouped.animationBundleIds;
       delete grouped.animationBundleTotal;
       delete grouped.animationBundleHasPrice;
@@ -1048,8 +1079,9 @@
     for (const item of displayItems) {
       const card = document.createElement('a');
       card.className = 'RoImpr-outfit-item';
+      const isAnimationPack = item.isAnimationPack === true;
       const hasBundle = Boolean(item.bundleId);
-      const bundleName = item.bundleName || 'Original bundle';
+      const bundleName = isAnimationPack ? 'Animation pack' : item.bundleName || 'Original bundle';
       card.href = hasBundle
         ? 'https://www.roblox.com/bundles/' + encodeURIComponent(String(item.bundleId)) + '/'
         : 'https://www.roblox.com/catalog/' + encodeURIComponent(String(item.id)) + '/';
@@ -1057,7 +1089,9 @@
       card.rel = 'noopener noreferrer';
       card.setAttribute('aria-label', hasBundle
         ? 'Open ' + bundleName + ' bundle in Roblox catalog'
-        : 'Open ' + (item.name || 'Item') + ' in Roblox catalog');
+        : isAnimationPack
+          ? 'Open animation pack item in Roblox catalog'
+          : 'Open ' + (item.name || 'Item') + ' in Roblox catalog');
 
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
@@ -1078,7 +1112,7 @@
       copy.className = 'RoImpr-outfit-item-copy';
       const name = document.createElement('span');
       name.className = 'RoImpr-outfit-item-name';
-      name.textContent = hasBundle ? bundleName : item.name || 'Item';
+      name.textContent = isAnimationPack || hasBundle ? bundleName : item.name || 'Item';
 
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
@@ -1086,7 +1120,7 @@
       if (pending) {
         priceLabel = 'Loading…';
       } else if (!failed) {
-        if (hasBundle) {
+        if (hasBundle || isAnimationPack) {
           const bundleCost = getOutfitBundleCost(item);
           priceLabel = bundleCost
             ? bundleCost.kind === 'resale' ? 'Resale: ' + formatRobux(bundleCost.value) : formatRobux(bundleCost.value)
@@ -1099,7 +1133,7 @@
         }
       }
 
-      const typeLabel = hasBundle ? getBundleDisplayType(item.bundleType) : getAssetTypeLabel(item);
+      const typeLabel = isAnimationPack ? 'Animation pack' : hasBundle ? getBundleDisplayType(item.bundleType) : getAssetTypeLabel(item);
       meta.textContent = [typeLabel, priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
       card.append(imageWrap, copy);
