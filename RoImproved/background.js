@@ -2638,12 +2638,17 @@ const DELETED_PROFILE_API_ORIGINS = Object.freeze({
   badges: BADGES_ORIGIN,
   games: GAMES_ORIGIN,
   catalog: 'https://catalog.roblox.com',
-  economy: 'https://economy.roblox.com'
+  economy: 'https://economy.roblox.com',
+  userBlocking: OPEN_CLOUD_ORIGIN
 });
 const DELETED_PROFILE_API_RULES = Object.freeze({
   users: [['GET', /^\/v1\/users\/\d+$/], ['GET', /^\/v1\/users\/\d+\/username-history$/], ['POST', /^\/v1\/users$/]],
   inventory: [['GET', /^\/v1\/users\/\d+\/assets\/collectibles$/]],
-  friends: [['GET', /^\/v1\/users\/\d+\/(?:friends\/count|followers\/count|followings\/count|friends\/find|followers|followings)$/]],
+  friends: [
+    ['GET', /^\/v1\/users\/\d+\/(?:friends\/count|followers\/count|followings\/count|friends\/find|followers|followings)$/],
+    ['POST', /^\/v1\/users\/\d+\/(?:unfollow|unfriend)\/?$/]
+  ],
+  userBlocking: [['POST', /^\/user-blocking-api\/v1\/users\/\d+\/block-user\/?$/]],
   avatar: [['GET', /^\/v4\/avatar\/users\/\d+$/], ['GET', /^\/v1\/users\/\d+\/currently-wearing$/]],
   thumbnails: [['GET', /^\/v1\/users\/(?:avatar-headshot|avatar-bust|avatar)$/], ['GET', /^\/v1\/(?:assets|games\/icons|groups\/icons|badges\/icons)$/]],
   groups: [['GET', /^\/v1\/users\/\d+\/groups\/roles$/]],
@@ -2663,7 +2668,7 @@ async function fetchDeletedProfileApi(message) {
   try { url = new URL(path, origin); } catch { return { ok:false,status:400,payload:null }; }
   if (url.origin !== origin || !(DELETED_PROFILE_API_RULES[apiName] || []).some(([m,p]) => m === method && p.test(url.pathname))) return { ok:false,status:403,payload:null };
   let body;
-  if (method === 'POST') {
+  if (method === 'POST' && message.body !== undefined) {
     if (!message.body || typeof message.body !== 'object' || Array.isArray(message.body)) return {ok:false,status:400,payload:null};
     body = JSON.stringify(message.body);
     if (body.length > 50000) return {ok:false,status:413,payload:null};
