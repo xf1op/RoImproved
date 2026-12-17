@@ -12,7 +12,7 @@
   const DETAILS_MODAL_ID = 'RoImpr-profile-outfit-details-modal';
   const STYLE_ID = 'RoImpr-profile-outfits-style';
   const ROUTE_EVENT = 'roimpr:route-change';
-  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}#${MODAL_ID} .RoImpr-outfits-back{min-height:32px;padding:0 10px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.05));color:var(--color-content-default,#393b3d);font:inherit;font-size:12px;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-back[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:6px 8px 8px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:2px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:3px 2px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}#${MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;overflow:auto;padding:14px 18px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:14px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:20px;cursor:pointer}#${MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${MODAL_ID} .RoImpr-outfit-details-main{display:flex;align-items:center;gap:12px;min-height:92px}#${MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-details-total{font-size:13px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}#${MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:5px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:11px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:10px;line-height:1.2}#${MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:11px}#${DETAILS_MODAL_ID}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);color:var(--color-content-default,#393b3d);font:inherit}#${DETAILS_MODAL_ID}[data-open="true"]{display:flex}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{position:relative;display:flex;flex-direction:column;width:min(980px,calc(100vw - 48px));max-height:min(820px,calc(100vh - 48px));min-height:280px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:0 12px 48px rgba(0,0,0,.28)}@media(max-width:650px){#${DETAILS_MODAL_ID}{padding:10px}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}}#${DETAILS_MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1;overflow:auto;padding:18px 22px 22px;background:var(--color-surface-0,#fff)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:18px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-summary{margin:3px 0 0;color:var(--color-content-muted,#72777d);font-size:12px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:250px;text-align:center}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;align-self:center;margin-inline:auto;width:220px;height:220px;flex:0 0 220px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-total{font-size:17px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;border-radius:5px;background:var(--color-surface-0,#fff);color:inherit;text-decoration:none;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-item:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:100px;height:100px;flex:0 0 100px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:15px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:14px;line-height:1.2}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:16px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:15px}#${DETAILS_MODAL_ID} .RoImpr-animation-pack{align-items:flex-start}#${DETAILS_MODAL_ID} .RoImpr-animation-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;max-height:116px;overflow:auto;margin-top:5px;padding-right:2px}#${DETAILS_MODAL_ID} .RoImpr-animation-item{display:flex;align-items:center;gap:5px;min-width:0}#${DETAILS_MODAL_ID} .RoImpr-animation-thumb{display:flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;overflow:hidden;border-radius:3px;background:var(--color-surface-2,rgba(0,0,0,.06));color:var(--color-content-muted,#72777d);font-size:10px}#${DETAILS_MODAL_ID} .RoImpr-animation-thumb img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-animation-name{min-width:0;overflow:hidden;color:var(--color-content-muted,#72777d);font-size:11px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}`;
+  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}#${MODAL_ID} .RoImpr-outfits-back{min-height:32px;padding:0 10px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.05));color:var(--color-content-default,#393b3d);font:inherit;font-size:12px;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-back[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:6px 8px 8px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:2px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:3px 2px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}#${MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;overflow:auto;padding:14px 18px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:14px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:20px;cursor:pointer}#${MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${MODAL_ID} .RoImpr-outfit-details-main{display:flex;align-items:center;gap:12px;min-height:92px}#${MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-details-total{font-size:13px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}#${MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:5px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:11px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:10px;line-height:1.2}#${MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:11px}#${DETAILS_MODAL_ID}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);color:var(--color-content-default,#393b3d);font:inherit}#${DETAILS_MODAL_ID}[data-open="true"]{display:flex}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{position:relative;display:flex;flex-direction:column;width:min(980px,calc(100vw - 48px));max-height:min(820px,calc(100vh - 48px));min-height:280px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:0 12px 48px rgba(0,0,0,.28)}@media(max-width:650px){#${DETAILS_MODAL_ID}{padding:10px}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}}#${DETAILS_MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1;overflow:auto;padding:18px 22px 22px;background:var(--color-surface-0,#fff)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:18px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-summary{margin:3px 0 0;color:var(--color-content-muted,#72777d);font-size:12px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:250px;text-align:center}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;align-self:center;margin-inline:auto;width:220px;height:220px;flex:0 0 220px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-total{font-size:17px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;border-radius:5px;background:var(--color-surface-0,#fff);color:inherit;text-decoration:none;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-item:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:100px;height:100px;flex:0 0 100px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:15px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:14px;line-height:1.2}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:16px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:15px}`;
 
   let enabled = false;
   let currentUserId = null;
@@ -844,82 +844,15 @@
     return null;
   }
 
-  function getAnimationPackCost(items) {
-    const countedBundles = new Set();
-    const countedAssets = new Set();
-    let value = 0;
-    let knownCount = 0;
-    let unknownCount = 0;
-    let hasResale = false;
-
-    for (const item of items) {
-      const bundleId = String(item.bundleId || '');
-      if (bundleId) {
-        if (countedBundles.has(bundleId)) continue;
-        countedBundles.add(bundleId);
-
-        const members = items.filter((candidate) => String(candidate.bundleId || '') === bundleId);
-        const bundleCost = members.map(getOutfitBundleCost).find(Boolean);
-        if (bundleCost) {
-          value += bundleCost.value;
-          knownCount += 1;
-          hasResale ||= bundleCost.kind === 'resale';
-          continue;
-        }
-
-        for (const member of members) {
-          const assetId = String(member.id || '');
-          if (!assetId || countedAssets.has(assetId)) continue;
-          countedAssets.add(assetId);
-          const itemCost = getOutfitItemCost({ ...member, bundleId: '' });
-          if (itemCost) {
-            value += itemCost.value;
-            knownCount += 1;
-            hasResale ||= itemCost.kind === 'resale';
-          } else {
-            unknownCount += 1;
-          }
-        }
-        continue;
-      }
-
-      const assetId = String(item.id || '');
-      if (assetId && countedAssets.has(assetId)) continue;
-      if (assetId) countedAssets.add(assetId);
-      const itemCost = getOutfitItemCost(item);
-      if (itemCost) {
-        value += itemCost.value;
-        knownCount += 1;
-        hasResale ||= itemCost.kind === 'resale';
-      } else {
-        unknownCount += 1;
-      }
-    }
-
-    return { value, knownCount, unknownCount, hasResale };
-  }
-
   function getOutfitPricing(items) {
     const countedBundles = new Set();
     let knownTotal = 0;
     let knownCount = 0;
     let unknownCount = 0;
 
-    const animations = items.filter(isAnimationAsset);
-    if (animations.length) {
-      const animationCost = getAnimationPackCost(animations);
-      if (animationCost.knownCount) {
-        knownTotal += animationCost.value;
-        knownCount += 1;
-      }
-      if (animationCost.unknownCount) unknownCount += 1;
-    }
-
     for (const item of items) {
-      if (isAnimationAsset(item)) continue;
-
-      if (item.bundleId) {
-        const bundleId = String(item.bundleId);
+      const bundleId = String(item.bundleId || '');
+      if (bundleId) {
         if (countedBundles.has(bundleId)) continue;
         countedBundles.add(bundleId);
         const bundleCost = getOutfitBundleCost(item);
@@ -965,61 +898,65 @@
     return item.imageUrl ? 10 : 0;
   }
 
+  function isHeadMoodAsset(item) {
+    const typeId = Number(item?.assetTypeId);
+    const labels = `${item?.assetType || ''} ${item?.name || ''}`.toLowerCase();
+    return typeId === 78 || /moodanimation|face mood|head mood/.test(labels);
+  }
+
   function isAnimationAsset(item) {
+    if (isHeadMoodAsset(item)) return false;
     const typeId = Number(item?.assetTypeId);
     const type = String(item?.assetType || '').toLowerCase();
-    return [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 78].includes(typeId) ||
+    return [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
       /animation/.test(type);
   }
 
   function isOutfitBundleCandidate(item) {
+    if (isHeadMoodAsset(item)) return false;
     const typeId = Number(item?.assetTypeId);
     const type = String(item?.assetType || '').toLowerCase();
     const name = String(item?.name || '').toLowerCase();
     return isAnimationAsset(item) ||
       [17, 25, 26, 27, 28, 29, 30, 31, 70, 71, 79].includes(typeId) ||
       /(head|body|torso|arm|leg|dynamic|shoe)/.test(type) ||
-      /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
+      /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
   }
 
   function getOutfitDisplayItems(items) {
     const displayItems = [];
     const bundlesById = new Map();
+    const animationBundlePriceOwners = new Set();
 
     for (const item of items) {
-      const isAnimationPack = isAnimationAsset(item);
-      if (!item.bundleId && !isAnimationPack) {
+      if (isHeadMoodAsset(item)) continue;
+
+      if (isAnimationAsset(item)) {
+        const bundleId = String(item.bundleId || '');
+        const animationItem = { ...item, isAnimationAsset: true, animationBundlePriceOwner: false };
+        if (!bundleId || !animationBundlePriceOwners.has(bundleId)) {
+          animationItem.animationBundlePriceOwner = true;
+          if (bundleId) animationBundlePriceOwners.add(bundleId);
+        }
+        displayItems.push(animationItem);
+        continue;
+      }
+
+      if (!item.bundleId) {
         displayItems.push(item);
         continue;
       }
 
-      const groupKey = isAnimationPack ? '__roimpr-animation-pack__' : String(item.bundleId);
-      let grouped = bundlesById.get(groupKey);
+      const bundleId = String(item.bundleId);
+      let grouped = bundlesById.get(bundleId);
       if (!grouped) {
         grouped = {
           ...item,
-          isAnimationPack,
           representativePriority: -1,
-          bundleImageUrl: item.bundleImageUrl || '',
-          animationItems: isAnimationPack ? [] : null,
-          animationAssetIds: isAnimationPack ? new Set() : null
+          bundleImageUrl: item.bundleImageUrl || ''
         };
-        bundlesById.set(groupKey, grouped);
+        bundlesById.set(bundleId, grouped);
         displayItems.push(grouped);
-      }
-
-      if (isAnimationPack) {
-        grouped.isAnimationPack = true;
-        grouped.bundleName = 'Animation pack';
-        grouped.bundleType = 'Animations';
-
-        const assetId = String(item.id || '');
-        if (!assetId || !grouped.animationAssetIds.has(assetId)) {
-          if (assetId) grouped.animationAssetIds.add(assetId);
-          grouped.animationItems.push(item);
-        }
-
-        if (item.bundleId && !grouped.bundleId) grouped.bundleId = item.bundleId;
       }
 
       if (!grouped.bundleImageUrl && item.bundleImageUrl) {
@@ -1034,15 +971,6 @@
         grouped.assetType = item.assetType || grouped.assetType;
         grouped.assetTypeId = item.assetTypeId ?? grouped.assetTypeId;
       }
-    }
-
-    for (const grouped of bundlesById.values()) {
-      if (!grouped.isAnimationPack) continue;
-      const animationCost = getAnimationPackCost(grouped.animationItems);
-      grouped.animationPrice = animationCost.knownCount ? animationCost.value : null;
-      grouped.animationPriceIncomplete = animationCost.unknownCount > 0;
-      grouped.animationPriceIsResale = animationCost.hasResale;
-      delete grouped.animationAssetIds;
     }
     return displayItems;
   }
@@ -1067,7 +995,7 @@
 
     title.textContent = details.name || outfit.name;
     summary.textContent = 'Outfit ID: ' + outfit.id;
-    const items = Array.isArray(details.items) ? details.items : [];
+    const items = Array.isArray(details.items) ? details.items.filter((item) => !isHeadMoodAsset(item)) : [];
     const displayItems = getOutfitDisplayItems(items);
     main.replaceChildren();
 
@@ -1087,10 +1015,10 @@
     const fragment = document.createDocumentFragment();
     for (const item of displayItems) {
       const card = document.createElement('a');
-      const isAnimationPack = item.isAnimationPack === true;
-      card.className = 'RoImpr-outfit-item' + (isAnimationPack ? ' RoImpr-animation-pack' : '');
-      const hasBundle = Boolean(item.bundleId);
-      const bundleName = isAnimationPack ? 'Animation pack' : item.bundleName || 'Original bundle';
+      const isAnimation = item.isAnimationAsset === true;
+      card.className = 'RoImpr-outfit-item';
+      const hasBundle = Boolean(item.bundleId) && !isAnimation;
+      const bundleName = item.bundleName || 'Original bundle';
       card.href = hasBundle
         ? 'https://www.roblox.com/bundles/' + encodeURIComponent(String(item.bundleId)) + '/'
         : 'https://www.roblox.com/catalog/' + encodeURIComponent(String(item.id)) + '/';
@@ -1098,9 +1026,7 @@
       card.rel = 'noopener noreferrer';
       card.setAttribute('aria-label', hasBundle
         ? 'Open ' + bundleName + ' bundle in Roblox catalog'
-        : isAnimationPack
-          ? 'Open animation pack item in Roblox catalog'
-          : 'Open ' + (item.name || 'Item') + ' in Roblox catalog');
+        : 'Open ' + (item.name || 'Item') + ' in Roblox catalog');
 
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
@@ -1121,7 +1047,7 @@
       copy.className = 'RoImpr-outfit-item-copy';
       const name = document.createElement('span');
       name.className = 'RoImpr-outfit-item-name';
-      name.textContent = isAnimationPack || hasBundle ? bundleName : item.name || 'Item';
+      name.textContent = hasBundle ? bundleName : item.name || 'Item';
 
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
@@ -1129,10 +1055,15 @@
       if (pending) {
         priceLabel = 'Loading…';
       } else if (!failed) {
-        if (isAnimationPack) {
-          priceLabel = item.animationPrice !== null && item.animationPrice !== undefined
-            ? 'Value: ' + formatRobux(item.animationPrice) + (item.animationPriceIncomplete ? '+' : '')
-            : 'Value unavailable';
+        if (isAnimation && item.bundleId) {
+          if (!item.animationBundlePriceOwner) {
+            priceLabel = 'Included';
+          } else {
+            const bundleCost = getOutfitBundleCost(item);
+            priceLabel = bundleCost
+              ? 'Value: ' + formatRobux(bundleCost.value)
+              : item.bundleIsOffSale ? 'Off sale' : 'Value unavailable';
+          }
         } else if (hasBundle) {
           const bundleCost = getOutfitBundleCost(item);
           priceLabel = bundleCost
@@ -1146,38 +1077,9 @@
         }
       }
 
-      const typeLabel = isAnimationPack ? 'Animation pack' : hasBundle ? getBundleDisplayType(item.bundleType) : getAssetTypeLabel(item);
+      const typeLabel = hasBundle ? getBundleDisplayType(item.bundleType) : getAssetTypeLabel(item);
       meta.textContent = [typeLabel, priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
-      if (isAnimationPack && Array.isArray(item.animationItems) && item.animationItems.length) {
-        const animationList = document.createElement('div');
-        animationList.className = 'RoImpr-animation-items';
-        for (const animation of item.animationItems) {
-          const entry = document.createElement('span');
-          entry.className = 'RoImpr-animation-item';
-
-          const thumb = document.createElement('span');
-          thumb.className = 'RoImpr-animation-thumb';
-          const thumbUrl = safeImageUrl(animation.imageUrl);
-          if (thumbUrl) {
-            const image = document.createElement('img');
-            image.loading = 'lazy';
-            image.decoding = 'async';
-            image.alt = '';
-            image.src = thumbUrl;
-            thumb.appendChild(image);
-          } else {
-            thumb.textContent = String(animation.name || animation.assetType || 'A').trim().slice(0, 1).toUpperCase();
-          }
-
-          const label = document.createElement('span');
-          label.className = 'RoImpr-animation-name';
-          label.textContent = animation.name || getAssetTypeLabel(animation) || 'Animation';
-          entry.append(thumb, label);
-          animationList.appendChild(entry);
-        }
-        copy.appendChild(animationList);
-      }
       card.append(imageWrap, copy);
       fragment.appendChild(card);
     }
