@@ -588,6 +588,16 @@
     return chrome.runtime.sendMessage({ type: 'ROIMPR_OUTFITS_DETAILS', outfitId });
   }
 
+  async function requestOutfitDetailsEnrichment(outfitId, details) {
+    return chrome.runtime.sendMessage({
+      type: 'ROIMPR_OUTFITS_DETAILS_ENRICH',
+      outfitId,
+      name: details.name,
+      truncated: details.truncated === true,
+      items: details.items
+    });
+  }
+
   async function loadOutfitThumbnails(items, force = false) {
     const validItems = items.filter((item) => item && /^\d{1,20}$/.test(String(item.id)));
     if (!validItems.length) return;
@@ -917,6 +927,12 @@
     return displayItems;
   }
 
+  function getAssetTypeLabel(item) {
+    const value = String(item?.assetType || '').trim();
+    if (!value || /^\\d+$/.test(value)) return '';
+    return value.replace(/[\\s(\\[]+\\d+[)\\]]?\\s*$/, '').trim();
+  }
+
   function renderOutfitDetails(outfit, details) {
     if (!detailsModal || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
     const panel = detailsModal.querySelector('[data-role="details"]');
@@ -925,11 +941,15 @@
     const main = panel.querySelector('[data-role="details-main"]');
     const itemContainer = panel.querySelector('[data-role="details-items"]');
     const note = panel.querySelector('[data-role="details-note"]');
+    const pending = details.detailsPending === true;
+    const failed = details.enrichmentFailed === true;
+
     title.textContent = details.name || outfit.name;
+    summary.textContent = '';
     const items = Array.isArray(details.items) ? details.items.filter((item) => !isMoodAnimationAsset(item)) : [];
     const displayItems = getOutfitDisplayItems(items);
-    summary.textContent = `${items.length}${details.truncated ? '+' : ''} assets · ${displayItems.length} entries · Outfit ID ${outfit.id}`;
     main.replaceChildren();
+
     const preview = document.createElement('div');
     preview.className = 'RoImpr-outfit-details-preview';
     main.appendChild(preview);
@@ -939,12 +959,15 @@
     cost.className = 'RoImpr-outfit-details-total';
     main.appendChild(cost);
     const pricing = getOutfitPricing(items);
-    cost.textContent = !items.length ? 'Total unavailable' :
-      pricing.unknownCount === 0 ? `Total: ${formatRobux(pricing.knownTotal)}` :
-      pricing.knownCount ? `Known total: ${formatRobux(pricing.knownTotal)} · ${pricing.unknownCount} unpriced` :
-      'Total unavailable · prices not returned';
+    cost.textContent = pending ? 'Loading prices…' : !items.length || failed
+      ? 'Total unavailable'
+      : pricing.unknownCount === 0
+        ? `Total: ${formatRobux(pricing.knownTotal)}`
+        : pricing.knownCount
+          ? `Known total: ${formatRobux(pricing.knownTotal)}`
+          : 'Total unavailable';
 
-    itemContainer.replaceChildren();
+    const fragment = document.createDocumentFragment();
     for (const item of displayItems) {
       const card = document.createElement('a');
       card.className = 'RoImpr-outfit-item';
@@ -957,7 +980,8 @@
       card.rel = 'noopener noreferrer';
       card.setAttribute('aria-label', hasBundle
         ? `Open ${bundleName} bundle in Roblox catalog`
-        : `Open ${item.name || `Asset ${item.id}`} in Roblox catalog`);
+        : `Open ${item.name || 'Item'} in Roblox catalog`);
+
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
       const imageUrl = safeImageUrl(hasBundle ? item.bundleImageUrl || item.imageUrl : item.imageUrl);
@@ -970,46 +994,51 @@
         image.addEventListener('error', () => { image.remove(); imageWrap.textContent = 'No image'; }, { once: true });
         imageWrap.appendChild(image);
       } else {
-        imageWrap.textContent = 'No image';
+        imageWrap.textContent = pending ? 'Loading…' : 'No image';
       }
 
       const copy = document.createElement('div');
       copy.className = 'RoImpr-outfit-item-copy';
       const name = document.createElement('span');
       name.className = 'RoImpr-outfit-item-name';
-      name.textContent = hasBundle
-        ? bundleName
-        : item.name || `Asset ${item.id}`;
+      name.textContent = hasBundle ? bundleName : item.name || 'Item';
+
       const meta = document.createElement('span');
       meta.className = 'RoImpr-outfit-item-meta';
-      let priceLabel;
-      if (hasBundle) {
-        const bundleCost = getOutfitBundleCost(item);
-        priceLabel = bundleCost
-          ? bundleCost.kind === 'resale' ? `Resale: ${formatRobux(bundleCost.value)}` : formatRobux(bundleCost.value)
-          : item.bundleIsOffSale ? 'Off sale' : 'Bundle price unavailable';
-      } else {
-        const itemCost = getOutfitItemCost(item);
-        priceLabel = itemCost
-          ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
-          : item.isOffSale ? 'Off sale' : 'Price unavailable';
+      let priceLabel = '';
+      if (pending) {
+        priceLabel = 'Loading…';
+      } else if (!failed) {
+        if (hasBundle) {
+          const bundleCost = getOutfitBundleCost(item);
+          priceLabel = bundleCost
+            ? bundleCost.kind === 'resale' ? `Resale: ${formatRobux(bundleCost.value)}` : formatRobux(bundleCost.value)
+            : item.bundleIsOffSale ? 'Off sale' : 'Price unavailable';
+        } else {
+          const itemCost = getOutfitItemCost(item);
+          priceLabel = itemCost
+            ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
+            : item.isOffSale ? 'Off sale' : 'Price unavailable';
+        }
       }
-      const typeLabel = hasBundle
-        ? `${getBundleDisplayType(item.bundleType)} · ${item.groupCount} assets`
-        : item.assetType;
+
+      const typeLabel = hasBundle ? getBundleDisplayType(item.bundleType) : getAssetTypeLabel(item);
       meta.textContent = [typeLabel, priceLabel].filter(Boolean).join(' · ');
       copy.append(name, meta);
       card.append(imageWrap, copy);
-      itemContainer.appendChild(card);
+      fragment.appendChild(card);
     }
-    note.textContent = [
-      details.truncated ? 'Only the first 100 items are shown.' : '',
-      details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
-      details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
-        ? 'Some original bundles or bundle prices could not be loaded.' : '',
-      details.bundleThumbnailsAvailable === false ? 'Some original bundle images may be unavailable.' : '',
-      details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
-    ].filter(Boolean).join(' ');
+    itemContainer.replaceChildren(fragment);
+
+    note.textContent = pending ? 'Loading item images and prices…' : failed
+      ? details.errorMessage || 'Some item details could not be loaded.'
+      : [
+          details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
+          details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
+            ? 'Some original bundles or bundle prices could not be loaded.' : '',
+          details.bundleThumbnailsAvailable === false ? 'Some original bundle images may be unavailable.' : '',
+          details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
+        ].filter(Boolean).join(' ');
   }
 
   async function selectOutfit(outfit, card) {
@@ -1027,15 +1056,16 @@
     detailsModal.dataset.open = 'true';
     const panel = detailsModal.querySelector('[data-role="details"]');
     panel.querySelector('[data-role="details-title"]').textContent = outfit.name;
-    panel.querySelector('[data-role="details-summary"]').textContent = 'Loading outfit items…';
+    panel.querySelector('[data-role="details-summary"]').textContent = '';
     panel.querySelector('[data-role="details-main"]').replaceChildren();
+
     const preview = document.createElement('div');
     preview.className = 'RoImpr-outfit-details-preview';
     preview.textContent = 'Loading preview…';
     panel.querySelector('[data-role="details-main"]').appendChild(preview);
     const loading = document.createElement('div');
     loading.className = 'RoImpr-outfit-details-loading';
-    loading.textContent = 'Loading items and prices…';
+    loading.textContent = 'Loading items…';
     panel.querySelector('[data-role="details-main"]').appendChild(loading);
     panel.querySelector('[data-role="details-items"]').replaceChildren();
     panel.querySelector('[data-role="details-note"]').textContent = '';
@@ -1045,6 +1075,7 @@
       renderOutfitDetails(outfit, cached);
       return;
     }
+
     try {
       const result = await requestOutfitDetails(outfit.id);
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
@@ -1054,25 +1085,49 @@
         error.className = 'RoImpr-outfit-details-loading';
         error.textContent = result?.message || 'Could not load outfit details.';
         panel.querySelector('[data-role="details-main"]').replaceChildren(preview, error);
-        panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
+        panel.querySelector('[data-role="details-summary"]').textContent = '';
         return;
       }
-      if (result.payload.retryAfterMs > 0) {
-        applyRateLimit({ retryAfterMs: result.payload.retryAfterMs }, 'outfit detail requests');
+
+      const base = { ...result.payload, detailsPending: result.payload.detailsPending === true };
+      renderOutfitDetails(outfit, base);
+      if (!base.detailsPending) return;
+
+      let enriched;
+      try {
+        enriched = await requestOutfitDetailsEnrichment(outfit.id, base);
+      } catch {
+        enriched = { ok: false, message: 'Could not connect to Roblox.' };
+      }
+      if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
+
+      if (!enriched?.ok || !enriched.payload || !Array.isArray(enriched.payload.items)) {
+        if (enriched?.status === 429) applyRateLimit(enriched, 'outfit item details');
+        renderOutfitDetails(outfit, {
+          ...base,
+          detailsPending: false,
+          enrichmentFailed: true,
+          errorMessage: enriched?.message || 'Could not load item prices and images.'
+        });
+        return;
+      }
+
+      if (enriched.payload.retryAfterMs > 0) {
+        applyRateLimit({ retryAfterMs: enriched.payload.retryAfterMs }, 'outfit item details');
       }
       if (
-        result.payload.catalogAvailable !== false &&
-        result.payload.thumbnailsAvailable !== false &&
-        result.payload.bundleLookupAvailable !== false &&
-        result.payload.bundlePricingAvailable !== false &&
-        result.payload.bundleThumbnailsAvailable !== false
+        enriched.payload.catalogAvailable !== false &&
+        enriched.payload.thumbnailsAvailable !== false &&
+        enriched.payload.bundleLookupAvailable !== false &&
+        enriched.payload.bundlePricingAvailable !== false &&
+        enriched.payload.bundleThumbnailsAvailable !== false
       ) {
-        outfitDetailsCache.set(outfit.id, result.payload);
+        outfitDetailsCache.set(outfit.id, enriched.payload);
       }
-      renderOutfitDetails(outfit, result.payload);
+      renderOutfitDetails(outfit, enriched.payload);
     } catch {
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
-      panel.querySelector('[data-role="details-summary"]').textContent = 'Details unavailable';
+      panel.querySelector('[data-role="details-summary"]').textContent = '';
       panel.querySelector('[data-role="details-main"]').textContent = 'Could not connect to Roblox.';
     }
   }
