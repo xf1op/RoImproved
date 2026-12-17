@@ -1552,21 +1552,21 @@ function isOutfitBundleCandidate(asset) {
   const name = String(asset?.name || '').toLowerCase();
   return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
     /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
-    /^(walk|run|swim|idle|jump|fall|climb|pose)(?:\s|$)/.test(name) ||
+    /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name) ||
     /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
 }
 
 async function fetchOutfitAssetBundles(assets) {
   const bundleAssets = assets.filter(isOutfitBundleCandidate);
-  const animationAssets = bundleAssets.filter(isAnimationOutfitAsset);
-  const lookupAssets = bundleAssets.filter((asset) => !isAnimationOutfitAsset(asset));
-  if (animationAssets.length) lookupAssets.unshift(animationAssets[0]);
-
+  const bundleAssetsById = new Map(bundleAssets.map((asset) => [asset.id, asset]));
   const bundlesByAsset = new Map();
+  const queriedAssets = new Set();
   let failedLookups = 0;
   let retryAfterMs = 0;
 
-  for (const asset of lookupAssets) {
+  for (const asset of bundleAssets) {
+    if (queriedAssets.has(asset.id)) continue;
+    queriedAssets.add(asset.id);
     let result;
     try {
       result = await fetchCatalogAssetBundles({ assetId: asset.id });
@@ -1579,7 +1579,24 @@ async function fetchOutfitAssetBundles(assets) {
       if (result?.status === 429) break;
       continue;
     }
-    bundlesByAsset.set(asset.id, Array.isArray(result.bundles) ? result.bundles : []);
+
+    const bundles = Array.isArray(result.bundles) ? result.bundles : [];
+    bundlesByAsset.set(asset.id, bundles);
+    for (const bundle of bundles) {
+      const id = validUserId(bundle?.id);
+      if (!id) continue;
+      const memberIds = Array.isArray(bundle.assetIds) ? bundle.assetIds : [asset.id];
+      for (const memberValue of memberIds) {
+        const memberId = validUserId(memberValue);
+        if (!memberId || !bundleAssetsById.has(memberId)) continue;
+        const memberBundles = bundlesByAsset.get(memberId) || [];
+        if (!memberBundles.some((entry) => String(entry?.id) === id)) {
+          memberBundles.push(bundle);
+          bundlesByAsset.set(memberId, memberBundles);
+        }
+        queriedAssets.add(memberId);
+      }
+    }
   }
 
   const bundleMap = new Map();
@@ -1609,7 +1626,9 @@ async function fetchOutfitAssetBundles(assets) {
     }
   }
 
-  function bestBundle(asset, candidates) {
+  const selectedByAsset = new Map();
+  for (const asset of bundleAssets) {
+    const candidates = bundlesByAsset.get(asset.id) || [];
     const type = String(asset.assetType || '').toLowerCase();
     const name = String(asset.name || '').toLowerCase();
     const typeId = Number(asset.assetTypeId);
@@ -1618,6 +1637,7 @@ async function fetchOutfitAssetBundles(assets) {
     const isBodyPart = /(head|body|torso|arm|leg|dynamic)/.test(type) ||
       [17, 25, 26, 27, 28, 29, 30, 31, 79].includes(typeId) ||
       /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
+
     let best = null;
     let bestScore = -1;
     for (const candidate of candidates) {
@@ -1636,25 +1656,15 @@ async function fetchOutfitAssetBundles(assets) {
         bestScore = score;
       }
     }
-    return best;
+    if (best) selectedByAsset.set(asset.id, best);
   }
 
-  const selectedByAsset = new Map();
-  const animationBundle = animationAssets.length
-    ? bestBundle(animationAssets[0], bundlesByAsset.get(animationAssets[0].id) || [])
-    : null;
-
-  if (animationBundle) {
-    for (const asset of animationAssets) selectedByAsset.set(asset.id, animationBundle);
-  }
-  for (const asset of bundleAssets) {
-    if (isAnimationOutfitAsset(asset)) continue;
-    const bundle = bestBundle(asset, bundlesByAsset.get(asset.id) || []);
-    if (bundle) selectedByAsset.set(asset.id, bundle);
-  }
-
-  const bundles = [...new Map([...selectedByAsset.values()].map((bundle) => [bundle.id, bundle])).values()];
-  return { selectedByAsset, bundles, failedLookups, retryAfterMs };
+  return {
+    selectedByAsset,
+    bundles: [...new Map([...selectedByAsset.values()].map((bundle) => [bundle.id, bundle])).values()],
+    failedLookups,
+    retryAfterMs
+  };
 }
 
 async function fetchOutfitDetails(message) {
