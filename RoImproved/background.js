@@ -1693,46 +1693,72 @@ async function fetchOutfitDetails(message) {
     Array.isArray(model?.Assets) ? model.Assets : [];
   const assets = [];
   const seen = new Set();
+
   for (const asset of rawAssets) {
     const id = validUserId(asset?.id ?? asset?.Id ?? asset?.assetId ?? asset?.AssetId);
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    const rawAssetType = asset?.assetType?.name ?? asset?.AssetType?.Name ??
+
+    const rawType = asset?.assetType?.name ?? asset?.AssetType?.Name ??
       asset?.assetTypeName ?? asset?.AssetTypeName ??
       (typeof asset?.assetType === 'string' ? asset.assetType :
         typeof asset?.AssetType === 'string' ? asset.AssetType : '');
-    const rawAssetTypeId = asset?.assetType?.id ?? asset?.AssetType?.Id ??
+    const rawTypeId = asset?.assetType?.id ?? asset?.AssetType?.Id ??
       asset?.assetTypeId ?? asset?.AssetTypeId ??
       (typeof asset?.assetType === 'number' ? asset.assetType :
         typeof asset?.AssetType === 'number' ? asset.AssetType : null);
-    const assetTypeId = rawAssetTypeId != null && Number.isSafeInteger(Number(rawAssetTypeId))
-      ? Number(rawAssetTypeId) : null;
-    const assetName = String(asset?.name ?? asset?.Name ?? `Asset ${id}`).slice(0, 120);
-    const assetTypeName = String(rawAssetType).slice(0, 80);
-    if (assetTypeId === 78 || /moodanimation|face mood/i.test(`${assetTypeName} ${assetName}`)) continue;
-    assets.push({
-      id,
-      name: assetName,
-      assetType: assetTypeName,
-      assetTypeId
-    });
-  }
+    const assetTypeId = rawTypeId != null && Number.isSafeInteger(Number(rawTypeId))
+      ? Number(rawTypeId) : null;
+    const name = String(asset?.name ?? asset?.Name ?? 'Item').slice(0, 120);
+    const assetType = String(rawType || '').slice(0, 80);
 
-  if (!assets.length) {
-    return {
-      ok: true,
-      status: 200,
-      payload: {
-        outfitId,
-        name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
-        items: [],
-        truncated: false
-      }
-    };
+    if (assetTypeId === 78 || /moodanimation|face mood/i.test(`${assetType} ${name}`)) continue;
+    assets.push({ id, name, assetType, assetTypeId });
   }
 
   const truncated = assets.length > PAGE_SIZE;
   const requestedAssets = assets.slice(0, PAGE_SIZE);
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      outfitId,
+      name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
+      items: requestedAssets,
+      truncated,
+      detailsPending: requestedAssets.length > 0
+    }
+  };
+}
+
+async function fetchOutfitDetailsEnrichment(message) {
+  const outfitId = validUserId(message.outfitId);
+  if (!outfitId) return { ok: false, status: 400, message: 'Invalid outfit ID.' };
+
+  const requestedAssets = [];
+  const seen = new Set();
+  for (const asset of Array.isArray(message.items) ? message.items.slice(0, PAGE_SIZE) : []) {
+    const id = validUserId(asset?.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const typeId = asset?.assetTypeId;
+    requestedAssets.push({
+      id,
+      name: String(asset?.name || 'Item').slice(0, 120),
+      assetType: String(asset?.assetType || '').slice(0, 80),
+      assetTypeId: typeId != null && Number.isSafeInteger(Number(typeId)) ? Number(typeId) : null
+    });
+  }
+
+  const name = String(message.name || `Outfit ${outfitId}`).slice(0, 100);
+  const truncated = message.truncated === true;
+  if (!requestedAssets.length) {
+    return {
+      ok: true,
+      status: 200,
+      payload: { outfitId, name, items: [], truncated, detailsPending: false }
+    };
+  }
   const ids = requestedAssets.map((asset) => asset.id);
   const [catalogResult, thumbnailResult, bundleLookup] = await Promise.all([
     fetchCatalogAssetDetails(ids).catch(() => ({ ok: false, status: 0, payload: null })),
@@ -1823,7 +1849,7 @@ async function fetchOutfitDetails(message) {
     status: 200,
     payload: {
       outfitId,
-      name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
+      name,
       items,
       truncated,
       catalogAvailable: catalogResult?.ok === true,
@@ -3617,6 +3643,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_PAGE', (message) => fetchOutfitPage(message)],
   ['ROIMPR_OUTFITS_THUMBNAILS', (message) => fetchOutfitThumbnails(message)],
   ['ROIMPR_OUTFITS_DETAILS', (message) => fetchOutfitDetails(message)],
+  ['ROIMPR_OUTFITS_DETAILS_ENRICH', (message) => fetchOutfitDetailsEnrichment(message)],
   ['ROIMPR_PRIVACY_GET', () => fetchUserPrivacySettings()],
   ['ROIMPR_PRIVACY_SET', (message) => postUserPrivacySettings(message.values)],
   ['ROIMPR_PRIVACY_VALUES', () => fetchUserPrivacyValues()],
