@@ -12,7 +12,7 @@
   const DETAILS_MODAL_ID = 'RoImpr-profile-outfit-details-modal';
   const STYLE_ID = 'RoImpr-profile-outfits-style';
   const ROUTE_EVENT = 'roimpr:route-change';
-  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}#${MODAL_ID} .RoImpr-outfits-back{min-height:32px;padding:0 10px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.05));color:var(--color-content-default,#393b3d);font:inherit;font-size:12px;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-back[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:6px 8px 8px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:2px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:3px 2px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}#${MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;overflow:auto;padding:14px 18px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:14px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:20px;cursor:pointer}#${MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${MODAL_ID} .RoImpr-outfit-details-main{display:flex;align-items:center;gap:12px;min-height:92px}#${MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-details-total{font-size:13px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}#${MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:5px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:11px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:10px;line-height:1.2}#${MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:11px}#${DETAILS_MODAL_ID}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);color:var(--color-content-default,#393b3d);font:inherit}#${DETAILS_MODAL_ID}[data-open="true"]{display:flex}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{position:relative;display:flex;flex-direction:column;width:min(980px,calc(100vw - 48px));max-height:min(820px,calc(100vh - 48px));min-height:280px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:0 12px 48px rgba(0,0,0,.28)}@media(max-width:650px){#${DETAILS_MODAL_ID}{padding:10px}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}}#${DETAILS_MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1;overflow:auto;padding:18px 22px 22px;background:var(--color-surface-0,#fff)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:18px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:250px;text-align:center}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;align-self:center;margin-inline:auto;width:220px;height:220px;flex:0 0 220px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-total{font-size:17px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;border-radius:5px;background:var(--color-surface-0,#fff);color:inherit;text-decoration:none;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-item:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:100px;height:100px;flex:0 0 100px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:15px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:14px;line-height:1.2}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:16px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:15px}`;
+  const CSS = `#${MODAL_ID}{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.18);color:var(--color-content-default,#393b3d);font:inherit}#${MODAL_ID}[data-open="true"]{display:flex}#${MODAL_ID} .RoImpr-outfits-dialog{display:flex;flex-direction:column;width:min(1180px,calc(100vw - 32px));max-height:min(880px,calc(100vh - 48px));min-height:300px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:none}#${MODAL_ID} .RoImpr-outfits-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfits-heading{min-width:0}#${MODAL_ID} .RoImpr-outfits-title{margin:0;color:var(--color-content-default,#393b3d);font-size:18px;font-weight:600}#${MODAL_ID} .RoImpr-outfits-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}#${MODAL_ID} .RoImpr-outfits-back{min-height:32px;padding:0 10px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.05));color:var(--color-content-default,#393b3d);font:inherit;font-size:12px;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-back[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:0;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;line-height:1;cursor:pointer}#${MODAL_ID} .RoImpr-outfits-close:hover{background:var(--color-state-hover,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfits-status{padding:4px 18px 10px;color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfits-status:empty{display:none}#${MODAL_ID} .RoImpr-outfits-grid-wrap{min-height:0;overflow:auto;padding:6px 8px 8px}#${MODAL_ID} .RoImpr-outfits-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfit-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:2px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-1,rgba(0,0,0,.035));color:var(--color-content-default,#393b3d);text-align:left;cursor:pointer;box-shadow:none;outline:none}#${MODAL_ID} .RoImpr-outfit-card:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${MODAL_ID} .RoImpr-outfit-card[aria-pressed="true"]{background:var(--color-shift-200,rgba(0,0,0,.1))}#${MODAL_ID} .RoImpr-outfit-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;border-radius:var(--radius-small,4px);background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-image{display:block;width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-placeholder{color:var(--color-content-muted,#72777d);font-size:11px;text-align:center;padding:6px}#${MODAL_ID} .RoImpr-outfit-name{display:-webkit-box;min-height:32px;margin:3px 2px 0;overflow:hidden;color:var(--color-content-default,#393b3d);font-size:12px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}#${MODAL_ID} .RoImpr-outfits-load-wrap{display:flex;justify-content:center;padding:0 18px 16px}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-action{min-height:34px;padding:0 14px;border:0;border-radius:var(--radius-medium,8px);background:var(--color-action-standard,#e6e7e8);color:var(--color-content-action-standard,#393b3d);font:inherit;cursor:pointer;box-shadow:none}#${MODAL_ID} .RoImpr-outfits-action:disabled{opacity:.5;cursor:default}#${MODAL_ID} .RoImpr-outfits-empty{grid-column:1/ -1;padding:40px 16px;color:var(--color-content-muted,#72777d);text-align:center}#${WRAPPER_ID}{position:absolute!important;display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 8px))!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important;pointer-events:auto!important}#${BUTTON_ID}{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;vertical-align:middle!important;white-space:nowrap!important}#${BUTTON_ID}:disabled{cursor:default!important;opacity:.55!important}@media(max-width:1150px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:1000px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:820px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:650px){#${MODAL_ID}{padding:10px}#${MODAL_ID} .RoImpr-outfits-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#${MODAL_ID} .RoImpr-outfits-grid-wrap{padding:10px}#${MODAL_ID} .RoImpr-outfits-header{padding:12px}}@media(max-width:440px){#${MODAL_ID} .RoImpr-outfits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}#${MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;overflow:auto;padding:14px 18px 18px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:14px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:20px;cursor:pointer}#${MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${MODAL_ID} .RoImpr-outfit-details-main{display:flex;align-items:center;gap:12px;min-height:92px}#${MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-details-total{font-size:13px;font-weight:600;color:var(--color-content-default,#393b3d)}#${MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}#${MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:5px;background:var(--color-surface-0,#fff)}#${MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:11px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:10px;line-height:1.2}#${MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:12px}#${MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:11px}#${DETAILS_MODAL_ID}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);color:var(--color-content-default,#393b3d);font:inherit}#${DETAILS_MODAL_ID}[data-open="true"]{display:flex}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{position:relative;display:flex;flex-direction:column;width:min(980px,calc(100vw - 48px));max-height:min(820px,calc(100vh - 48px));min-height:280px;overflow:hidden;border:0;border-radius:var(--radius-medium,8px);background:var(--color-surface-0,#fff);box-shadow:0 12px 48px rgba(0,0,0,.28)}@media(max-width:650px){#${DETAILS_MODAL_ID}{padding:10px}#${DETAILS_MODAL_ID} .RoImpr-outfits-details-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}}#${DETAILS_MODAL_ID} .RoImpr-outfit-details{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1;overflow:auto;padding:18px 22px 22px;background:var(--color-surface-0,#fff)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-grid-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfits-load-wrap[hidden]{display:none!important}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:34px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-title{margin:0;font-size:18px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-summary{margin:3px 0 0;color:var(--color-content-muted,#72777d);font-size:12px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:transparent;color:var(--color-content-default,#393b3d);font:inherit;font-size:24px;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-close:hover{background:var(--color-state-hover,rgba(0,0,0,.08))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:250px;text-align:center}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview{display:flex;align-items:center;justify-content:center;align-self:center;margin-inline:auto;width:220px;height:220px;flex:0 0 220px;overflow:hidden;border-radius:6px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-preview img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-total{font-size:17px;font-weight:600;color:var(--color-content-default,#393b3d)}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;border-radius:5px;background:var(--color-surface-0,#fff);color:inherit;text-decoration:none;cursor:pointer}#${DETAILS_MODAL_ID} .RoImpr-outfit-item:hover{background:var(--color-state-hover,rgba(0,0,0,.07))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image{display:flex;align-items:center;justify-content:center;width:100px;height:100px;flex:0 0 100px;overflow:hidden;border-radius:4px;background:var(--color-surface-2,rgba(0,0,0,.06))}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-image img{width:100%;height:100%;object-fit:contain}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-copy{min-width:0;display:flex;flex-direction:column;gap:2px}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-name{overflow:hidden;color:var(--color-content-default,#393b3d);font-size:15px;font-weight:500;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}#${DETAILS_MODAL_ID} .RoImpr-outfit-item-meta{color:var(--color-content-muted,#72777d);font-size:14px;line-height:1.2}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-loading{color:var(--color-content-muted,#72777d);font-size:16px}#${DETAILS_MODAL_ID} .RoImpr-outfit-details-note{color:var(--color-content-muted,#72777d);font-size:15px}`;
 
   let enabled = false;
   let currentUserId = null;
@@ -418,6 +418,7 @@
           <div class="RoImpr-outfit-details-header">
             <div>
               <h3 class="RoImpr-outfit-details-title" id="RoImpr-outfit-details-title" data-role="details-title">Outfit details</h3>
+              <p class="RoImpr-outfit-details-summary" data-role="details-summary"></p>
               
             </div>
           </div>
@@ -591,6 +592,16 @@
   async function requestOutfitDetailsEnrichment(outfitId, details) {
     return chrome.runtime.sendMessage({
       type: 'ROIMPR_OUTFITS_DETAILS_ENRICH',
+      outfitId,
+      name: details.name,
+      truncated: details.truncated === true,
+      items: details.items
+    });
+  }
+
+  async function requestOutfitDetailsBundleEnrichment(outfitId, details) {
+    return chrome.runtime.sendMessage({
+      type: 'ROIMPR_OUTFITS_BUNDLES_ENRICH',
       outfitId,
       name: details.name,
       truncated: details.truncated === true,
@@ -890,25 +901,60 @@
     return item.imageUrl ? 10 : 0;
   }
 
+  function isAnimationAsset(item) {
+    const typeId = Number(item?.assetTypeId);
+    const type = String(item?.assetType || '').toLowerCase();
+    const name = String(item?.name || '').toLowerCase();
+    return /animation/.test(type) ||
+      [48, 49, 50, 51, 52, 53, 54, 55, 56].includes(typeId) ||
+      /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
+  }
+
   function getOutfitDisplayItems(items) {
     const displayItems = [];
     const bundlesById = new Map();
+
     for (const item of items) {
       if (isMoodAnimationAsset(item)) continue;
+      const isAnimationBundle = Boolean(item.bundleId) && isAnimationAsset(item);
       if (!item.bundleId) {
         displayItems.push(item);
         continue;
       }
-      let grouped = bundlesById.get(item.bundleId);
+
+      const groupKey = isAnimationBundle ? '__roimpr-animation-pack__' : String(item.bundleId);
+      let grouped = bundlesById.get(groupKey);
       if (!grouped) {
         grouped = {
           ...item,
           representativePriority: -1,
-          bundleImageUrl: item.bundleImageUrl || ''
+          bundleImageUrl: item.bundleImageUrl || '',
+          animationBundleIds: isAnimationBundle ? new Set() : null,
+          animationBundleTotal: 0,
+          animationBundleHasPrice: false,
+          animationBundleMissingPrice: false,
+          animationBundleHasResale: false
         };
-        bundlesById.set(item.bundleId, grouped);
+        bundlesById.set(groupKey, grouped);
         displayItems.push(grouped);
       }
+
+      if (isAnimationBundle) {
+        grouped.bundleName = 'Animation pack';
+        grouped.bundleType = 'Animations';
+        if (!grouped.animationBundleIds.has(String(item.bundleId))) {
+          grouped.animationBundleIds.add(String(item.bundleId));
+          const bundleCost = getOutfitBundleCost(item);
+          if (bundleCost) {
+            grouped.animationBundleTotal += bundleCost.value;
+            grouped.animationBundleHasPrice = true;
+            if (bundleCost.kind === 'resale') grouped.animationBundleHasResale = true;
+          } else {
+            grouped.animationBundleMissingPrice = true;
+          }
+        }
+      }
+
       if (!grouped.bundleImageUrl && item.bundleImageUrl) {
         grouped.bundleImageUrl = item.bundleImageUrl;
       }
@@ -921,6 +967,27 @@
         grouped.assetType = item.assetType || grouped.assetType;
         grouped.assetTypeId = item.assetTypeId ?? grouped.assetTypeId;
       }
+    }
+
+    for (const grouped of bundlesById.values()) {
+      if (!grouped.animationBundleIds) continue;
+      if (grouped.animationBundleHasPrice && !grouped.animationBundleMissingPrice) {
+        if (grouped.animationBundleHasResale) {
+          grouped.bundleLowestResalePrice = grouped.animationBundleTotal;
+          grouped.bundlePrice = null;
+        } else {
+          grouped.bundlePrice = grouped.animationBundleTotal;
+          grouped.bundleLowestResalePrice = null;
+        }
+      } else {
+        grouped.bundlePrice = null;
+        grouped.bundleLowestResalePrice = null;
+      }
+      delete grouped.animationBundleIds;
+      delete grouped.animationBundleTotal;
+      delete grouped.animationBundleHasPrice;
+      delete grouped.animationBundleMissingPrice;
+      delete grouped.animationBundleHasResale;
     }
     return displayItems;
   }
@@ -935,13 +1002,16 @@
     if (!detailsModal || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
     const panel = detailsModal.querySelector('[data-role="details"]');
     const title = panel.querySelector('[data-role="details-title"]');
+    const summary = panel.querySelector('[data-role="details-summary"]');
     const main = panel.querySelector('[data-role="details-main"]');
     const itemContainer = panel.querySelector('[data-role="details-items"]');
     const note = panel.querySelector('[data-role="details-note"]');
     const pending = details.detailsPending === true;
+    const bundlePending = details.bundlePending === true;
     const failed = details.enrichmentFailed === true;
 
     title.textContent = details.name || outfit.name;
+    summary.textContent = 'Outfit ID: ' + outfit.id;
     const items = Array.isArray(details.items) ? details.items.filter((item) => !isMoodAnimationAsset(item)) : [];
     const displayItems = getOutfitDisplayItems(items);
     main.replaceChildren();
@@ -958,9 +1028,9 @@
     cost.textContent = pending ? 'Loading prices…' : !items.length || failed
       ? 'Total unavailable'
       : pricing.unknownCount === 0
-        ? `Total: ${formatRobux(pricing.knownTotal)}`
+        ? 'Total: ' + formatRobux(pricing.knownTotal)
         : pricing.knownCount
-          ? `Known total: ${formatRobux(pricing.knownTotal)}`
+          ? 'Known total: ' + formatRobux(pricing.knownTotal)
           : 'Total unavailable';
 
     const fragment = document.createDocumentFragment();
@@ -970,13 +1040,13 @@
       const hasBundle = Boolean(item.bundleId);
       const bundleName = item.bundleName || 'Original bundle';
       card.href = hasBundle
-        ? `https://www.roblox.com/bundles/${encodeURIComponent(String(item.bundleId))}/`
-        : `https://www.roblox.com/catalog/${encodeURIComponent(String(item.id))}/`;
+        ? 'https://www.roblox.com/bundles/' + encodeURIComponent(String(item.bundleId)) + '/'
+        : 'https://www.roblox.com/catalog/' + encodeURIComponent(String(item.id)) + '/';
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
       card.setAttribute('aria-label', hasBundle
-        ? `Open ${bundleName} bundle in Roblox catalog`
-        : `Open ${item.name || 'Item'} in Roblox catalog`);
+        ? 'Open ' + bundleName + ' bundle in Roblox catalog'
+        : 'Open ' + (item.name || 'Item') + ' in Roblox catalog');
 
       const imageWrap = document.createElement('div');
       imageWrap.className = 'RoImpr-outfit-item-image';
@@ -990,7 +1060,7 @@
         image.addEventListener('error', () => { image.remove(); imageWrap.textContent = 'No image'; }, { once: true });
         imageWrap.appendChild(image);
       } else {
-        imageWrap.textContent = pending ? 'Loading…' : 'No image';
+        imageWrap.textContent = pending || bundlePending ? 'Loading…' : 'No image';
       }
 
       const copy = document.createElement('div');
@@ -1008,12 +1078,12 @@
         if (hasBundle) {
           const bundleCost = getOutfitBundleCost(item);
           priceLabel = bundleCost
-            ? bundleCost.kind === 'resale' ? `Resale: ${formatRobux(bundleCost.value)}` : formatRobux(bundleCost.value)
+            ? bundleCost.kind === 'resale' ? 'Resale: ' + formatRobux(bundleCost.value) : formatRobux(bundleCost.value)
             : item.bundleIsOffSale ? 'Off sale' : 'Price unavailable';
         } else {
           const itemCost = getOutfitItemCost(item);
           priceLabel = itemCost
-            ? itemCost.kind === 'resale' ? `Resale: ${formatRobux(itemCost.value)}` : formatRobux(itemCost.value)
+            ? itemCost.kind === 'resale' ? 'Resale: ' + formatRobux(itemCost.value) : formatRobux(itemCost.value)
             : item.isOffSale ? 'Off sale' : 'Price unavailable';
         }
       }
@@ -1026,17 +1096,17 @@
     }
     itemContainer.replaceChildren(fragment);
 
-    note.textContent = pending ? 'Loading item images and prices…' : failed
-      ? details.errorMessage || 'Some item details could not be loaded.'
-      : [
-          details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
-          details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
-            ? 'Some original bundles or bundle prices could not be loaded.' : '',
-          details.bundleThumbnailsAvailable === false ? 'Some original bundle images may be unavailable.' : '',
-          details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
-        ].filter(Boolean).join(' ');
+    note.textContent = pending ? 'Loading item details…' :
+      bundlePending ? 'Loading bundle details…' :
+      failed ? details.errorMessage || 'Some item details could not be loaded.' :
+      [
+        details.catalogAvailable === false ? 'Catalog pricing is temporarily unavailable.' : '',
+        details.bundleLookupAvailable === false || details.bundlePricingAvailable === false
+          ? 'Some original bundles or bundle prices could not be loaded.' : '',
+        details.bundleThumbnailsAvailable === false ? 'Some original bundle images may be unavailable.' : '',
+        details.thumbnailsAvailable === false ? 'Some item images may be unavailable.' : ''
+      ].filter(Boolean).join(' ');
   }
-
   async function selectOutfit(outfit, card) {
     if (!modal) return;
     if (!detailsModal) createDetailsModal();
@@ -1052,6 +1122,7 @@
     detailsModal.dataset.open = 'true';
     const panel = detailsModal.querySelector('[data-role="details"]');
     panel.querySelector('[data-role="details-title"]').textContent = outfit.name;
+    panel.querySelector('[data-role="details-summary"]').textContent = 'Outfit ID: ' + outfit.id;
     panel.querySelector('[data-role="details-main"]').replaceChildren();
 
     const preview = document.createElement('div');
@@ -1080,10 +1151,10 @@
         error.className = 'RoImpr-outfit-details-loading';
         error.textContent = result?.message || 'Could not load outfit details.';
         panel.querySelector('[data-role="details-main"]').replaceChildren(preview, error);
-            return;
+        return;
       }
 
-      const base = { ...result.payload, detailsPending: result.payload.detailsPending === true };
+      const base = { ...result.payload, detailsPending: true };
       renderOutfitDetails(outfit, base);
       if (!base.detailsPending) return;
 
@@ -1106,24 +1177,57 @@
         return;
       }
 
-      if (enriched.payload.retryAfterMs > 0) {
-        applyRateLimit({ retryAfterMs: enriched.payload.retryAfterMs }, 'outfit item details');
+      const catalogDetails = { ...enriched.payload, detailsPending: false };
+      if (catalogDetails.retryAfterMs > 0) {
+        applyRateLimit({ retryAfterMs: catalogDetails.retryAfterMs }, 'outfit item details');
       }
+      renderOutfitDetails(outfit, catalogDetails);
+      if (!catalogDetails.bundlePending) {
+        if (catalogDetails.catalogAvailable && catalogDetails.thumbnailsAvailable) {
+          outfitDetailsCache.set(outfit.id, catalogDetails);
+        }
+        return;
+      }
+
+      let bundles;
+      try {
+        bundles = await requestOutfitDetailsBundleEnrichment(outfit.id, catalogDetails);
+      } catch {
+        bundles = { ok: false, message: 'Could not connect to Roblox.' };
+      }
+      if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
+
+      if (!bundles?.ok || !bundles.payload || !Array.isArray(bundles.payload.items)) {
+        if (bundles?.status === 429) applyRateLimit(bundles, 'outfit bundle requests');
+        renderOutfitDetails(outfit, {
+          ...catalogDetails,
+          bundlePending: false,
+          bundleLookupAvailable: false,
+          errorMessage: bundles?.message || 'Bundle details are unavailable.'
+        });
+        return;
+      }
+
+      if (bundles.payload.retryAfterMs > 0) {
+        applyRateLimit({ retryAfterMs: bundles.payload.retryAfterMs }, 'outfit bundle requests');
+      }
+      renderOutfitDetails(outfit, bundles.payload);
       if (
-        enriched.payload.catalogAvailable !== false &&
-        enriched.payload.thumbnailsAvailable !== false &&
-        enriched.payload.bundleLookupAvailable !== false &&
-        enriched.payload.bundlePricingAvailable !== false &&
-        enriched.payload.bundleThumbnailsAvailable !== false
+        catalogDetails.catalogAvailable &&
+        catalogDetails.thumbnailsAvailable &&
+        bundles.payload.bundleLookupAvailable &&
+        bundles.payload.bundlePricingAvailable &&
+        bundles.payload.bundleThumbnailsAvailable
       ) {
-        outfitDetailsCache.set(outfit.id, enriched.payload);
+        outfitDetailsCache.set(outfit.id, bundles.payload);
       }
-      renderOutfitDetails(outfit, enriched.payload);
     } catch {
       if (token !== detailRequestToken || selectedOutfitId !== outfit.id || !isOutfitDetailsOpen()) return;
-        panel.querySelector('[data-role="details-main"]').textContent = 'Could not connect to Roblox.';
+      panel.querySelector('[data-role="details-main"]').textContent = 'Could not connect to Roblox.';
     }
   }
+
+
   function apiErrorMessage(result) {
     if (result?.status === 403 || result?.status === 401) return 'Roblox does not allow this outfit list to be viewed.';
     if (result?.status === 429) return 'Roblox is rate-limiting outfit requests.';
