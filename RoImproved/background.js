@@ -1723,7 +1723,7 @@ async function fetchOutfitDetails(message) {
     status: 200,
     payload: {
       outfitId,
-      name: String(model?.name ?? model?.Name ?? `Outfit ${outfitId}`).slice(0, 100),
+      name: String(model?.name ?? model?.Name ?? 'Outfit').slice(0, 100),
       items: requestedAssets,
       truncated,
       detailsPending: requestedAssets.length > 0
@@ -1750,7 +1750,7 @@ async function fetchOutfitDetailsEnrichment(message) {
     });
   }
 
-  const name = String(message.name || `Outfit ${outfitId}`).slice(0, 100);
+  const name = String(message.name || 'Outfit').slice(0, 100);
   const truncated = message.truncated === true;
   if (!requestedAssets.length) {
     return {
