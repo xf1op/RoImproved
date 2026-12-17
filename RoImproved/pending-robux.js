@@ -81,7 +81,7 @@
     row.style.whiteSpace = 'nowrap';
     row.style.cursor = 'default';
     row.style.userSelect = 'none';
-    row.textContent = 'Total: Loading…';
+    row.textContent = 'Pending: Loading…';
 
     const groups = [...menu.children].filter((child) => child.getAttribute('role') === 'group');
     const lastGroup = groups[groups.length - 1];
@@ -91,7 +91,7 @@
   }
 
   function formatRobux(value) {
-    return 'Total: ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + 'R$';
+    return 'Pending: ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value) + 'R$';
   }
 
   function showResult(result) {
@@ -112,7 +112,7 @@
         : 'Combined personal pending balance and ' + (payload.groupCount || 0) + ' group balance(s).');
       return;
     }
-    row.textContent = result?.status === 401 ? 'Total: Sign in required' : 'Total: Unavailable';
+    row.textContent = result?.status === 401 ? 'Pending: Sign in required' : 'Pending: Unavailable';
     row.setAttribute('aria-label', result?.message || 'Could not load pending Robux.');
   }
 
@@ -124,11 +124,11 @@
     }
 
     if (requestPromise) {
-      row.textContent = 'Total: Loading…';
+      row.textContent = 'Pending: Loading…';
       return;
     }
 
-    row.textContent = 'Total: Loading…';
+    row.textContent = 'Pending: Loading…';
 
     try {
       requestPromise = Promise.resolve(chrome.runtime.sendMessage({

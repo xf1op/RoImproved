@@ -1118,8 +1118,9 @@ function retryAfterMs(response, payload) {
   if (response.status === 429) {
     const retryMsHeader = headers.get('retry-after-ms') || headers.get('retry-in-ms');
     const retryHeader = headers.get('retry-after') || headers.get('retry-in');
-    let duration = parseRetryValue(retryMsHeader, 'milliseconds') ||
-      parseRetryValue(retryHeader) || resetMs;
+    // x-ratelimit-reset (seconds until the limit resets) decides the wait; the other headers are fallbacks.
+    let duration = resetMs || parseRetryValue(retryMsHeader, 'milliseconds') ||
+      parseRetryValue(retryHeader);
 
     const error = payload?.errors?.[0];
     const bodySeconds = error?.retryAfterSeconds ?? error?.retryAfter ?? error?.retryInSeconds ?? error?.retryIn ??
