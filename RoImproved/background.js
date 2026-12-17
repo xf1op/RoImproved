@@ -1541,7 +1541,8 @@ function isAnimationOutfitAsset(asset) {
   const type = String(asset?.assetType || '').toLowerCase();
   const name = String(asset?.name || '').toLowerCase();
   return /animation/.test(type) ||
-    [48, 49, 50, 51, 52, 53, 54, 55, 56].includes(typeId) ||
+    [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
+    /animation/.test(name) ||
     /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name);
 }
 
@@ -1550,8 +1551,9 @@ function isOutfitBundleCandidate(asset) {
   if (typeId === 78) return false;
   const type = String(asset?.assetType || '').toLowerCase();
   const name = String(asset?.name || '').toLowerCase();
-  return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
+  return [17, 24, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 70, 71, 79].includes(typeId) ||
     /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
+    /animation/.test(name) ||
     /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name) ||
     /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
 }
