@@ -917,8 +917,8 @@
     const name = String(item?.name || '').toLowerCase();
     return [17, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 70, 71, 79].includes(typeId) ||
       /(head|body|torso|arm|leg|dynamic|animation|shoe)/.test(type) ||
-      /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\\s|$)/.test(name) ||
-      /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
+      /^(walk|run|swim|idle|jump|fall|climb|pose|mood)(?:\s|$)/.test(name) ||
+      /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
   }
 
   function getOutfitDisplayItems(items) {
