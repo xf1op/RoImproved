@@ -1794,16 +1794,16 @@ async function fetchOutfitDetailsEnrichment(message) {
     ])
     .filter(([id, imageUrl]) => id && imageUrl));
 
+  const numberOrNull = (value) => {
+    const number = Number(value);
+    return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
+      ? number : null;
+  };
   const items = requestedAssets.map((asset) => {
     const details = catalogById.get(asset.id) || {};
     const priceValue = details.price ?? details.Price;
     const resaleValue = details.lowestResalePrice ?? details.LowestResalePrice ??
       details.lowestPrice ?? details.LowestPrice;
-    const numberOrNull = (value) => {
-      const number = Number(value);
-      return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
-        ? number : null;
-    };
     const catalogAssetType = details.assetType?.name ?? details.AssetType?.Name ??
       details.assetType ?? details.AssetType ?? asset.assetType;
     const bundle = bundleLookup.selectedByAsset.get(asset.id) || null;
