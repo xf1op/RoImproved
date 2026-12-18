@@ -4,7 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoImproved</title>
-  <style>:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#14171c;color:#edf0f4}*{box-sizing:border-box}body{width:300px;max-height:500px;margin:0;overflow-y:auto;background:#14171c;font-size:14px}header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #252a32}h1{margin:0;font-size:18px;font-weight:700}header p{margin:1px 0 0;color:#9ea8b5;font-size:12px}.version{color:#8f9aaa;font-size:12px}main{padding:0 10px 5px}.group{padding:6px 0;border-bottom:1px solid #252a32}h2{margin:0 0 2px;color:#aab4c1;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px;padding:2px 0;cursor:pointer}.setting strong,.feature-row strong{display:block;font-size:14px;font-weight:550}.setting small{display:block;max-width:270px;margin-top:1px;color:#98a3b1;font-size:12px;line-height:1.25}input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:#8ba9d4;flex:0 0 auto}.hint{margin:2px 0 0;color:#8e99a8;font-size:12px;line-height:1.3}.feature-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.state{flex:0 0 auto;color:#a8c5a8;font-size:12px}button{color:#f2f4f7;border:0;cursor:pointer;font:inherit}.text-button{padding:2px 0;color:#a8bddb;background:transparent;font-size:12px}.text-button:hover{color:#d4e2f5}footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 8px;color:#7f8a98;font-size:11px}#sidebarButtonOptions{margin-top:2px}#sidebarButtonOptions summary{padding:3px 0;color:#a8bddb;cursor:pointer;font-size:12px}#sidebarButtonList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;min-width:0;margin:0;padding:0;border:0}#sidebarButtonList:disabled{opacity:.45}.compact-setting{min-height:23px;padding:1px 0;gap:5px}.compact-setting span{color:#c8d0da;font-size:12px}input:focus-visible,button:focus-visible,summary:focus-visible{outline:1px solid #8ba9d4;outline-offset:1px}.key-config{padding:4px 0 2px}.key-config p{margin:3px 0 6px;color:#98a3b1;font-size:11px;line-height:1.35}.key-config input{display:block;width:100%;height:29px;padding:4px 7px;border:1px solid #343c48;border-radius:5px;background:#0f1217;color:#edf0f4;font:12px system-ui}.key-config .key-remember{display:flex;align-items:center;gap:6px;margin-top:7px;color:#b6c0cd;font-size:11px}.key-config .key-remember input{display:inline-block;flex:0 0 auto;width:13px;height:13px;margin:0;padding:0}.key-actions{display:flex;align-items:center;gap:7px;margin-top:6px}.key-actions button{padding:4px 8px;border:1px solid #343c48;border-radius:5px;background:#222934;font-size:11px}.key-status{margin-top:4px;color:#9fbea4;font-size:11px}.key-preview{display:flex;align-items:center;gap:8px;margin-top:6px}.key-preview[hidden]{display:none}.key-preview img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#262b34}.key-preview span{color:#aeb8c6;font-size:11px;line-height:1.3}</style>
+  <style>
+    :root{color-scheme:dark;font:13px system-ui,sans-serif;color:#fff;background:#000}
+    *{box-sizing:border-box}
+    body{width:320px;max-height:600px;margin:0;overflow:auto;background:#000}
+    header,footer{padding:9px 11px}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242424}
+    h1{margin:0;font-size:17px;font-weight:650}
+    header p,.version,small,.hint{color:#aaa}
+    header p{margin:2px 0 0;font-size:11px}
+    .version{font-size:11px}
+    main{padding:0 11px}
+    .group{padding:8px 0;border-bottom:1px solid #242424}
+    h2{margin:0 0 4px;font-size:13px;font-weight:650}
+    .setting{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:4px 0;cursor:pointer}
+    .setting span{display:block;min-width:0}
+    .setting strong{font-size:13px;font-weight:550}
+    .setting small,.hint{display:block;margin-top:2px;font-size:11px;line-height:1.35}
+    input[type=checkbox]{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:#fff}
+    details{margin-top:5px}
+    summary{color:#fff;cursor:pointer}
+    fieldset{min-width:0;margin:5px 0 0;padding:0;border:0}
+    #sidebarButtonList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+    .compact-setting{min-height:23px}
+    .compact-setting span{font-size:12px}
+    #sidebarButtonList:disabled{opacity:.5}
+    button,a{font:inherit;color:#fff}
+    button{padding:4px 7px;border:1px solid #444;background:#111;cursor:pointer}
+    .text-button{padding:2px 0;border:0;background:none;color:#fff;font-size:11px;text-decoration:underline}
+    input[type=text],input[type=password]{width:100%;height:28px;padding:4px 6px;border:1px solid #444;background:#111;color:#fff;font:12px system-ui}
+    .key-config p{margin:5px 0;color:#aaa;font-size:11px;line-height:1.4}
+    .key-remember{display:flex;align-items:center;gap:6px;margin-top:7px;color:#aaa;font-size:11px}
+    .key-remember input{width:13px;height:13px;margin:0}
+    .key-actions{display:flex;align-items:center;gap:7px;margin-top:6px}
+    .key-actions button{font-size:11px}
+    .key-status{margin-top:5px;color:#aaa;font-size:11px}
+    .key-preview{display:flex;align-items:center;gap:8px;margin-top:6px}
+    .key-preview[hidden]{display:none}
+    .key-preview img{width:48px;height:48px;object-fit:cover;background:#222}
+    .key-preview span{color:#aaa;font-size:11px}
+    #pendingRobuxGroupList{display:grid;gap:4px;margin:5px 0}
+    .pending-robux-group-row{display:flex;gap:5px}
+    .pending-robux-group-row input{min-width:0;flex:1}
+    .pending-robux-group-row button{width:28px;height:28px;padding:0;font-size:16px}
+    footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aaa;font-size:11px}
+    #saveStatus{max-width:225px}
+    input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:2px}
+  </style>
 </head>
 <body>
   <header>
@@ -19,7 +65,7 @@
     <section class="group">
       <h2>Page Cleanup</h2>
       <label class="setting" for="cleanHomePage"><span><strong>Clean Home page</strong><small>Removes unnecessary homepage sections.</small></span><input type="checkbox" id="cleanHomePage"></label>
-      <label class="setting" for="removePageFooter"><span><strong>Remove bottom section</strong><small>Removes Roblox support on the bottom from all pages.</small></span><input type="checkbox" id="removePageFooter"></label>
+      <label class="setting" for="removePageFooter"><span><strong>Remove bottom section</strong><small>Removes the support footer from all pages.</small></span><input type="checkbox" id="removePageFooter"></label>
     </section>
     <section class="group">
       <h2>Game Links</h2>
@@ -58,7 +104,7 @@
     </section>
     <section class="group">
       <h2>Account Controls</h2>
-      <label class="setting" for="privacyControlsEnabled"><span><strong>Inventory and presnce controls</strong><small>Shows the inventory and presence settings in top bar.</small></span><input type="checkbox" id="privacyControlsEnabled"></label>
+      <label class="setting" for="privacyControlsEnabled"><span><strong>Inventory and presence controls</strong><small>Shows the inventory and presence settings in top bar.</small></span><input type="checkbox" id="privacyControlsEnabled"></label>
       <label class="setting" for="voiceChatStatusEnabled"><span><strong>Voice chat status</strong><small>Shows the voice chat status in top bar.</small></span><input type="checkbox" id="voiceChatStatusEnabled"></label>
       <label class="setting" for="chatSettingsEnabled"><span><strong>Chat settings</strong><small>Shows an icon to set game, party and direct chat settings.</small></span><input type="checkbox" id="chatSettingsEnabled"></label>
       <label class="setting" for="adsPreferencesEnabled"><span><strong>Ad preferences</strong><small>Shows an icon to turn personalized ads and data selling on or off.</small></span><input type="checkbox" id="adsPreferencesEnabled"></label>
@@ -85,11 +131,19 @@
     </section>
     <section class="group">
       <h2>Profile</h2>
+      <label class="setting" for="mutualFriendsEnabled"><span><strong>Mutual friends tab</strong><small>Adds a Mutual tab to user friends pages.</small></span><input type="checkbox" id="mutualFriendsEnabled"></label>
       <label class="setting" for="profileOutfitsEnabled"><span><strong>Outfits button</strong><small>Adds a button in profiles to view outfits.</small></span><input type="checkbox" id="profileOutfitsEnabled"></label>
       <label class="setting" for="badgeSortingEnabled"><span><strong>Fix badge sorting</strong><small>Sorts badges in the most recent order.</small></span><input type="checkbox" id="badgeSortingEnabled"></label>
       <label class="setting" for="favoritePlacesEnabled"><span><strong>Fix favorite games sorting</strong><small>Sorts favorite games from the most recent order.</small></span><input type="checkbox" id="favoritePlacesEnabled"></label>
       <label class="setting" for="betterServerListEnabled"><span><strong>Better server list</strong><small>Game pages: 100 servers per page, ping, join and share.</small></span><input type="checkbox" id="betterServerListEnabled"></label>
       <label class="setting" for="quickSaleToggleEnabled"><span><strong>Quick sale toggle</strong><small>Creator Hub: put items on or off sale from the list.</small></span><input type="checkbox" id="quickSaleToggleEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Pending Robux</h2>
+      <label class="setting" for="pendingRobuxEnabled"><span><strong>Pending Robux display</strong><small>Shows personal and selected group pending Robux.</small></span><input type="checkbox" id="pendingRobuxEnabled"></label>
+      <p class="hint">Group access needs Spend group funds permission.</p>
+      <div id="pendingRobuxGroupList"></div>
+      <button id="addPendingRobuxGroup" type="button" class="text-button">＋ Add group ID</button>
     </section>
     <section class="group">
       <h2>Transactions</h2>

@@ -11,11 +11,12 @@
   const PRIVACY_ITEM_ID = 'RoImpr-privacy-nav-item';
   const CACHE_MS = 60000;
   const OBSERVED_EVENT = 'roimpr:voice-settings-response';
+  const POLL_MS = 15000;
+  const EXPIRY_RETRY_MS = 3000;
 
   let item = null;
   let trigger = null;
   let menu = null;
-  let hoverTimer = 0;
   let countdownTimer = 0;
   let pinned = false;
   let inFlight = null;
@@ -29,8 +30,15 @@
   let navObserver = null;
   let observedNavRoot = null;
   let attachFrame = 0;
+  let pollTimer = 0;
+  let expiryRetryTimer = 0;
+  let expiryRetries = 0;
   const routeHandler = () => scheduleAttach();
   const observedHandler = (event) => acceptObservedPayload(event.detail);
+
+  // Roblox sends nothing when a suspension starts or ends, so the status is re-read regularly while the tab is visible.
+  const refreshNow = () => { if (featureEnabled && document.visibilityState === 'visible') loadStatus(true); };
+  const visibilityHandler = () => refreshNow();
 
   const CSS = `#${ITEM_ID}{position:fixed;top:0;right:12px;display:flex;align-items:center;z-index:1030}#${ITEM_ID} .RoImpr-voicechat-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:var(--radius-medium,8px);background:transparent;color:var(--color-content-default,inherit);cursor:pointer}#${ITEM_ID} .RoImpr-voicechat-trigger:hover,#${ITEM_ID} .RoImpr-voicechat-trigger[aria-expanded="true"]{background:var(--color-state-hover,rgba(128,128,128,.16))}#${ITEM_ID} .RoImpr-voicechat-trigger:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px}#${ITEM_ID} .RoImpr-voicechat-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:color .12s ease,stroke .12s ease}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="active"]{color:#2ebd68}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="suspended"]{color:#e6a23c}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="banned"]{color:#e05252}#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="inactive"],#${ITEM_ID} .RoImpr-voicechat-trigger[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}#${MENU_ID}{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;min-width:0;max-width:calc(100vw - 16px);padding:6px 9px;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 18%,var(--color-surface-0,#fff));border-radius:var(--radius-small,5px);background:var(--color-surface-0,#25272b);color:var(--color-content-default,inherit);box-shadow:0 2px 8px rgba(0,0,0,.22);font:600 12px/16px "Builder Sans","Helvetica Neue",Arial,sans-serif;white-space:nowrap;pointer-events:auto}#${MENU_ID}[data-state="active"]{color:#2ebd68}#${MENU_ID}[data-state="suspended"]{color:#e6a23c}#${MENU_ID}[data-state="banned"]{color:#e05252}#${MENU_ID}[data-state="inactive"],#${MENU_ID}[data-state="unknown"]{color:var(--color-content-muted,#9299a3)}`;
 
@@ -208,6 +216,15 @@
           cachedAt = Date.now();
         }
         render(cachedPayload || result.payload);
+        const shown = cachedPayload || result.payload;
+        const until = expiryTime(shown?.bannedUntil);
+        window.clearTimeout(expiryRetryTimer);
+        if (shown?.isBanned === true && until !== null && until <= Date.now() && expiryRetries < 8) {
+          expiryRetries += 1;
+          expiryRetryTimer = window.setTimeout(() => loadStatus(true), EXPIRY_RETRY_MS);
+        } else {
+          expiryRetries = 0;
+        }
         return result;
       } catch (error) {
         if (!cachedPayload) {
@@ -273,8 +290,6 @@
     if (menu) menu.hidden = true;
     trigger?.setAttribute('aria-expanded', 'false');
     pinned = false;
-    if (hoverTimer) clearTimeout(hoverTimer);
-    hoverTimer = 0;
     if (cachedPayload) updateCountdown(cachedPayload);
     detachCloseListeners();
   }
@@ -305,19 +320,6 @@
     trigger.removeAttribute('title');
     trigger.innerHTML = '<svg class="RoImpr-voicechat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg>';
 
-    trigger.addEventListener('mouseenter', () => {
-      if (pinned || !menu?.hidden) return;
-      if (hoverTimer) clearTimeout(hoverTimer);
-      hoverTimer = window.setTimeout(() => {
-        hoverTimer = 0;
-        if (item?.matches(':hover') && !pinned) openMenu(false);
-      }, 250);
-    });
-    item.addEventListener('mouseleave', () => {
-      if (hoverTimer) clearTimeout(hoverTimer);
-      hoverTimer = 0;
-      if (!pinned) closeMenu();
-    });
     trigger.addEventListener('click', () => {
       if (menu.hidden) openMenu(true);
       else if (pinned) closeMenu();
@@ -387,7 +389,7 @@
       installStyles();
       createItem();
       if (cachedPayload) render(cachedPayload);
-      else loadStatus(false);
+      else loadStatus(true);
     }
     if (item.parentElement !== document.body) (document.body || document.documentElement).appendChild(item);
     const list = findList();
@@ -414,6 +416,10 @@
     window.addEventListener('pageshow', routeHandler);
     window.addEventListener('hashchange', routeHandler);
     window.addEventListener('resize', routeHandler);
+    document.addEventListener('visibilitychange', visibilityHandler);
+    window.addEventListener('focus', visibilityHandler);
+    pollTimer = window.setInterval(refreshNow, POLL_MS);
+    loadStatus(true);
     // the privacy button is added to <body>: re-place when it appears or goes away
     bodyObserver = new MutationObserver(() => scheduleAttach());
     if (document.body) bodyObserver.observe(document.body, { childList: true });
@@ -427,6 +433,11 @@
     sizeObserver?.disconnect();
     sizedList = null;
     observedNavRoot = null;
+    window.clearInterval(pollTimer);
+    window.clearTimeout(expiryRetryTimer);
+    pollTimer = expiryRetryTimer = 0;
+    document.removeEventListener('visibilitychange', visibilityHandler);
+    window.removeEventListener('focus', visibilityHandler);
     if (started) {
       window.removeEventListener('roimpr:route-change', routeHandler);
       window.removeEventListener('pageshow', routeHandler);
@@ -438,9 +449,8 @@
     attachFrame = 0;
     started = false;
     closeMenu();
-    if (hoverTimer) clearTimeout(hoverTimer);
     if (countdownTimer) clearTimeout(countdownTimer);
-    hoverTimer = countdownTimer = 0;
+    countdownTimer = 0;
     item?.remove();
     item = trigger = menu = null;
     document.getElementById(STYLE_ID)?.remove();

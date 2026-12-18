@@ -74,7 +74,6 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = className;
-    button.title = title;
     button.setAttribute('aria-label', title);
     button.setAttribute('aria-expanded', 'false');
 
@@ -105,7 +104,7 @@
     button.type = 'button';
     button.className = className;
     button.textContent = label;
-    if (title) button.title = title;
+    if (title) button.setAttribute('aria-label', title);
     return button;
   }
 
@@ -312,12 +311,12 @@
       const ping = document.createElement('span');
       ping.className = 'RoImpr-game-server-ping content-muted';
       ping.textContent = Number.isFinite(pingValue) ? `${pingValue}ms` : '—ms';
-      ping.title = 'Server ping';
+      ping.setAttribute('aria-label', 'Server ping');
 
       const players = document.createElement('span');
       players.className = 'RoImpr-game-server-count content-emphasis';
       players.textContent = formatCount(server.playing, server.maxPlayers).replace(' players', '');
-      players.title = 'Players in server';
+      players.setAttribute('aria-label', 'Players in server');
 
       const stats = document.createElement('div');
       stats.className = 'RoImpr-game-server-public-stats';
@@ -366,7 +365,7 @@
       const serverId = String(server.id || '');
       if (!/^[\da-f-]{16,64}$/i.test(serverId)) {
         join.disabled = true;
-        join.title = 'Server ID is unavailable';
+        join.setAttribute('aria-label', 'Join unavailable: server ID is unavailable');
       } else {
         join.addEventListener('click', (event) => {
           event.preventDefault();
@@ -393,7 +392,7 @@
           ? server.linkCode.trim() : '';
       if (isPrivateServerUnavailable(server, accessCode)) {
         join.disabled = true;
-        join.title = 'This private server is expired or unavailable';
+        join.setAttribute('aria-label', 'Join unavailable: private server is expired or unavailable');
       } else {
         join.addEventListener('click', (event) => {
           event.preventDefault();

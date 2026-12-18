@@ -7,7 +7,7 @@
   const STYLE_ID = 'RoImpr-nc-style';
   const ITEM_ID = 'RoImpr-privacy-nav-item';
   const MENU_ID = 'RoImpr-privacy-menu';
-  const TITLE = 'Privacy, chat and ad controls';
+  const TITLE = 'Privacy, chat and preferences';
   const LABELS = {
     NoOne: 'No one', TrustedFriends: 'Trusted friends', Friends: 'Friends',
     FriendsAndFollowing: 'Friends & following', Following: 'Friends & following',
@@ -29,6 +29,9 @@
       rows: [
         ['whoCanSeeMyOnlineStatus', 'Online status', VISIBILITY_TRUSTED],
         ['whoCanJoinMeInExperiences', 'Current experience', JOIN],
+        ['whoCanSeeMyFriendsList', 'Friends list', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
+        ['whoCanSeeMyAboutSection', 'Bio', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
+        ['whoCanSeeMyPastUsernames', 'Previous names', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
         ['whoCanSeeMyInventory', 'Inventory', VISIBILITY]
       ]
     },
@@ -47,8 +50,9 @@
       ]
     },
     {
-      id: 'ads', setting: 'adsPreferencesEnabled', title: 'Ads', source: 'ROIMPR_PRIVACY_VALUES',
+      id: 'preferences', setting: 'adsPreferencesEnabled', title: 'Preferences', source: 'ROIMPR_PRIVACY_VALUES',
       rows: [
+        ['personalizedContent', 'Personalized Content', null, 'personalizedContent'],
         ['allowPersonalizedAdvertising', 'Personalized ads', null],
         ['allowSellShareData', 'Sell / share my data', null]
       ]
@@ -58,7 +62,7 @@
   const PROFILE_ANCHOR = 'li.age-bracket-label';
   const DEFAULTS = Object.fromEntries(SECTIONS.map((s) => [s.setting, false]));
 
-  const CSS = `#${ITEM_ID}{position:fixed;top:0;right:12px;display:flex;align-items:center;z-index:1030}#${ITEM_ID} .RoImpr-nc-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:var(--radius-medium,8px);background:transparent;color:var(--color-content-default,inherit);cursor:pointer}#${ITEM_ID} .RoImpr-nc-trigger:hover,#${ITEM_ID} .RoImpr-nc-trigger[aria-expanded="true"]{background:var(--color-state-hover,transparent)}#${ITEM_ID} .RoImpr-nc-trigger:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px}#${ITEM_ID} .RoImpr-nc-icon{display:block;width:22px;height:22px;fill:currentColor}#${MENU_ID}{position:absolute;top:calc(100% + 4px);right:0;left:auto;width:336px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);padding:4px 0;overflow-x:hidden;overflow-y:auto;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));border-radius:var(--radius-medium,8px);background:var(--color-surface-0,transparent);color:var(--color-content-default,inherit);box-shadow:var(--shadow-medium,none);font:13px/1.35 "Builder Sans","Helvetica Neue",Arial,sans-serif}#${MENU_ID}[hidden]{display:none!important}#${MENU_ID}:not([hidden]){display:block!important}#${MENU_ID} *{box-sizing:border-box}#${MENU_ID} .RoImpr-nc-head{margin:0;padding:8px 10px 4px;color:var(--color-content-muted,inherit);font-size:12px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}#${MENU_ID} .RoImpr-nc-head:not(:first-child){margin-top:4px;border-top:1px solid var(--color-divider,transparent)}#${MENU_ID} .RoImpr-nc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:5px 10px}#${MENU_ID} .RoImpr-nc-label{display:block;flex:0 0 112px;min-width:0;margin:0;color:var(--color-content-default,inherit);font-size:15px;line-height:17px;font-weight:500}#${MENU_ID} .RoImpr-nc-select{display:block;flex:1 1 auto;width:0;min-width:0;height:32px;min-height:32px;margin:0;padding:0 8px;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));border-radius:var(--radius-small,4px);background:var(--color-surface-1,var(--color-surface-0,transparent));color:var(--color-content-default,inherit);font:inherit;font-size:13px;line-height:16px;cursor:pointer}#${MENU_ID} .RoImpr-nc-select:hover:not(:disabled){border-color:var(--color-content-muted,currentColor)}#${MENU_ID} .RoImpr-nc-select:focus-visible{border-color:color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));outline:none} .RoImpr-nc-select:disabled{cursor:default;opacity:.6}#${MENU_ID} .RoImpr-nc-switch{display:block;width:18px;height:18px;margin:0 0 0 auto;cursor:pointer}#${MENU_ID} .RoImpr-nc-switch:disabled{cursor:default;opacity:.6}#${MENU_ID} .RoImpr-nc-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media (max-width:380px){#${MENU_ID} .RoImpr-nc-label{flex-basis:96px}}`;
+  const CSS = `#${ITEM_ID}{position:fixed;top:0;right:12px;display:flex;align-items:center;z-index:1030}#${ITEM_ID} .RoImpr-nc-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:var(--radius-medium,8px);background:transparent;color:var(--color-content-default,inherit);cursor:pointer}#${ITEM_ID} .RoImpr-nc-trigger:hover,#${ITEM_ID} .RoImpr-nc-trigger[aria-expanded="true"]{background:var(--color-state-hover,transparent)}#${ITEM_ID} .RoImpr-nc-trigger:focus-visible{outline:2px solid var(--color-system-emphasis,currentColor);outline-offset:2px}#${ITEM_ID} .RoImpr-nc-icon{display:block;width:22px;height:22px;fill:currentColor}#${MENU_ID}{position:absolute;top:calc(100% + 4px);right:0;left:auto;width:336px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);padding:4px 0;overflow-x:hidden;overflow-y:auto;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));border-radius:var(--radius-medium,8px);background:var(--color-surface-0,transparent);color:var(--color-content-default,inherit);box-shadow:var(--shadow-medium,none);font:13px/1.35 "Builder Sans","Helvetica Neue",Arial,sans-serif}#${MENU_ID}[hidden]{display:none!important}#${MENU_ID}:not([hidden]){display:block!important}#${MENU_ID} *{box-sizing:border-box}#${MENU_ID} .RoImpr-nc-head{margin:0;padding:10px 10px 6px;color:var(--color-content-default,#fff);font-size:14px;line-height:18px;font-weight:700;text-transform:none;letter-spacing:0}#${MENU_ID} .RoImpr-nc-head:not(:first-child){margin-top:4px;border-top:1px solid var(--color-divider,transparent)}#${MENU_ID} .RoImpr-nc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:5px 10px}#${MENU_ID} .RoImpr-nc-label{display:block;flex:0 0 112px;min-width:0;margin:0;color:var(--color-content-default,inherit);font-size:15px;line-height:17px;font-weight:500}#${MENU_ID} .RoImpr-nc-select{display:block;flex:1 1 auto;width:0;min-width:0;height:32px;min-height:32px;margin:0;padding:0 8px;border:1px solid color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));border-radius:var(--radius-small,4px);background:var(--color-surface-1,var(--color-surface-0,transparent));color:var(--color-content-default,inherit);font:inherit;font-size:13px;line-height:16px;cursor:pointer}#${MENU_ID} .RoImpr-nc-select:hover:not(:disabled){border-color:var(--color-content-muted,currentColor)}#${MENU_ID} .RoImpr-nc-select:focus-visible{border-color:color-mix(in srgb,var(--color-content-default,#393b3d) 24%,var(--color-surface-0,#fff));outline:none} .RoImpr-nc-select:disabled{cursor:default;opacity:.6}#${MENU_ID} .RoImpr-nc-switch{display:block;width:18px;height:18px;margin:0 0 0 auto;cursor:pointer}#${MENU_ID} .RoImpr-nc-switch:disabled{cursor:default;opacity:.6}#${MENU_ID} .RoImpr-nc-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media (max-width:380px){#${MENU_ID} .RoImpr-nc-label{flex-basis:96px}}`;
 
   let ui = null; // { item, trigger, menu, status, controls, rows, sources, payloads, sig, busy }
   let enabledIds = [];
@@ -96,7 +100,6 @@
   function setStatus(text) {
     if (!ui) return;
     ui.status.textContent = text || '';
-    ui.trigger.title = text ? `${TITLE}: ${text}` : TITLE;
   }
 
   function setDisabled(value) {
@@ -104,7 +107,13 @@
   }
 
   function renderRow(row, payload) {
-    const { key, values, control } = row;
+    const { key, values, control, type } = row;
+    if (type === 'personalizedContent') {
+      control.checked = payload?.enabled === true;
+      control.indeterminate = false;
+      control.disabled = false;
+      return;
+    }
     if (!payload) { control.disabled = true; return; }
     const current = valueOf(payload, key);
     if (!values) {
@@ -150,11 +159,19 @@
     setDisabled(true);
     setStatus('Saving setting');
     try {
-      await send('ROIMPR_PRIVACY_SET', { values: { [row.key]: value } });
-      const payload = await send(row.source);
-      current.payloads[row.source] = payload;
-      renderSource(row.source);
-      if (valueOf(payload, row.key) !== value) throw new Error('Roblox did not confirm the update');
+      if (row.type === 'personalizedContent') {
+        const enabled = value === 'Enabled';
+        const result = await send('ROIMPR_PERSONALIZED_CONTENT_SET', { enabled });
+        current.payloads[row.source] = result;
+        renderSource(row.source);
+        if (typeof result?.enabled !== 'boolean' || result.enabled !== enabled) throw new Error('Roblox did not confirm all recommendation settings.');
+      } else {
+        await send('ROIMPR_PRIVACY_SET', { values: { [row.key]: value } });
+        const payload = await send(row.source);
+        current.payloads[row.source] = payload;
+        renderSource(row.source);
+        if (valueOf(payload, row.key) !== value) throw new Error('Roblox did not confirm the update');
+      }
       setStatus('');
     } catch (error) {
       try { current.payloads[row.source] = await send(row.source); } catch {}
@@ -200,29 +217,31 @@
 
   function build() {
     const sections = SECTIONS.filter((section) => enabledIds.includes(section.id));
-    const current = { rows: [], sources: [...new Set(sections.map((s) => s.source))], payloads: {}, sig: enabledIds.join(), busy: false };
+    const current = { rows: [], sources: [], payloads: {}, sig: enabledIds.join(), busy: false };
     current.menu = el('div', { id: MENU_ID, className: 'dropdown-menu new-dropdown-menu', hidden: true });
     current.menu.setAttribute('role', 'dialog');
     current.menu.setAttribute('aria-label', TITLE);
     for (const section of sections) {
       current.menu.appendChild(el('div', { className: 'RoImpr-nc-head', textContent: section.title }));
-      for (const [key, label, values] of section.rows) {
+      for (const [key, label, values, type, sourceOverride] of section.rows) {
         const id = `${MENU_ID}-${key}`;
         const control = values
           ? el('select', { id, className: 'form-control RoImpr-nc-select', disabled: true })
           : el('input', { type: 'checkbox', id, className: 'RoImpr-nc-switch', disabled: true });
-        const row = { key, values, control, source: section.source };
+        const source = sourceOverride || (type === 'personalizedContent' ? 'ROIMPR_PERSONALIZED_CONTENT_GET' : section.source);
+        const row = { key, values, control, source, type: type || '' };
         control.addEventListener('change', () => save(row, values ? control.value : (control.checked ? 'Enabled' : 'Disabled')));
         current.rows.push(row);
         current.menu.appendChild(el('div', { className: 'RoImpr-nc-row' }, el('label', { className: 'RoImpr-nc-label', htmlFor: id, textContent: label }), control));
       }
     }
+    current.sources = [...new Set(current.rows.map((row) => row.source))];
     current.status = el('span', { className: 'RoImpr-nc-status' });
     current.status.setAttribute('role', 'status');
     current.status.setAttribute('aria-live', 'polite');
     current.menu.appendChild(current.status);
 
-    current.trigger = el('button', { type: 'button', className: 'btn-navigation-nav-settings-md RoImpr-nc-trigger', title: TITLE });
+    current.trigger = el('button', { type: 'button', className: 'btn-navigation-nav-settings-md RoImpr-nc-trigger' });
     current.trigger.setAttribute('aria-label', TITLE);
     current.trigger.setAttribute('aria-haspopup', 'dialog');
     current.trigger.setAttribute('aria-expanded', 'false');

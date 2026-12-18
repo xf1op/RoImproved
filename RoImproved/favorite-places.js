@@ -111,10 +111,10 @@
     if (icon) img.src = icon;
     return el('li', { className: 'list-item item-card' },
       el('div', { className: 'item-card-container' },
-        el('a', { className: 'item-card-link', href: `/games/${item.placeId}/-`, title: item.name },
+        el('a', { className: 'item-card-link', href: `/games/${item.placeId}/-` },
           el('div', { className: 'item-card-thumb-container' },
             el('span', { className: 'item-card-thumb' }, el('span', { className: 'thumbnail-2d-container' }, img))),
-          el('div', { className: 'item-card-name', title: item.name }, el('span', { textContent: item.name }))),
+          el('div', { className: 'item-card-name' }, el('span', { textContent: item.name }))),
         ...(item.creator ? [el('div', { className: 'text-overflow item-card-label' }, el('span', { textContent: 'By' }), ' ',
           el('a', {
             className: 'creator-name text-overflow text-link', textContent: item.creator.name,

@@ -4,9 +4,15 @@ importScripts('asset-dependency-parser.js');
 
 const API_ORIGIN = 'https://avatar.roblox.com';
 const THUMBNAIL_ORIGIN = 'https://thumbnails.roblox.com';
+const CATALOG_ORIGIN = 'https://catalog.roblox.com';
 const USER_SETTINGS_ORIGIN = 'https://apis.roblox.com';
 const OPEN_CLOUD_ORIGIN = 'https://apis.roblox.com';
 const AUTHENTICATED_USER_ORIGIN = 'https://users.roblox.com';
+const ECONOMY_ORIGIN = 'https://economy.roblox.com';
+const PENDING_ROBUX_GROUP_IDS_KEY = 'roimprPendingRobuxGroupIds';
+const pendingRobuxRequestPromises = new Map();
+const FRIENDS_ORIGIN = 'https://friends.roblox.com';
+const PRESENCE_ORIGIN = 'https://presence.roblox.com';
 const GAMES_ORIGIN = 'https://games.roblox.com';
 const BADGES_ORIGIN = 'https://badges.roblox.com';
 const PAGE_SIZE = 100;
@@ -20,40 +26,42 @@ const LEGACY_TRACKING_RULE_IDS = [43001, 73001];
 const DEFAULT_SETTINGS = Object.freeze({
   cleanHomePage: false,
   removePageFooter: false,
-  removeLinkParameters: true,
-  deletedUserSearchEnabled: true,
-  avatarAccessoryAdjustmentEnabled: true,
-  badgeSortingEnabled: true,
-  favoritePlacesEnabled: true,
-  betterServerListEnabled: true,
-  quickSaleToggleEnabled: true,
+  removeLinkParameters: false,
+  deletedUserSearchEnabled: false,
+  avatarAccessoryAdjustmentEnabled: false,
+  badgeSortingEnabled: false,
+  favoritePlacesEnabled: false,
+  betterServerListEnabled: false,
+  quickSaleToggleEnabled: false,
   profileOutfitsEnabled: false,
+  mutualFriendsEnabled: false,
+  pendingRobuxEnabled: false,
   transactionCounterEnabled: false,
-  gameQuickJoinEnabled: true,
+  gameQuickJoinEnabled: false,
   gameServerListsEnabled: false,
   privacyControlsEnabled: false,
   voiceChatStatusEnabled: false,
   chatSettingsEnabled: false,
   adsPreferencesEnabled: false,
-  accessoryLimitEnabled: true,
-  avatarDeferredApplyEnabled: true,
-  removeShimmerEnabled: true,
+  accessoryLimitEnabled: false,
+  avatarDeferredApplyEnabled: false,
+  removeShimmerEnabled: false,
   sidebarEnabled: false,
-  sidebarCollapsed: false,
-  sidebarButtonsEnabled: true,
-  sidebarButtonProfileCard: true,
-  sidebarButtonHome: true,
-  sidebarButtonProfile: true,
-  sidebarButtonRobloxPlus: true,
-  sidebarButtonMessages: true,
-  sidebarButtonAvatar: true,
-  sidebarButtonInventory: true,
-  sidebarButtonTrade: true,
-  sidebarButtonCommunities: true,
-  sidebarButtonNewsroom: true,
-  sidebarButtonOfficialStore: true,
-  sidebarButtonGiftCards: true,
-  sidebarButtonPlusPromo: true
+  sidebarCollapsed: true,
+  sidebarButtonsEnabled: false,
+  sidebarButtonProfileCard: false,
+  sidebarButtonHome: false,
+  sidebarButtonProfile: false,
+  sidebarButtonRobloxPlus: false,
+  sidebarButtonMessages: false,
+  sidebarButtonAvatar: false,
+  sidebarButtonInventory: false,
+  sidebarButtonTrade: false,
+  sidebarButtonCommunities: false,
+  sidebarButtonNewsroom: false,
+  sidebarButtonOfficialStore: false,
+  sidebarButtonGiftCards: false,
+  sidebarButtonPlusPromo: false
 });
 
 let defaultSettingsPromise = null;
@@ -95,12 +103,16 @@ const ROBLOX_CATALOG_ITEM_PAGES = [
   'https://www.roblox.com/catalog/*',
   'https://www.roblox.com/*/catalog/*'
 ];
+const ROBLOX_USER_FRIEND_PAGES = [
+  'https://www.roblox.com/users/*/friends*',
+  'https://www.roblox.com/*/users/*/friends*'
+];
 const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
   'betterServerListEnabled', 'quickSaleToggleEnabled',
   'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
-  'transactionCounterEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
+  'transactionCounterEnabled', 'mutualFriendsEnabled', 'pendingRobuxEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
   'privacyControlsEnabled', 'voiceChatStatusEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'accessoryLimitEnabled', 'avatarDeferredApplyEnabled', 'removeShimmerEnabled',
   'sidebarEnabled', 'sidebarCollapsed', 'sidebarButtonsEnabled'
 ]);
@@ -111,7 +123,7 @@ function buildContentScriptRegistrations(settings) {
   const registrations = [];
   const routeFeatureNeeded = Boolean(
     settings.cleanHomePage || settings.removeLinkParameters || settings.deletedUserSearchEnabled ||
-    settings.profileOutfitsEnabled || settings.transactionCounterEnabled ||
+    settings.profileOutfitsEnabled || settings.transactionCounterEnabled || settings.mutualFriendsEnabled ||
     settings.gameQuickJoinEnabled || settings.gameServerListsEnabled ||
     settings.privacyControlsEnabled || settings.voiceChatStatusEnabled || settings.chatSettingsEnabled || settings.adsPreferencesEnabled || settings.badgeSortingEnabled || settings.favoritePlacesEnabled ||
     settings.accessoryLimitEnabled
@@ -190,6 +202,14 @@ function buildContentScriptRegistrations(settings) {
   });
   registrations.push({
     id: 'roimpr-catalog-dependencies', matches: ROBLOX_CATALOG_ITEM_PAGES, js: ['catalog-dependencies.js'],
+    runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+  });
+  if (settings.mutualFriendsEnabled) registrations.push({
+    id: 'roimpr-mutual-friends', matches: ROBLOX_USER_FRIEND_PAGES, js: ['mutual-friends.js'],
+    runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
+  });
+  if (settings.pendingRobuxEnabled) registrations.push({
+    id: 'roimpr-pending-robux', matches: ROBLOX_ALL_PAGES, js: ['pending-robux.js'],
     runAt: 'document_idle', world: 'ISOLATED', persistAcrossSessions: true
   });
 
@@ -278,6 +298,9 @@ function routeFeatureFiles(href, settings) {
   }
   if (/^\/users\/\d+\/profile(?:\/|$)/.test(path)) {
     return settings.profileOutfitsEnabled ? [{ file: 'outfits-gallery.js', world: 'ISOLATED' }] : [];
+  }
+  if (/^\/users\/\d+\/friends(?:\/|$)/.test(path)) {
+    return settings.mutualFriendsEnabled ? [{ file: 'mutual-friends.js', world: 'ISOLATED' }] : [];
   }
   if (/^\/transactions(?:\/|$)/.test(path)) {
     return settings.transactionCounterEnabled ? [{ file: 'transaction-counter.js', world: 'ISOLATED' }] : [];
@@ -1038,6 +1061,22 @@ function isRobloxContentSender(sender) {
   }
 }
 
+
+function isMutualFriendsPageSender(sender, expectedUserId) {
+  const userId = validUserId(expectedUserId);
+  if (!userId || !Number.isSafeInteger(Number(userId))) return false;
+  const source = sender?.url || sender?.tab?.url || '';
+  try {
+    const url = new URL(source);
+    if (url.protocol !== 'https:' || url.hostname !== 'www.roblox.com') return false;
+    const path = url.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/');
+    const match = path.match(/^\/users\/(\d{1,20})\/friends\/?$/i);
+    return Boolean(match && match[1] === userId);
+  } catch {
+    return false;
+  }
+}
+
 function isDeletedProfileExtensionSender(sender) {
   const source = sender?.url || '';
   try {
@@ -1079,8 +1118,9 @@ function retryAfterMs(response, payload) {
   if (response.status === 429) {
     const retryMsHeader = headers.get('retry-after-ms') || headers.get('retry-in-ms');
     const retryHeader = headers.get('retry-after') || headers.get('retry-in');
-    let duration = parseRetryValue(retryMsHeader, 'milliseconds') ||
-      parseRetryValue(retryHeader) || resetMs;
+    // x-ratelimit-reset (seconds until the limit resets) decides the wait; the other headers are fallbacks.
+    let duration = resetMs || parseRetryValue(retryMsHeader, 'milliseconds') ||
+      parseRetryValue(retryHeader);
 
     const error = payload?.errors?.[0];
     const bodySeconds = error?.retryAfterSeconds ?? error?.retryAfter ?? error?.retryInSeconds ?? error?.retryIn ??
@@ -1175,6 +1215,29 @@ async function fetchUserPrivacySettings() {
   }
 }
 
+async function fetchUserPrivacyExtendedSettings() {
+  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/v2/user-settings/settings-and-options-subset`;
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload || typeof payload !== 'object') {
+      return {
+        ok: false,
+        status: response.status,
+        message: payload?.errors?.[0]?.message || payload?.message || 'Could not read extended Roblox privacy settings.'
+      };
+    }
+    return { ok: true, status: response.status, payload };
+  } catch {
+    return { ok: false, status: 0, message: 'Could not connect to extended Roblox privacy settings.' };
+  }
+}
+
 async function fetchUserPrivacyValues() {
   try {
     const response = await fetch(`${USER_SETTINGS_ORIGIN}/user-settings-api/v1/user-settings`, {
@@ -1191,7 +1254,13 @@ async function fetchUserPrivacyValues() {
 }
 
 async function postUserPrivacySettings(values) {
+  const extendedKeys = [
+    'whoCanSeeMyFriendsList',
+    'whoCanSeeMyAboutSection',
+    'whoCanSeeMyPastUsernames'
+  ];
   const allowedKeys = [
+    ...extendedKeys,
     'whoCanSeeMyInventory',
     'whoCanSeeMyOnlineStatus',
     'whoCanJoinMeInExperiences',
@@ -1216,8 +1285,13 @@ async function postUserPrivacySettings(values) {
         typeof value !== 'string' || !value || value.length > 64)) {
     return { ok: false, status: 400, message: 'Invalid privacy settings.' };
   }
+  const usesExtendedKeys = entries.some(([key]) => extendedKeys.includes(key));
+  if (usesExtendedKeys && entries.some(([key]) => !extendedKeys.includes(key))) {
+    return { ok: false, status: 400, message: 'Privacy settings from different Roblox API versions cannot be combined.' };
+  }
 
-  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/v1/user-settings`;
+  const apiVersion = usesExtendedKeys ? 'v2' : 'v1';
+  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/${apiVersion}/user-settings`;
   const request = async (csrfToken) => {
     const headers = {
       Accept: 'application/json',
@@ -1383,17 +1457,507 @@ async function fetchOutfitThumbnails(message) {
 
   const url = new URL(`${THUMBNAIL_ORIGIN}/v1/users/outfits`);
   url.searchParams.set('userOutfitIds', ids.join(','));
-  url.searchParams.set('size', '150x150');
+  url.searchParams.set('size', '420x420');
   url.searchParams.set('format', 'Png');
   url.searchParams.set('isCircular', 'false');
 
-  const cacheKey = `thumbnails:${ids.join(',')}`;
+  // Never reuse a Pending or partial thumbnail response. The gallery retries
+  // unresolved IDs and needs each attempt to reach the live thumbnail service.
   return pacedFetch(url, {
     method: 'GET',
     credentials: 'omit',
-    cache: 'default',
+    cache: 'no-store',
     headers: { Accept: 'application/json' }
-  }, cacheKey);
+  }, null);
+}
+
+async function fetchCatalogAssetDetails(assetIds) {
+  if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const url = new URL('/v1/catalog/items/details', CATALOG_ORIGIN);
+  const body = JSON.stringify({
+    items: assetIds.map((id) => ({ itemType: 'Asset', id: Number(id) }))
+  });
+  const origin = url.origin;
+  const previous = originQueues.get(origin) || Promise.resolve();
+  const task = previous.catch(() => {}).then(async () => {
+    const resetWait = Math.max(0, (originRateLimitUntil.get(origin) || 0) - Date.now());
+    const elapsed = Date.now() - (lastRequestAt.get(origin) || 0);
+    const pacingWait = Math.max(0, REQUEST_GAP_MS - elapsed);
+    const wait = Math.max(resetWait, pacingWait);
+    if (wait > 0) await sleep(wait);
+    if ((originRateLimitUntil.get(origin) || 0) <= Date.now()) originRateLimitUntil.delete(origin);
+
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    const send = async (csrfToken = '') => {
+      const requestHeaders = csrfToken ? { ...headers, 'x-csrf-token': csrfToken } : headers;
+      const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: requestHeaders,
+        body
+      });
+      const payload = await response.json().catch(() => null);
+      return { response, payload };
+    };
+
+    let responseData = await send();
+    if (responseData.response.status === 403) {
+      const csrfToken = responseData.response.headers.get('x-csrf-token');
+      if (csrfToken) responseData = await send(csrfToken);
+    }
+    lastRequestAt.set(origin, Date.now());
+    const result = jsonResult(responseData.response, responseData.payload);
+    if (result.retryAfterMs > 0) {
+      originRateLimitUntil.set(origin, Date.now() + result.retryAfterMs + 250);
+    }
+    return result;
+  });
+  originQueues.set(origin, task.then(() => undefined, () => undefined));
+  return task;
+}
+
+async function fetchCatalogAssetThumbnails(assetIds) {
+  if (!assetIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const pending = new Set(assetIds);
+  const completed = new Map();
+  let lastResult = { ok: true, status: 200, payload: { data: [] } };
+
+  for (let attempt = 0; attempt < 2 && pending.size; attempt += 1) {
+    const url = new URL('/v1/assets', THUMBNAIL_ORIGIN);
+    url.searchParams.set('assetIds', [...pending].join(','));
+    url.searchParams.set('size', '150x150');
+    url.searchParams.set('format', 'Png');
+    url.searchParams.set('isCircular', 'false');
+    lastResult = await pacedFetch(url, {
+      method: 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, null);
+
+    const rows = Array.isArray(lastResult?.payload?.data) ? lastResult.payload.data : [];
+    for (const item of rows) {
+      const id = validUserId(item?.targetId ?? item?.targetID ?? item?.id);
+      const imageUrl = safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '');
+      const state = String(item?.state ?? item?.State ?? '').toLowerCase();
+      if (id && pending.has(id) && imageUrl && state !== 'pending' && state !== 'error') {
+        completed.set(id, item);
+        pending.delete(id);
+      }
+    }
+    if (!lastResult.ok && lastResult.status === 429) break;
+    if (pending.size && attempt === 0) await sleep(150);
+  }
+
+  return {
+    ...lastResult,
+    ok: pending.size === 0,
+    status: pending.size === 0 ? 200 : lastResult.status,
+    payload: { data: [...completed.values()], pendingIds: [...pending] }
+  };
+}
+
+function safeCatalogImageUrl(value) {
+  if (typeof value !== 'string' || value.length > 4096) return '';
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    return host === 'rbxcdn.com' || host.endsWith('.rbxcdn.com') ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function isHeadMoodOutfitAsset(asset) {
+  const typeId = Number(asset?.assetTypeId);
+  const labels = `${asset?.assetType || ''} ${asset?.name || ''}`.toLowerCase();
+  return typeId === 78 || /moodanimation|face mood|head mood/.test(labels);
+}
+
+function isAnimationOutfitAsset(asset) {
+  if (isHeadMoodOutfitAsset(asset)) return false;
+  const typeId = Number(asset?.assetTypeId);
+  const type = String(asset?.assetType || '').toLowerCase();
+  return [24, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61].includes(typeId) ||
+    /animation/.test(type);
+}
+
+function isOutfitBundleCandidate(asset) {
+  if (isHeadMoodOutfitAsset(asset)) return false;
+  const typeId = Number(asset?.assetTypeId);
+  const type = String(asset?.assetType || '').toLowerCase();
+  const name = String(asset?.name || '').toLowerCase();
+  return isAnimationOutfitAsset(asset) ||
+    [17, 25, 26, 27, 28, 29, 30, 31, 70, 71, 79].includes(typeId) ||
+    /(head|body|torso|arm|leg|dynamic|shoe)/.test(type) ||
+    /(?:^|\\s)(head|torso|left arm|right arm|left leg|right leg)(?:\\s|$)/.test(name);
+}
+
+async function fetchOutfitAssetBundles(assets) {
+  const bundleAssets = assets.filter(isOutfitBundleCandidate);
+  const bundleAssetsById = new Map(bundleAssets.map((asset) => [asset.id, asset]));
+  const bundlesByAsset = new Map();
+  const queriedAssets = new Set();
+  let failedLookups = 0;
+  let retryAfterMs = 0;
+
+  for (const asset of bundleAssets) {
+    if (queriedAssets.has(asset.id)) continue;
+    queriedAssets.add(asset.id);
+    let result;
+    try {
+      result = await fetchCatalogAssetBundles({ assetId: asset.id });
+    } catch {
+      result = { ok: false, status: 0 };
+    }
+    if (result?.ok !== true) {
+      failedLookups += 1;
+      retryAfterMs = Math.max(retryAfterMs, Number(result?.retryAfterMs) || 0);
+      if (result?.status === 429) break;
+      continue;
+    }
+
+    const bundles = Array.isArray(result.bundles) ? result.bundles : [];
+    bundlesByAsset.set(asset.id, bundles);
+    for (const bundle of bundles) {
+      const id = validUserId(bundle?.id);
+      if (!id) continue;
+      const memberIds = Array.isArray(bundle.assetIds) ? bundle.assetIds : [asset.id];
+      for (const memberValue of memberIds) {
+        const memberId = validUserId(memberValue);
+        if (!memberId || !bundleAssetsById.has(memberId)) continue;
+        const memberBundles = bundlesByAsset.get(memberId) || [];
+        if (!memberBundles.some((entry) => String(entry?.id) === id)) {
+          memberBundles.push(bundle);
+          bundlesByAsset.set(memberId, memberBundles);
+        }
+        queriedAssets.add(memberId);
+      }
+    }
+  }
+
+  const bundleMap = new Map();
+  for (const [assetId, bundles] of bundlesByAsset) {
+    for (const bundle of bundles) {
+      const id = validUserId(bundle?.id);
+      if (!id) continue;
+      let entry = bundleMap.get(id);
+      if (!entry) {
+        const rawType = String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim();
+        const bundleType = ({
+          '1': 'BodyParts', '2': 'Animations', '3': 'Shoes',
+          '4': 'DynamicHead', '5': 'DynamicHeadAvatar'
+        })[rawType] || rawType;
+        entry = {
+          id,
+          name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
+          bundleType: bundleType.slice(0, 48),
+          product: bundle?.product ?? bundle?.Product ?? null,
+          assetIds: new Set()
+        };
+        bundleMap.set(id, entry);
+      }
+      entry.assetIds.add(assetId);
+      if (!entry.name) entry.name = String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120);
+      if (!entry.product) entry.product = bundle?.product ?? bundle?.Product ?? null;
+    }
+  }
+
+  const selectedByAsset = new Map();
+  for (const asset of bundleAssets) {
+    const candidates = bundlesByAsset.get(asset.id) || [];
+    const type = String(asset.assetType || '').toLowerCase();
+    const name = String(asset.name || '').toLowerCase();
+    const typeId = Number(asset.assetTypeId);
+    const isAnimation = isAnimationOutfitAsset(asset);
+    const isFootwear = /shoe/.test(type) || [70, 71].includes(typeId) || /shoe/.test(name);
+    const isBodyPart = /(head|body|torso|arm|leg|dynamic)/.test(type) ||
+      [17, 25, 26, 27, 28, 29, 30, 31, 79].includes(typeId) ||
+      /(?:^|\s)(head|torso|left arm|right arm|left leg|right leg)(?:\s|$)/.test(name);
+
+    let best = null;
+    let bestScore = -1;
+    for (const candidate of candidates) {
+      const id = validUserId(candidate?.id);
+      const bundle = id ? bundleMap.get(id) : null;
+      if (!bundle) continue;
+      const descriptor = (String(bundle.bundleType || '') + ' ' + String(bundle.name || '')).toLowerCase();
+      const animationMatch = isAnimation && /(avatar\s*animations|animations?|animation)/.test(descriptor);
+      const bodyMatch = isBodyPart && /(body\s*parts|body|head|character|avatar|package|dynamichead)/.test(descriptor);
+      const footwearMatch = isFootwear && /shoes?/.test(descriptor);
+      const knownBundleType = /(avatar\s*animations|animations?|animation|body\s*parts|body|head|character|avatar|package|dynamichead|shoes?)/.test(descriptor);
+      const score = (animationMatch || bodyMatch || footwearMatch ? 100000 : knownBundleType ? 50000 : 0) +
+        bundle.assetIds.size * 100 + (bundle.name ? 1 : 0);
+      if (score > bestScore) {
+        best = bundle;
+        bestScore = score;
+      }
+    }
+    if (best) selectedByAsset.set(asset.id, best);
+  }
+
+  return {
+    selectedByAsset,
+    bundles: [...new Map([...selectedByAsset.values()].map((bundle) => [bundle.id, bundle])).values()],
+    failedLookups,
+    retryAfterMs
+  };
+}
+
+async function fetchOutfitDetails(message) {
+  const outfitId = validUserId(message.outfitId);
+  if (!outfitId) return { ok: false, status: 400, message: 'Invalid outfit ID.' };
+
+  const url = new URL(`/v4/outfits/${outfitId}/details`, API_ORIGIN);
+  const outfitResult = await pacedFetch(url, {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, `outfit-details:${outfitId}`);
+  if (!outfitResult.ok) return outfitResult;
+
+  const model = outfitResult.payload?.outfit ||
+    outfitResult.payload?.outfitModel ||
+    outfitResult.payload?.outfitDefinition?.outfit ||
+    outfitResult.payload;
+  const rawAssets = Array.isArray(model?.assets) ? model.assets :
+    Array.isArray(model?.Assets) ? model.Assets : [];
+  const assets = [];
+  const seen = new Set();
+
+  for (const asset of rawAssets) {
+    const id = validUserId(asset?.id ?? asset?.Id ?? asset?.assetId ?? asset?.AssetId);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+
+    const rawType = asset?.assetType?.name ?? asset?.AssetType?.Name ??
+      asset?.assetTypeName ?? asset?.AssetTypeName ??
+      (typeof asset?.assetType === 'string' ? asset.assetType :
+        typeof asset?.AssetType === 'string' ? asset.AssetType : '');
+    const rawTypeId = asset?.assetType?.id ?? asset?.AssetType?.Id ??
+      asset?.assetTypeId ?? asset?.AssetTypeId ??
+      (typeof asset?.assetType === 'number' ? asset.assetType :
+        typeof asset?.AssetType === 'number' ? asset.AssetType : null);
+    const assetTypeId = rawTypeId != null && Number.isSafeInteger(Number(rawTypeId))
+      ? Number(rawTypeId) : null;
+    const name = String(asset?.name ?? asset?.Name ?? 'Item').slice(0, 120);
+    const assetType = String(rawType || '').slice(0, 80);
+
+    if (isHeadMoodOutfitAsset({ assetTypeId, assetType, name })) continue;
+    assets.push({ id, name, assetType, assetTypeId });
+  }
+
+  const truncated = assets.length > PAGE_SIZE;
+  const requestedAssets = assets.slice(0, PAGE_SIZE);
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      outfitId,
+      name: String(model?.name ?? model?.Name ?? 'Outfit').slice(0, 100),
+      items: requestedAssets,
+      truncated,
+      detailsPending: requestedAssets.length > 0
+    }
+  };
+}
+
+async function fetchOutfitDetailsEnrichment(message) {
+  const outfitId = validUserId(message.outfitId);
+  if (!outfitId) return { ok: false, status: 400, message: 'Invalid outfit ID.' };
+
+  const requestedAssets = [];
+  const seen = new Set();
+  for (const asset of Array.isArray(message.items) ? message.items.slice(0, PAGE_SIZE) : []) {
+    const id = validUserId(asset?.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const typeId = asset?.assetTypeId;
+    requestedAssets.push({
+      id,
+      name: String(asset?.name || 'Item').slice(0, 120),
+      assetType: String(asset?.assetType || '').slice(0, 80),
+      assetTypeId: typeId != null && Number.isSafeInteger(Number(typeId)) ? Number(typeId) : null
+    });
+  }
+
+  const name = String(message.name || 'Outfit').slice(0, 100);
+  const truncated = message.truncated === true;
+  if (!requestedAssets.length) {
+    return {
+      ok: true,
+      status: 200,
+      payload: { outfitId, name, items: [], truncated, bundlePending: false }
+    };
+  }
+
+  const ids = requestedAssets.map((asset) => asset.id);
+  const [catalogResult, thumbnailResult] = await Promise.all([
+    fetchCatalogAssetDetails(ids).catch(() => ({ ok: false, status: 0, payload: null })),
+    fetchCatalogAssetThumbnails(ids).catch(() => ({ ok: false, status: 0, payload: null }))
+  ]);
+
+  const catalogRows = Array.isArray(catalogResult?.payload?.data) ? catalogResult.payload.data :
+    Array.isArray(catalogResult?.payload?.items) ? catalogResult.payload.items : [];
+  const catalogById = new Map(catalogRows.map((item) => [String(item?.id ?? item?.Id ?? ''), item]));
+  const thumbnailRows = Array.isArray(thumbnailResult?.payload?.data) ? thumbnailResult.payload.data : [];
+  const thumbnailsById = new Map(thumbnailRows.map((item) => [
+    String(item?.targetId ?? item?.targetID ?? item?.id ?? ''),
+    safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '')
+  ]));
+
+  const numberOrNull = (value) => {
+    const number = Number(value);
+    return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
+      ? number : null;
+  };
+  const items = requestedAssets.map((asset) => {
+    const details = catalogById.get(asset.id) || {};
+    const catalogAssetType = details.assetType?.name ?? details.AssetType?.Name ??
+      details.assetType ?? details.AssetType ?? asset.assetType;
+    return {
+      ...asset,
+      name: String(details.name ?? details.Name ?? asset.name).slice(0, 120),
+      assetType: String(catalogAssetType || '').slice(0, 80),
+      imageUrl: thumbnailsById.get(asset.id) || '',
+      price: numberOrNull(details.price ?? details.Price),
+      lowestResalePrice: numberOrNull(
+        details.lowestResalePrice ?? details.LowestResalePrice ?? details.lowestPrice ?? details.LowestPrice
+      ),
+      isOffSale: (details.isOffSale ?? details.IsOffSale) === true,
+      bundleId: '',
+      bundleName: '',
+      bundleType: '',
+      bundleImageUrl: '',
+      bundlePrice: null,
+      bundleLowestResalePrice: null,
+      bundleIsOffSale: false
+    };
+  });
+
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      outfitId,
+      name,
+      items,
+      truncated,
+      bundlePending: requestedAssets.some(isOutfitBundleCandidate),
+      catalogAvailable: catalogResult?.ok === true,
+      thumbnailsAvailable: thumbnailResult?.ok === true,
+      retryAfterMs: Math.max(catalogResult?.retryAfterMs || 0, thumbnailResult?.retryAfterMs || 0)
+    }
+  };
+}
+
+async function fetchOutfitDetailsBundleEnrichment(message) {
+  const outfitId = validUserId(message.outfitId);
+  if (!outfitId) return { ok: false, status: 400, message: 'Invalid outfit ID.' };
+
+  const sourceItems = Array.isArray(message.items) ? message.items.slice(0, PAGE_SIZE) : [];
+  const assets = [];
+  const seen = new Set();
+  for (const item of sourceItems) {
+    const id = validUserId(item?.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const typeId = item?.assetTypeId;
+    assets.push({
+      id,
+      name: String(item?.name || 'Item').slice(0, 120),
+      assetType: String(item?.assetType || '').slice(0, 80),
+      assetTypeId: typeId != null && Number.isSafeInteger(Number(typeId)) ? Number(typeId) : null
+    });
+  }
+
+  const name = String(message.name || 'Outfit').slice(0, 100);
+  const truncated = message.truncated === true;
+  const bundleLookup = await fetchOutfitAssetBundles(assets).catch(() => ({
+    selectedByAsset: new Map(), bundles: [], failedLookups: assets.filter(isOutfitBundleCandidate).length, retryAfterMs: 0
+  }));
+  const bundleIds = bundleLookup.bundles.map((bundle) => bundle.id);
+  const bundleThumbnailResult = bundleIds.length
+    ? await fetchCatalogBundleThumbnails(bundleIds).catch(() => ({ ok: false, status: 0, payload: null }))
+    : { ok: true, status: 200, payload: { data: [] } };
+  const bundleThumbnailRows = Array.isArray(bundleThumbnailResult?.payload?.data)
+    ? bundleThumbnailResult.payload.data : [];
+  const bundleThumbnailsById = new Map(bundleThumbnailRows
+    .filter((item) => !['pending', 'error'].includes(String(item?.state ?? item?.State ?? '').toLowerCase()))
+    .map((item) => [
+      String(item?.targetId ?? item?.targetID ?? item?.bundleId ?? item?.id ?? ''),
+      safeCatalogImageUrl(item?.imageUrl ?? item?.image ?? '')
+    ])
+    .filter(([id, imageUrl]) => id && imageUrl));
+
+  const numberOrNull = (value) => {
+    const number = Number(value);
+    return value !== null && value !== undefined && value !== '' && Number.isFinite(number) && number >= 0
+      ? number : null;
+  };
+  const items = sourceItems.map((item) => {
+    const assetId = validUserId(item?.id);
+    const bundle = assetId ? bundleLookup.selectedByAsset.get(assetId) || null : null;
+    const product = bundle?.product ?? {};
+    const resale = product.collectibleItemDetail ?? product.CollectibleItemDetail ?? {};
+    const status = String(product.priceStatus ?? product.PriceStatus ?? '').toLowerCase();
+    const isFree = product.isFree === true || product.IsFree === true || status === 'free';
+    const priceValue = isFree ? 0 :
+      product.priceInRobux ?? product.PriceInRobux ?? product.price ?? product.Price ??
+      product.userBasePriceInRobux ?? product.UserBasePriceInRobux;
+    const resaleValue = product.lowestResalePrice ?? product.lowestPrice ??
+      product.LowestResalePrice ?? product.LowestPrice ??
+      resale.lowestResalePrice ?? resale.lowestPrice ??
+      resale.LowestResalePrice ?? resale.LowestPrice;
+    const isOffSale = !isFree && (
+      product.isForSale === false || product.IsForSale === false ||
+      status === 'offsale' || status === 'noresellers'
+    );
+    return {
+      ...item,
+      bundleId: bundle?.id || '',
+      bundleName: String(bundle?.name || '').slice(0, 120),
+      bundleType: String(bundle?.bundleType || '').slice(0, 48),
+      bundleImageUrl: bundle ? bundleThumbnailsById.get(bundle.id) || '' : '',
+      bundlePrice: numberOrNull(priceValue),
+      bundleLowestResalePrice: numberOrNull(resaleValue),
+      bundleIsOffSale: isOffSale
+    };
+  });
+
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      outfitId,
+      name,
+      items,
+      truncated,
+      bundlePending: false,
+      bundleLookupAvailable: bundleLookup.failedLookups === 0,
+      bundlePricingAvailable: bundleLookup.bundles.every((bundle) => Boolean(bundle.product)),
+      bundleThumbnailsAvailable: bundleIds.every((id) => Boolean(bundleThumbnailsById.get(id))),
+      retryAfterMs: Math.max(bundleLookup.retryAfterMs || 0, bundleThumbnailResult?.retryAfterMs || 0)
+    }
+  };
+}
+
+async function fetchCatalogBundleThumbnails(bundleIds) {
+  if (!bundleIds.length) return { ok: true, status: 200, payload: { data: [] } };
+  const url = new URL('/v1/bundles/thumbnails', THUMBNAIL_ORIGIN);
+  url.searchParams.set('bundleIds', [...new Set(bundleIds)].join(','));
+  url.searchParams.set('size', '150x150');
+  url.searchParams.set('format', 'Png');
+  url.searchParams.set('isCircular', 'false');
+  return pacedFetch(url, {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
 }
 
 async function fetchBadgesPage(message) {
@@ -1466,6 +2030,10 @@ const CATALOG_ASSET_NAME_CACHE_MAX = 500;
 const CATALOG_ASSET_NAME_CONCURRENCY = 8;
 const catalogAssetNameCache = new Map();
 const catalogAssetNameRequests = new Map();
+const CATALOG_ASSET_BUNDLES_CACHE_TTL_MS = 30 * 60 * 1000;
+const CATALOG_ASSET_BUNDLES_CACHE_MAX = 500;
+const catalogAssetBundlesCache = new Map();
+const catalogAssetBundlesRequests = new Map();
 
 function catalogDependenciesDebug(stage, details = {}) {
   if (!CATALOG_DEPENDENCIES_DEBUG) return;
@@ -1584,7 +2152,104 @@ async function fetchCatalogAssetName(assetId) {
   }
 }
 
+async function fetchCatalogAssetBundles(message) {
+  const assetId = validUserId(message?.assetId);
+  if (!assetId || !Number.isSafeInteger(Number(assetId))) {
+    return { ok: false, status: 400, message: 'Invalid catalog asset ID.' };
+  }
+
+  const cached = catalogAssetBundlesCache.get(assetId);
+  if (cached && Date.now() - cached.timestamp < CATALOG_ASSET_BUNDLES_CACHE_TTL_MS) {
+    return { ...cached.result, cached: true };
+  }
+
+  const active = catalogAssetBundlesRequests.get(assetId);
+  if (active) return active;
+
+  const request = (async () => {
+    try {
+      const url = new URL(
+        `/v1/assets/${encodeURIComponent(assetId)}/bundles`,
+        'https://catalog.roblox.com'
+      );
+      url.searchParams.set('limit', '100');
+      const response = await pacedFetch(url, {
+        method: 'GET',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      }, null);
+      const payload = response.payload;
+      if (!response.ok) {
+        return {
+          ok: false,
+          status: response.status,
+          retryAfterMs: response.retryAfterMs || 0,
+          message: response.status === 429
+            ? 'Roblox is temporarily limiting bundle lookups.'
+            : 'Roblox could not load the original bundle for this asset.'
+        };
+      }
+
+      const source = Array.isArray(payload?.data) ? payload.data : [];
+      const bundles = [];
+      const seen = new Set();
+      for (const bundle of source) {
+        const id = validUserId(bundle?.id ?? bundle?.Id);
+        if (!id || seen.has(id)) continue;
+        const items = Array.isArray(bundle?.items) ? bundle.items :
+          Array.isArray(bundle?.Items) ? bundle.Items : [];
+        const containsAsset = !items.length || items.some((item) =>
+          validUserId(item?.id ?? item?.Id) === assetId
+        );
+        if (!containsAsset) continue;
+        seen.add(id);
+        const bundleAssetIds = [...new Set(items
+          .map((item) => validUserId(item?.id ?? item?.Id))
+          .filter(Boolean))];
+        if (!bundleAssetIds.includes(assetId)) bundleAssetIds.push(assetId);
+        bundles.push({
+          id,
+          name: String(bundle?.name ?? bundle?.Name ?? '').trim().slice(0, 120),
+          bundleType: String(bundle?.bundleType ?? bundle?.BundleType ?? '').trim().slice(0, 48),
+          product: bundle?.product ?? bundle?.Product ?? null,
+          assetIds: bundleAssetIds
+        });
+      }
+
+      return {
+        ok: true,
+        status: 200,
+        bundles,
+        hasMore: typeof payload?.nextPageCursor === 'string' && payload.nextPageCursor.length > 0
+      };
+    } catch {
+      return {
+        ok: false,
+        status: 0,
+        message: 'Could not load the original bundle for this asset.'
+      };
+    }
+  })();
+
+  catalogAssetBundlesRequests.set(assetId, request);
+  try {
+    const result = await request;
+    if (result.ok === true) {
+      catalogAssetBundlesCache.set(assetId, { timestamp: Date.now(), result });
+      while (catalogAssetBundlesCache.size > CATALOG_ASSET_BUNDLES_CACHE_MAX) {
+        catalogAssetBundlesCache.delete(catalogAssetBundlesCache.keys().next().value);
+      }
+    }
+    return result;
+  } finally {
+    catalogAssetBundlesRequests.delete(assetId);
+  }
+}
+
 async function fetchCatalogAssetNames(message) {
+
+
   const requestedIds = Array.isArray(message?.assetIds) ? message.assetIds : [];
   const assetIds = [...new Set(requestedIds.slice(0, 150)
     .map(validUserId)
@@ -2007,12 +2672,17 @@ const DELETED_PROFILE_API_ORIGINS = Object.freeze({
   badges: BADGES_ORIGIN,
   games: GAMES_ORIGIN,
   catalog: 'https://catalog.roblox.com',
-  economy: 'https://economy.roblox.com'
+  economy: 'https://economy.roblox.com',
+  userBlocking: OPEN_CLOUD_ORIGIN
 });
 const DELETED_PROFILE_API_RULES = Object.freeze({
   users: [['GET', /^\/v1\/users\/\d+$/], ['GET', /^\/v1\/users\/\d+\/username-history$/], ['POST', /^\/v1\/users$/]],
   inventory: [['GET', /^\/v1\/users\/\d+\/assets\/collectibles$/]],
-  friends: [['GET', /^\/v1\/users\/\d+\/(?:friends\/count|followers\/count|followings\/count|friends\/find|followers|followings)$/]],
+  friends: [
+    ['GET', /^\/v1\/users\/\d+\/(?:friends\/count|followers\/count|followings\/count|friends\/find|followers|followings)$/],
+    ['POST', /^\/v1\/users\/\d+\/(?:unfollow|unfriend)\/?$/]
+  ],
+  userBlocking: [['POST', /^\/user-blocking-api\/v1\/users\/\d+\/block-user\/?$/]],
   avatar: [['GET', /^\/v4\/avatar\/users\/\d+$/], ['GET', /^\/v1\/users\/\d+\/currently-wearing$/]],
   thumbnails: [['GET', /^\/v1\/users\/(?:avatar-headshot|avatar-bust|avatar)$/], ['GET', /^\/v1\/(?:assets|games\/icons|groups\/icons|badges\/icons)$/]],
   groups: [['GET', /^\/v1\/users\/\d+\/groups\/roles$/]],
@@ -2032,7 +2702,7 @@ async function fetchDeletedProfileApi(message) {
   try { url = new URL(path, origin); } catch { return { ok:false,status:400,payload:null }; }
   if (url.origin !== origin || !(DELETED_PROFILE_API_RULES[apiName] || []).some(([m,p]) => m === method && p.test(url.pathname))) return { ok:false,status:403,payload:null };
   let body;
-  if (method === 'POST') {
+  if (method === 'POST' && message.body !== undefined) {
     if (!message.body || typeof message.body !== 'object' || Array.isArray(message.body)) return {ok:false,status:400,payload:null};
     body = JSON.stringify(message.body);
     if (body.length > 50000) return {ok:false,status:413,payload:null};
@@ -2392,6 +3062,161 @@ async function fetchUserBanStatus(message) {
   };
 }
 
+async function loadPendingRobux(userId) {
+  if (!/^\d{1,20}$/.test(String(userId || ''))) {
+    return { ok: false, status: 400, message: 'Invalid Roblox account.' };
+  }
+
+  let configuredGroupIds = [];
+  try {
+    const stored = await chrome.storage.local.get(PENDING_ROBUX_GROUP_IDS_KEY);
+    const values = stored[PENDING_ROBUX_GROUP_IDS_KEY];
+    if (Array.isArray(values)) {
+      configuredGroupIds = [...new Set(values
+        .map((value) => String(value || '').trim())
+        .filter((value) => /^\d{1,20}$/.test(value)))]
+        .slice(0, 20);
+    }
+  } catch {}
+
+  const userUrl = new URL(
+    '/v2/users/' + encodeURIComponent(userId) + '/transaction-totals',
+    ECONOMY_ORIGIN
+  );
+  userUrl.searchParams.set('timeFrame', 'Year');
+  userUrl.searchParams.set('transactionType', 'summary');
+  let userResult;
+  try {
+    userResult = await pacedFetch(userUrl, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, null);
+  } catch {
+    userResult = { ok: false, status: 0, message: 'Could not load personal pending Robux.' };
+  }
+
+  let total = 0;
+  let hasValue = false;
+  let accountUnavailable = false;
+  const unavailableGroupIds = [];
+
+  const rawUserValue = userResult?.payload?.pendingRobuxTotal;
+  const userValue = Number(rawUserValue);
+  if (
+    userResult?.ok &&
+    rawUserValue !== null &&
+    rawUserValue !== undefined &&
+    rawUserValue !== '' &&
+    Number.isSafeInteger(userValue) &&
+    userValue >= 0
+  ) {
+    total += userValue;
+    hasValue = true;
+  } else {
+    accountUnavailable = true;
+  }
+
+  if (userResult?.retryAfterMs > 0) {
+    unavailableGroupIds.push(...configuredGroupIds);
+  } else {
+    for (let index = 0; index < configuredGroupIds.length; index += 1) {
+      const groupId = configuredGroupIds[index];
+      const groupUrl = new URL(
+        '/v1/groups/' + encodeURIComponent(groupId) + '/revenue/summary/Year',
+        ECONOMY_ORIGIN
+      );
+      let result;
+      try {
+        result = await pacedFetch(groupUrl, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        }, null);
+      } catch {
+        result = { ok: false, status: 0 };
+      }
+
+      const rawGroupValue = result?.payload?.pendingRobux;
+      const groupValue = rawGroupValue === null || rawGroupValue === undefined
+        ? 0
+        : Number(rawGroupValue);
+      if (
+        result?.ok &&
+        result.payload &&
+        typeof result.payload === 'object' &&
+        Number.isSafeInteger(groupValue) &&
+        groupValue >= 0
+      ) {
+        total += groupValue;
+        hasValue = true;
+      } else {
+        unavailableGroupIds.push(groupId);
+      }
+
+      if (result?.retryAfterMs > 0) {
+        unavailableGroupIds.push(...configuredGroupIds.slice(index + 1));
+        break;
+      }
+    }
+  }
+
+  if (!hasValue) {
+    return {
+      ok: false,
+      status: accountUnavailable ? userResult?.status || 0 : 0,
+      message: accountUnavailable && userResult?.status === 401
+        ? 'Sign in to Roblox to view pending Robux.'
+        : 'No pending balances could be loaded. Check group access and try again.'
+    };
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    payload: {
+      value: total,
+      cached: false,
+      updatedAt: Date.now(),
+      accountUnavailable,
+      unavailableGroupIds,
+      groupCount: configuredGroupIds.length
+    }
+  };
+}
+
+function fetchPendingRobux() {
+  return fetchAuthenticatedTransactionUser().then((account) => {
+    if (!account.ok) {
+      return {
+        ok: false,
+        status: account.status,
+        message: account.status === 401
+          ? 'Sign in to Roblox to view pending Robux.'
+          : account.message || 'Could not identify the signed-in Roblox account.'
+      };
+    }
+
+    const userId = account.userId;
+    let request = pendingRobuxRequestPromises.get(userId);
+    if (!request) {
+      request = loadPendingRobux(userId).finally(() => {
+        if (pendingRobuxRequestPromises.get(userId) === request) {
+          pendingRobuxRequestPromises.delete(userId);
+        }
+      });
+      pendingRobuxRequestPromises.set(userId, request);
+    }
+    return request;
+  }).catch(() => ({
+    ok: false,
+    status: 0,
+    message: 'Could not load pending Robux.'
+  }));
+}
+
 async function fetchTransactionPage(message) {
   const cursor = message.cursor == null ? '' : String(message.cursor);
   if (cursor.length > 8192 || typeof message.url !== 'string' || message.url.length > 8192) {
@@ -2430,15 +3255,489 @@ async function fetchTransactionPage(message) {
   }, null);
 }
 
+
+const MUTUAL_FRIENDS_PAGE_SIZE = 50;
+const MUTUAL_FRIENDS_MAX_PAGES = 50;
+const MUTUAL_FRIENDS_MAX_ATTEMPTS = 2;
+const MUTUAL_FRIENDS_METADATA_BATCH = 100;
+const MUTUAL_FRIENDS_THUMBNAIL_BATCH = 100;
+const MUTUAL_FRIENDS_PRESENCE_BATCH = 50;
+const mutualFriendsInFlight = new Map();
+
+async function fetchMutualFriendIds(userId, scanController) {
+  let cursor = '';
+  const seenCursors = new Set();
+  const ids = [];
+  const seenIds = new Set();
+
+  for (let page = 0; page < MUTUAL_FRIENDS_MAX_PAGES; page += 1) {
+    if (scanController?.signal.aborted) {
+      return { ok: false, status: 0, message: 'Mutual-friend search stopped after the other friend list failed.' };
+    }
+    // Plain documented endpoint: the whole friend list in one response, with no paging parameters.
+    const url = new URL(`/v1/users/${userId}/friends`, FRIENDS_ORIGIN);
+
+    const cacheKey = `mutual-friends-page-v1:${userId}:${cursor || 'first'}`;
+    let result = null;
+    let lastError = '';
+
+    for (let attempt = 1; attempt <= MUTUAL_FRIENDS_MAX_ATTEMPTS; attempt += 1) {
+      if (scanController?.signal.aborted) break;
+      try {
+        result = await fastSearchFetch(url, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+          ...(scanController ? { signal: scanController.signal } : {})
+        }, cacheKey);
+      } catch (error) {
+        result = null;
+        lastError = error?.message || 'Network request failed.';
+      }
+
+      if (result?.ok) break;
+      if (result?.message) lastError = result.message;
+      if (scanController?.signal.aborted) break;
+      if (attempt < MUTUAL_FRIENDS_MAX_ATTEMPTS) {
+        const wait = Math.max(700, Math.min(5000, Number(result?.retryAfterMs) || 900));
+        await sleep(wait);
+      }
+    }
+
+    if (!result?.ok) {
+      const status = Number(result?.status) || 0;
+      scanController?.abort();
+      return {
+        ok: false,
+        status,
+        retryAfterMs: result?.retryAfterMs || 0,
+        message: status === 401
+          ? 'Sign in to Roblox to calculate mutual friends.'
+          : (lastError || 'Roblox could not load a friend list after two attempts.')
+      };
+    }
+
+    const payload = result.payload || {};
+    const pageItems = Array.isArray(payload.PageItems) ? payload.PageItems
+      : Array.isArray(payload.pageItems) ? payload.pageItems
+        : Array.isArray(payload.data) ? payload.data : null;
+    if (!pageItems) {
+      scanController?.abort();
+      return {
+        ok: false,
+        status: 502,
+        message: 'Roblox returned an unrecognized friend-list response after two attempts.'
+      };
+    }
+
+    for (const item of pageItems) {
+      const id = validUserId(item?.id ?? item?.Id);
+      if (!id || Number(id) <= 0 || !Number.isSafeInteger(Number(id)) || seenIds.has(id)) continue;
+      seenIds.add(id);
+      ids.push(id);
+    }
+
+    const nextCursor = String(payload.NextCursor ?? payload.nextCursor ?? payload.nextPageCursor ?? '');
+    const hasMore = payload.HasMore ?? payload.hasMore;
+    if (hasMore === false || !nextCursor) return { ok: true, ids };
+    if (seenCursors.has(nextCursor)) {
+      scanController?.abort();
+      return { ok: false, status: 502, message: 'Roblox repeated a friend-list cursor.' };
+    }
+    seenCursors.add(nextCursor);
+    cursor = nextCursor;
+  }
+
+  scanController?.abort();
+  return {
+    ok: false,
+    status: 413,
+    message: 'This friend list exceeds the 2,500-user safety limit. No partial mutual count was shown.'
+  };
+}
+
+async function fetchMutualUserDetails(ids) {
+  const users = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_METADATA_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_METADATA_BATCH);
+    const url = new URL('/v1/users', AUTHENTICATED_USER_ORIGIN);
+    const result = await fastSearchFetch(url, {
+      method: 'POST', credentials: 'omit', cache: 'default',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userIds: batch.map(Number), excludeBannedUsers: false })
+    }, `mutual-user-details:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.data) ? result.payload.data : [];
+    for (const row of rows) {
+      const id = validUserId(row?.id);
+      if (!id) continue;
+      users.set(id, {
+        name: typeof row.name === 'string' ? row.name.trim().slice(0, 64) : '',
+        displayName: typeof row.displayName === 'string' ? row.displayName.trim().slice(0, 80) : '',
+        hasVerifiedBadge: row.hasVerifiedBadge === true
+      });
+    }
+  }
+  return users;
+}
+
+async function fetchMutualUserThumbnails(ids) {
+  const thumbnails = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_THUMBNAIL_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_THUMBNAIL_BATCH);
+    const url = new URL('/v1/users/avatar-headshot', THUMBNAIL_ORIGIN);
+    url.searchParams.set('userIds', batch.join(','));
+    url.searchParams.set('size', '150x150');
+    url.searchParams.set('format', 'Png');
+    url.searchParams.set('isCircular', 'false');
+    url.searchParams.set('returnPolicy', 'PlaceHolder');
+    const result = await fastSearchFetch(url, {
+      method: 'GET', credentials: 'omit', cache: 'default',
+      headers: { Accept: 'application/json' }
+    }, `mutual-user-thumbnails:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.data) ? result.payload.data : [];
+    for (const row of rows) {
+      const id = validUserId(row?.targetId);
+      const imageUrl = validGeneratedThumbnailUrl(row?.imageUrl);
+      if (id && imageUrl && row?.state !== 'Pending') thumbnails.set(id, imageUrl);
+    }
+  }
+  return thumbnails;
+}
+
+async function fetchMutualUserPresence(ids) {
+  const presences = new Map();
+  for (let offset = 0; offset < ids.length; offset += MUTUAL_FRIENDS_PRESENCE_BATCH) {
+    const batch = ids.slice(offset, offset + MUTUAL_FRIENDS_PRESENCE_BATCH);
+    const url = new URL('/v1/presence/users', PRESENCE_ORIGIN);
+    const result = await fastSearchFetch(url, {
+      method: 'POST', credentials: 'include', cache: 'no-store',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userIds: batch.map(Number) })
+    }, `mutual-user-presence:${batch.join(',')}`);
+    if (!result.ok) continue;
+    const rows = Array.isArray(result.payload?.userPresences) ? result.payload.userPresences : [];
+    for (const row of rows) {
+      const id = validUserId(row?.userId);
+      if (!id) continue;
+      presences.set(id, {
+        type: Number.isInteger(Number(row.userPresenceType)) ? Number(row.userPresenceType) : -1,
+        lastLocation: typeof row.lastLocation === 'string' ? row.lastLocation.trim().slice(0, 160) : '',
+        placeId: validUserId(row.placeId) || ''
+      });
+    }
+  }
+  return presences;
+}
+
+async function fetchMutualFriends(message) {
+  const targetUserId = validUserId(message?.userId);
+  if (!targetUserId || !Number.isSafeInteger(Number(targetUserId))) {
+    return { ok: false, status: 400, message: 'Invalid profile user ID.' };
+  }
+  const authenticatedUrl = new URL('/v1/users/authenticated', AUTHENTICATED_USER_ORIGIN);
+  const authenticated = await fastSearchFetch(authenticatedUrl, {
+    method: 'GET', credentials: 'include', cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  }, null);
+  const viewerUserId = validUserId(authenticated.payload?.id);
+  if (!authenticated.ok || !viewerUserId) {
+    return {
+      ok: false, status: authenticated.status || 0,
+      message: authenticated.status === 401
+        ? 'Sign in to Roblox to calculate mutual friends.'
+        : authenticated.message || 'Could not identify your signed-in Roblox account.'
+    };
+  }
+  const resultKey = `${viewerUserId}:${targetUserId}`;
+  if (mutualFriendsInFlight.has(resultKey)) return mutualFriendsInFlight.get(resultKey);
+
+  const request = (async () => {
+    const scanController = new AbortController();
+    const [targetFriends, viewerFriends] = await Promise.all([
+      fetchMutualFriendIds(targetUserId, scanController),
+      fetchMutualFriendIds(viewerUserId, scanController)
+    ]);
+    if (!targetFriends.ok) return targetFriends;
+    if (!viewerFriends.ok) return viewerFriends;
+    const viewerIds = new Set(viewerFriends.ids);
+    const mutualIds = targetFriends.ids.filter((id) => viewerIds.has(id));
+    if (!mutualIds.length) {
+      return { ok: true, status: 200, userId: targetUserId, viewerUserId, count: 0, users: [] };
+    }
+    const [details, thumbnails, presences] = await Promise.all([
+      fetchMutualUserDetails(mutualIds).catch(() => new Map()),
+      fetchMutualUserThumbnails(mutualIds).catch(() => new Map()),
+      fetchMutualUserPresence(mutualIds).catch(() => new Map())
+    ]);
+    const users = mutualIds.map((id) => {
+      const detail = details.get(id) || {};
+      const presence = presences.get(id) || {};
+      return {
+        id,
+        name: detail.name || '',
+        displayName: detail.displayName || detail.name || '',
+        hasVerifiedBadge: detail.hasVerifiedBadge === true,
+        thumbnailUrl: thumbnails.get(id) || '',
+        userPresenceType: Number.isInteger(presence.type) ? presence.type : -1,
+        lastLocation: presence.lastLocation || '',
+        placeId: presence.placeId || ''
+      };
+    });
+    return { ok: true, status: 200, userId: targetUserId, viewerUserId, count: users.length, users };
+  })();
+
+  mutualFriendsInFlight.set(resultKey, request);
+  try {
+    return await request;
+  } catch {
+    return { ok: false, status: 0, message: 'Could not calculate mutual friends.' };
+  } finally {
+    if (mutualFriendsInFlight.get(resultKey) === request) mutualFriendsInFlight.delete(resultKey);
+  }
+}
+
+
+const PERSONALIZED_RECOMMENDATION_AUDIT_DATA = Object.freeze({
+  PersonalizedRecommendationsGameSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTEzIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzgzMCI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjA4OF82MTUiOnsiaGFzaCI6ImZiOTRkNGU5In0sInRleHRfMTIxODIzNDRfMTI5Ijp7Imhhc2giOiJlNmNmOTBkOCJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsUserSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfODUxIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzQwNiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjYwMF81MzAiOnsiaGFzaCI6Ijc1YjIwZTIyIn0sInRleHRfMTIxODI4NTZfMzkzIjp7Imhhc2giOiI4NjY1MTdlMiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsAvatarSearch: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTUwIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzIzNCI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MzExMl83OTEiOnsiaGFzaCI6ImQ3YmEyMzEwIn0sInRleHRfMTIxODMzNjhfMTQ5Ijp7Imhhc2giOiJkZTA1MjIyMSJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsPeopleYouMayKnow: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTQzIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzg3NiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NDEzNl82NSI6eyJoYXNoIjoiNGE3YzlmMTcifSwidGV4dF8xMjE4NDM5Ml81MTYiOnsiaGFzaCI6ImMyYWFiZTA2In19LCJzdXJmYWNlIjoiTWFuYWdlUmVjb21tZW5kYXRpb25zUGFnZSJ9',
+  PersonalizedRecommendationsGameRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNzk1Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzkyNSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MzYyNF82MjciOnsiaGFzaCI6ImRiYjUwN2E3In0sInRleHRfMTIxODM4ODBfNTg3Ijp7Imhhc2giOiIxN2VhYWZkZCJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsGameItemRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfMzIyIjp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzM5MSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NDY0OF80NjciOnsiaGFzaCI6IjU2YjY3ZDlmIn0sInRleHRfMTIxODQ5MDRfMTIzIjp7Imhhc2giOiIyYTAzNzI3YiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsAvatarRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfMzgiOnsiaGFzaCI6Ijc3YThhYTAzIn0sInRleHRfMTIxODE4MzJfMjEwIjp7Imhhc2giOiI1YzM1N2Q1OCIsImxpbmtTdGFydCI6Imh0dHBzOi8vaGVscC5yb2Jsb3guY29tL2hjL2FydGljbGVzLzIxNDE2OTQxMDM2NTY0IiwibGlua0VuZCI6IiJ9LCJ0ZXh0XzEyMTg1MTYwXzU0NiI6eyJoYXNoIjoiYWZiMjVkNTUifSwidGV4dF8xMjE4NTQxNl8zNjUiOnsiaGFzaCI6Ijk0YjcxOTM5In19LCJzdXJmYWNlIjoiTWFuYWdlUmVjb21tZW5kYXRpb25zUGFnZSJ9',
+  PersonalizedRecommendationsRobuxRecommendations: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfNTg1Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzU0MSI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4MjA4OV82MTkiOnsiaGFzaCI6IjQ3Njg2MTA1In0sInRleHRfMTIxODU2NzJfOTM5Ijp7Imhhc2giOiJiMjUyYjI3YiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ',
+  PersonalizedRecommendationsMoments: 'eyJjb250ZW50Ijp7InRleHRfMTIxODE1NzZfOTg5Ijp7Imhhc2giOiI3N2E4YWEwMyJ9LCJ0ZXh0XzEyMTgxODMyXzcwNiI6eyJoYXNoIjoiNWMzNTdkNTgiLCJsaW5rU3RhcnQiOiJodHRwczovL2hlbHAucm9ibG94LmNvbS9oYy9hcnRpY2xlcy8yMTQxNjk0MTAzNjU2NCIsImxpbmtFbmQiOiIifSwidGV4dF8xMjE4NTkyOF8xNjMiOnsiaGFzaCI6ImViYTA2YjRhIn0sInRleHRfMTIxODYxODRfMTczIjp7Imhhc2giOiIxNjQ2MGI0NiJ9fSwic3VyZmFjZSI6Ik1hbmFnZVJlY29tbWVuZGF0aW9uc1BhZ2UifQ'
+});
+const PERSONALIZED_RECOMMENDATION_NAMES = Object.freeze(Object.keys(PERSONALIZED_RECOMMENDATION_AUDIT_DATA));
+const PERSONALIZED_RECOMMENDATION_CACHE_KEY = 'roimprPersonalizedRecommendationStates';
+const PERSONALIZED_RECOMMENDATION_MUTATION_URL =
+  'https://apis.roblox.com/account-management-api/graphql/UpdateUserSettingMutation/cJcRNSfGgBH-FaIUmIfwmw';
+
+function parsePersonalizedBoolean(value, depth = 0) {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['enabled', 'true', 'on'].includes(normalized)) return true;
+    if (['disabled', 'false', 'off'].includes(normalized)) return false;
+    return null;
+  }
+  if (!value || typeof value !== 'object' || depth >= 4) return null;
+  const candidates = [
+    value.enabled, value.isEnabled, value.optionValue,
+    value.option?.optionValue, value.option,
+    value.value?.optionValue, value.value?.option?.optionValue, value.value,
+    value.currentValue?.optionValue, value.currentValue?.option?.optionValue, value.currentValue,
+    value.setting?.enabled, value.setting?.currentValue, value.setting?.value
+  ];
+  for (const candidate of candidates) {
+    const parsed = parsePersonalizedBoolean(candidate, depth + 1);
+    if (parsed !== null) return parsed;
+  }
+  return null;
+}
+
+function decodePersonalizedSettingId(value) {
+  if (typeof value !== 'string' || value.length > 512) return '';
+  try { return atob(value); } catch { return ''; }
+}
+
+function extractPersonalizedSettingStates(payload) {
+  const found = {};
+  const visited = new Set();
+  const visit = (node, hint = '') => {
+    if (!node || typeof node !== 'object' || visited.has(node)) return;
+    visited.add(node);
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child, hint);
+      return;
+    }
+    const names = [node.name, node.settingName, node.key, hint, decodePersonalizedSettingId(node.id)];
+    const settingName = PERSONALIZED_RECOMMENDATION_NAMES.find((name) =>
+      names.some((candidate) => typeof candidate === 'string' && candidate.includes(name))
+    );
+    if (settingName) {
+      const candidates = [
+        node.enabled, node.isEnabled, node.currentValue, node.value,
+        node.value?.option, node.value?.option?.value,
+        node.currentValue?.option, node.currentValue?.option?.value,
+        node.setting?.enabled, node.setting?.currentValue
+      ];
+      for (const candidate of candidates) {
+        const parsed = parsePersonalizedBoolean(candidate);
+        if (parsed !== null) { found[settingName] = parsed; break; }
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      const keyName = PERSONALIZED_RECOMMENDATION_NAMES.find((name) => key === name);
+      if (keyName) {
+        const direct = parsePersonalizedBoolean(child);
+        if (direct !== null) found[keyName] = direct;
+        else visit(child, keyName);
+      } else {
+        visit(child, '');
+      }
+    }
+  };
+  visit(payload);
+  return found;
+}
+
+function summarizePersonalizedStates(states) {
+  const values = PERSONALIZED_RECOMMENDATION_NAMES.map((name) =>
+    typeof states?.[name] === 'boolean' ? states[name] : null
+  );
+  return {
+    enabled: values.some((value) => value === true),
+    states: Object.fromEntries(PERSONALIZED_RECOMMENDATION_NAMES.map((name, index) => [name, values[index]]))
+  };
+}
+
+async function savePersonalizedRecommendationStates(userId, states) {
+  await chrome.storage.local.set({
+    [PERSONALIZED_RECOMMENDATION_CACHE_KEY]: { userId, states, updatedAt: Date.now() }
+  });
+}
+
+async function loadPersonalizedRecommendationStates(userId) {
+  const stored = await chrome.storage.local.get(PERSONALIZED_RECOMMENDATION_CACHE_KEY);
+  const record = stored[PERSONALIZED_RECOMMENDATION_CACHE_KEY];
+  const cacheFresh = record?.userId === userId &&
+    Number.isFinite(record.updatedAt) &&
+    Date.now() - record.updatedAt < 10 * 60 * 1000;
+  const cached = cacheFresh && record.states && typeof record.states === 'object' ? record.states : {};
+  const states = {};
+  for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+    states[name] = typeof cached[name] === 'boolean' ? cached[name] : null;
+  }
+
+  const [valuesResult, optionsResult] = await Promise.all([
+    fetchUserPrivacyValues(),
+    fetchUserPrivacySettings()
+  ]);
+  let hasRemoteValues = false;
+  for (const result of [valuesResult, optionsResult]) {
+    if (!result?.ok) continue;
+    const remote = extractPersonalizedSettingStates(result.payload);
+    for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+      if (typeof remote[name] === 'boolean') {
+        states[name] = remote[name];
+        hasRemoteValues = true;
+      }
+    }
+  }
+  if (hasRemoteValues) await savePersonalizedRecommendationStates(userId, states);
+  return summarizePersonalizedStates(states);
+}
+
+async function fetchPersonalizedContentSettings() {
+  const account = await fetchAuthenticatedTransactionUser();
+  if (!account.ok) {
+    return { ok: false, status: account.status, message: account.message || 'Sign in to Roblox to manage personalized content.' };
+  }
+  try {
+    return { ok: true, status: 200, payload: await loadPersonalizedRecommendationStates(account.userId) };
+  } catch {
+    return { ok: false, status: 0, message: 'Could not load personalized content settings.' };
+  }
+}
+
+async function updatePersonalizedContentSettings(enabled) {
+  if (typeof enabled !== 'boolean') {
+    return { ok: false, status: 400, message: 'Invalid personalized content setting.' };
+  }
+  const account = await fetchAuthenticatedTransactionUser();
+  if (!account.ok) {
+    return { ok: false, status: account.status, message: account.message || 'Sign in to Roblox to manage personalized content.' };
+  }
+
+  let state;
+  try {
+    state = await loadPersonalizedRecommendationStates(account.userId);
+  } catch {
+    state = {
+      states: Object.fromEntries(PERSONALIZED_RECOMMENDATION_NAMES.map((name) => [name, null]))
+    };
+  }
+  const states = { ...state.states };
+  const option = enabled ? 'Enabled' : 'Disabled';
+  let requestCount = 0;
+
+  for (const name of PERSONALIZED_RECOMMENDATION_NAMES) {
+    if (requestCount > 0) await new Promise((resolve) => setTimeout(resolve, 250));
+    const requestBody = {
+      variables: {
+        userId: account.userId,
+        input: {
+          name,
+          value: { option },
+          auditData: PERSONALIZED_RECOMMENDATION_AUDIT_DATA[name]
+        }
+      }
+    };
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json;charset=UTF-8' };
+    let response;
+    let payload;
+    try {
+      response = await fetch(PERSONALIZED_RECOMMENDATION_MUTATION_URL, {
+        method: 'POST', credentials: 'include', cache: 'no-store', headers,
+        body: JSON.stringify(requestBody)
+      });
+      if (response.status === 403) {
+        const csrfToken = response.headers.get('x-csrf-token');
+        if (csrfToken) {
+          response = await fetch(PERSONALIZED_RECOMMENDATION_MUTATION_URL, {
+            method: 'POST', credentials: 'include', cache: 'no-store',
+            headers: { ...headers, 'x-csrf-token': csrfToken },
+            body: JSON.stringify(requestBody)
+          });
+        }
+      }
+      payload = await response.json().catch(() => null);
+    } catch {
+      await savePersonalizedRecommendationStates(account.userId, states).catch(() => {});
+      return {
+        ok: false, status: 0, message: 'Could not update ' + name + '.',
+        payload: summarizePersonalizedStates(states)
+      };
+    }
+
+    const updated = payload?.data?.updateUserSetting?.settings?.[0];
+    const errors = Array.isArray(payload?.errors) ? payload.errors : [];
+    if (!response.ok || errors.length || typeof updated?.enabled !== 'boolean' || updated.enabled !== enabled) {
+      await savePersonalizedRecommendationStates(account.userId, states).catch(() => {});
+      return {
+        ok: false, status: response.status,
+        message: errors[0]?.message || 'Roblox rejected ' + name + '.',
+        payload: summarizePersonalizedStates(states)
+      };
+    }
+    states[name] = enabled;
+    await savePersonalizedRecommendationStates(account.userId, states);
+    requestCount += 1;
+  }
+
+  return { ok: true, status: 200, payload: summarizePersonalizedStates(states) };
+}
+
 const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_PAGE', (message) => fetchOutfitPage(message)],
   ['ROIMPR_OUTFITS_THUMBNAILS', (message) => fetchOutfitThumbnails(message)],
+  ['ROIMPR_OUTFITS_DETAILS', (message) => fetchOutfitDetails(message)],
+  ['ROIMPR_OUTFITS_DETAILS_ENRICH', (message) => fetchOutfitDetailsEnrichment(message)],
+  ['ROIMPR_OUTFITS_BUNDLES_ENRICH', (message) => fetchOutfitDetailsBundleEnrichment(message)],
   ['ROIMPR_PRIVACY_GET', () => fetchUserPrivacySettings()],
+  ['ROIMPR_PRIVACY_EXTENDED_GET', () => fetchUserPrivacyExtendedSettings()],
   ['ROIMPR_PRIVACY_SET', (message) => postUserPrivacySettings(message.values)],
   ['ROIMPR_PRIVACY_VALUES', () => fetchUserPrivacyValues()],
+  ['ROIMPR_PERSONALIZED_CONTENT_GET', () => fetchPersonalizedContentSettings()],
+  ['ROIMPR_PERSONALIZED_CONTENT_SET', (message) => updatePersonalizedContentSettings(message.enabled)],
   ['ROIMPR_VOICE_STATUS_GET', (message) => fetchVoiceChatStatus(message.force === true)],
   ['ROIMPR_TRANSACTION_PAGE', (message) => fetchTransactionPage(message)],
   ['ROIMPR_TRANSACTION_USER', () => fetchAuthenticatedTransactionUser()],
+  ['ROIMPR_PENDING_ROBUX_GET', () => fetchPendingRobux()],
   ['ROIMPR_GAME_SERVERS', (message) => fetchGameServers(message)],
   ['ROIMPR_GAME_SERVER_FRIEND_NAMES', (message) => fetchGameServerFriendNames(message)],
   ['ROIMPR_BADGES_PAGE', (message) => fetchBadgesPage(message)],
@@ -2447,7 +3746,9 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_FAVORITE_PLACES_PAGE', (message) => fetchFavoritePlacesPage(message)],
   ['ROIMPR_FAVORITE_PLACE_ICONS', (message) => fetchFavoritePlaceIcons(message)],
   ['ROIMPR_ITEM_DEPENDENCIES', (message) => fetchCatalogItemDependencies(message)],
+  ['ROIMPR_MUTUAL_FRIENDS', (message) => fetchMutualFriends(message)],
   ['ROIMPR_ASSET_NAMES', (message) => fetchCatalogAssetNames(message)],
+  ['ROIMPR_ASSET_BUNDLES', (message) => fetchCatalogAssetBundles(message)],
   ['ROIMPR_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_DELETED_USER_LOOKUP', (message) => fetchUserByUsername(message)],
   ['ROIMPR_USER_STATUS', (message) => fetchUserBanStatus(message)],
@@ -2501,10 +3802,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const files = [];
         if (settings.privacyControlsEnabled || settings.chatSettingsEnabled || settings.adsPreferencesEnabled) files.push('nav-controls.js');
         if (settings.voiceChatStatusEnabled) files.push('voice-chat-status.js');
-        if (!files.length) return { ok: true, skipped: true };
-        return chrome.scripting.executeScript({
-          target: { tabId: sender.tab.id, frameIds: [0] }, files, world: 'ISOLATED'
-        }).then(() => ({ ok: true }));
+        const target = { tabId: sender.tab.id, frameIds: [0] };
+        const installVoiceObserver = settings.voiceChatStatusEnabled
+          ? chrome.scripting.executeScript({
+              target, files: ['voice-chat-watch-main.js'], world: 'MAIN'
+            })
+          : Promise.resolve();
+        return installVoiceObserver.then(() => {
+          if (!files.length) return { ok: true, skipped: true };
+          return chrome.scripting.executeScript({
+            target, files, world: 'ISOLATED'
+          }).then(() => ({ ok: true }));
+        });
       })
       .then(sendResponse)
       .catch(() => sendResponse({ ok: false, status: 0, message: 'Could not initialize navigation controls.' }));
@@ -2546,6 +3855,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       catalogDependenciesDebug('message-rejected-sender', { requestId: debugRequestId || '(missing)' });
     }
     sendResponse({ ok: false, status: 403, message: 'Request is not from a supported Roblox or RoImproved profile page.' });
+    return false;
+  }
+
+  if (message?.type === 'ROIMPR_MUTUAL_FRIENDS' && !isMutualFriendsPageSender(sender, message.userId)) {
+    sendResponse({ ok: false, status: 403, message: 'Mutual friends requests must come from the matching Roblox friends page.' });
     return false;
   }
 

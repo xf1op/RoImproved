@@ -96,7 +96,7 @@
     tokens.forEach((token) => avatars.appendChild(avatarSlot(token)));
     if (rest > 0) avatars.appendChild(el('span', 'avatar avatar-headshot-md player-avatar hidden-players-placeholder', `+${rest}`));
     const id = el('div', 'RoImpr-sv-id text-info xsmall', `ID: ${server.id}`);
-    id.title = 'Click to copy';
+    id.setAttribute('aria-label', `Server ID ${server.id}. Click to copy.`);
     id.dataset.act = 'copy-id';
     id.dataset.id = server.id;
     left.append(avatars, id);
@@ -208,8 +208,8 @@
       '<div class="rbx-select-group select-group"><select id="RoImpr-sv-sort" class="input-field rbx-select select-option"></select><span class="icon-arrow icon-down-16x16"></span></div></div>' +
       '<div class="checkbox"><input type="checkbox" id="RoImpr-sv-exclude"><label class="checkbox-label text-label" for="RoImpr-sv-exclude">Exclude Full Servers</label></div></div></div>' +
       '<ul class="RoImpr-sv-list"></ul><div class="RoImpr-sv-message section-content-off" hidden></div>' +
-      '<div class="pager-holder"><ul class="pager"><li class="pager-prev"><button type="button" class="btn-generic-left-sm" title="left"><span class="icon-left"></span></button></li>' +
-      '<li class="pager-cur"><span>1</span></li><li class="pager-next"><button type="button" class="btn-generic-right-sm" title="right"><span class="icon-right"></span></button></li></ul></div>';
+      '<div class="pager-holder"><ul class="pager"><li class="pager-prev"><button type="button" class="btn-generic-left-sm" aria-label="Previous servers"><span class="icon-left"></span></button></li>' +
+      '<li class="pager-cur"><span>1</span></li><li class="pager-next"><button type="button" class="btn-generic-right-sm" aria-label="Next servers"><span class="icon-right"></span></button></li></ul></div>';
     const select = root.querySelector('select');
     options.forEach(([value, label]) => { const o = el('option', '', label); o.value = value; select.appendChild(o); });
     select.value = state.sort;

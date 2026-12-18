@@ -59,7 +59,7 @@
 
     const style = document.createElement('style');
     style.id = STYLE_ID;
-    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}]>.avatar-card-container:not(.RoImpr-friend-swap){display:none!important}li[${FRIEND_BANNED_MARK}] .RoImpr-swap-banned{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"]{display:flex;align-items:center;justify-content:center;background:var(--color-surface-300,#393b42);color:var(--color-content-muted,#c4c5ca);font-size:12px;font-weight:600;line-height:16px;text-align:center}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable{display:block;padding:4px}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable[hidden]{display:none}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"] img{display:none}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
+    style.textContent = `#${CARD_ID}{margin:16px 0 20px;width:100%;color:var(--color-content-standard,#f7f7f8)}#${CARD_ID} .RoImpr-user-link{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border:1px solid var(--color-divider,#3b3d43);border-radius:var(--radius-medium,8px);background:var(--color-surface-100,#25272d);color:inherit;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}#${CARD_ID} .RoImpr-user-link:hover{background:var(--color-state-hover,rgba(255,255,255,.07));border-color:var(--color-divider-strong,#555861)}#${CARD_ID} .RoImpr-user-avatar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:50%;background:var(--color-surface-300,#3a3c43);color:var(--color-content-muted,#c4c5ca);font-size:19px;font-weight:700}#${CARD_ID} .RoImpr-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}#${CARD_ID} .RoImpr-user-avatar[data-failed="true"]:after{content:attr(data-initial);font-size:17px;font-weight:700}#${CARD_ID} .RoImpr-user-copy{display:flex;min-width:0;flex:1;align-items:center}#${CARD_ID} .RoImpr-user-identity{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}#${CARD_ID} .RoImpr-user-display-name{overflow:hidden;color:var(--color-content-standard,#f7f7f8);font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-username{overflow:hidden;color:var(--color-content-muted,#b8b8bd);font-size:13px;text-overflow:ellipsis;white-space:nowrap}#${CARD_ID} .RoImpr-user-banned{color:#ff6b6b;font-size:12px;font-weight:700;line-height:16px;text-transform:lowercase}#${CARD_ID} .RoImpr-user-banned[hidden]{display:none}li[${FRIEND_BANNED_MARK}]>.avatar-card-container:not(.RoImpr-friend-swap){display:none!important}li[${FRIEND_BANNED_MARK}] .RoImpr-swap-banned{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"]{display:flex;align-items:center;justify-content:center;background:var(--color-surface-300,#393b42);color:var(--color-content-muted,#c4c5ca);font-size:12px;font-weight:600;line-height:16px;text-align:center}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable{display:block;padding:4px}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .RoImpr-friend-thumbnail-unavailable[hidden]{display:none}li[${FRIEND_BANNED_MARK}] .RoImpr-friend-swap .avatar-card-image[data-roimpr-unavailable="true"] img{display:none}li[${FRIEND_BANNED_MARK}] .avatar-card-label[data-roimpr-banned-label="true"]{color:#ff8585;font-weight:700}li[${FRIEND_BANNED_MARK}] .avatar-card-caption[data-roimpr-banned-caption]::after{content:attr(data-roimpr-banned-caption);display:block;color:#ff8585;font-size:12px;font-weight:700}li[${FRIEND_BANNED_MARK}] [data-roimpr-banned-friend-link]{cursor:pointer}.RoImpr-friend-swap{position:relative}.RoImpr-swap-actions{position:absolute;top:4px;right:4px;z-index:8}.RoImpr-swap-actions-trigger{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:5px;background:var(--color-surface-100,rgba(20,20,20,.78));color:var(--color-content-default,#fff);font:inherit;font-size:20px;line-height:1;cursor:pointer}.RoImpr-swap-actions-menu{position:absolute;top:calc(100% + 4px);right:0;min-width:144px;padding:4px 0;border:1px solid var(--color-divider,#555);border-radius:6px;background:var(--color-surface-0,#25272d);box-shadow:0 6px 18px rgba(0,0,0,.22)}.RoImpr-swap-actions-menu[hidden]{display:none!important}.RoImpr-swap-actions-menu ul{margin:0;padding:0;list-style:none}.RoImpr-swap-actions-menu li{margin:0;padding:0}.RoImpr-swap-actions-menu a{display:block;padding:7px 12px;color:var(--color-content-default,#f7f7f8);font-size:12px;line-height:16px;text-decoration:none;cursor:pointer}.RoImpr-swap-actions-menu a:hover{background:var(--color-state-hover,rgba(255,255,255,.08))}.RoImpr-swap-actions-menu a[aria-disabled="true"]{opacity:.55;pointer-events:none}.RoImpr-swap-actions-status{max-width:210px;padding:5px 10px;color:var(--color-content-muted,#b8b8bd);font-size:11px;line-height:14px;white-space:normal}@media(prefers-reduced-motion:reduce){#${CARD_ID} .RoImpr-user-link{transition:none}}`;
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -128,7 +128,7 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.dataset.username = user.name || requestedUsername;
-    link.title = 'Open user profile';
+    link.setAttribute('aria-label', 'Open user profile');
 
     const avatar = document.createElement('span');
     avatar.className = 'RoImpr-user-avatar';
@@ -381,7 +381,7 @@
       const link = document.createElement('a');
       link.className = 'RoImpr-nav-user-link';
       link.setAttribute('role', 'menuitem');
-      link.title = 'Open user profile';
+      link.setAttribute('aria-label', 'Open user profile');
 
       const avatarWrap = document.createElement('span');
       avatarWrap.className = 'RoImpr-nav-user-avatar';
@@ -756,6 +756,113 @@
       image.src = cachedThumbnail.imageUrl;
     }
     card.setAttribute(FRIEND_BANNED_MARK, userId);
+    ensureFriendCardActions(swap, card, userId);
+  }
+
+  function ownFriendsTab() {
+    if (normalizedPath() !== '/users/friends') return '';
+    const hash = String(location.hash || '').toLowerCase();
+    if (hash.includes('followers')) return 'followers';
+    if (hash.includes('friends')) return 'friends';
+    return 'friends';
+  }
+
+  function relationshipActionRequest(action, userId) {
+    const id = String(userId || '');
+    if (!/^\d{1,20}$/.test(id)) return Promise.resolve({ ok: false, status: 400, message: 'Invalid user ID.' });
+    const target = action === 'unfollow'
+      ? { api: 'friends', path: `/v1/users/${id}/unfollow/` }
+      : action === 'unfriend'
+        ? { api: 'friends', path: `/v1/users/${id}/unfriend/` }
+        : action === 'block'
+          ? { api: 'userBlocking', path: `/user-blocking-api/v1/users/${id}/block-user` }
+          : null;
+    if (!target) return Promise.resolve({ ok: false, status: 400, message: 'Unsupported relationship action.' });
+    return chrome.runtime.sendMessage({
+      type: 'ROIMPR_DELETED_PROFILE_API',
+      ...target,
+      method: 'POST',
+      parallel: true
+    }).catch(() => ({ ok: false, status: 0, message: 'Could not contact Roblox.' }));
+  }
+
+  function ensureFriendCardActions(swap, card, userId) {
+    const mode = ownFriendsTab();
+    let actions = swap.querySelector(':scope > .RoImpr-swap-actions');
+    if (!mode) {
+      actions?.remove();
+      return;
+    }
+    if (actions?.dataset.mode === mode) return;
+    actions?.remove();
+
+    actions = document.createElement('div');
+    actions.className = 'RoImpr-swap-actions';
+    actions.dataset.mode = mode;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'RoImpr-swap-actions-trigger';
+    trigger.textContent = '⋯';
+    trigger.setAttribute('aria-label', 'User actions');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const menu = document.createElement('div');
+    menu.className = 'RoImpr-swap-actions-menu';
+    menu.hidden = true;
+    menu.innerHTML = '<div class="arrow" style="left:50%"></div><div class="popover-content"><ul class="dropdown-menu" role="menu"></ul><div class="RoImpr-swap-actions-status" aria-live="polite"></div></div>';
+
+    const list = menu.querySelector('ul');
+    const definitions = mode === 'followers'
+      ? [['unfollow', 'Unfollow', 'friend-unfollow']]
+      : [['unfriend', 'Unfriend', 'friend-unfriend'], ['block', 'Block', 'friend-block']];
+    for (const [action, label, className] of definitions) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#';
+      link.className = className;
+      link.dataset.action = action;
+      link.textContent = label;
+      row.appendChild(link);
+      list.appendChild(row);
+    }
+
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.hidden = !menu.hidden;
+      trigger.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    menu.addEventListener('click', async (event) => {
+      const link = event.target.closest('a[data-action]');
+      if (!link) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (link.getAttribute('aria-disabled') === 'true') return;
+      const action = link.dataset.action;
+      if (action === 'block' && !window.confirm('Block this user on Roblox?')) return;
+
+      link.setAttribute('aria-disabled', 'true');
+      link.textContent = 'Working…';
+      const status = menu.querySelector('.RoImpr-swap-actions-status');
+      status.textContent = '';
+      const result = await relationshipActionRequest(action, userId);
+      if (result?.ok) {
+        if (action === 'unfollow') {
+          link.textContent = 'Unfollowed';
+          status.textContent = 'Following removed.';
+        } else {
+          card.remove();
+        }
+      } else {
+        link.textContent = action === 'unfollow' ? 'Unfollow' : action === 'unfriend' ? 'Unfriend' : 'Block';
+        link.setAttribute('aria-disabled', 'false');
+        status.textContent = result?.message || result?.payload?.errors?.[0]?.message || `Roblox rejected this action (${result?.status || 'network error'}).`;
+      }
+    });
+
+    actions.append(trigger, menu);
+    swap.appendChild(actions);
   }
 
   function loadSwapThumbnail(card) {
@@ -801,6 +908,7 @@
     const cachedDetails = banStatusCache.get(userId);
     if (cachedDetails?.isBanned === true && (swapIsApplied(card, userId) || friendCardIsDeletedPlaceholder(card))) {
       if (!swapIsApplied(card, userId)) applyBannedFriendCard(card, cachedDetails);
+      else if (existingSwap) ensureFriendCardActions(existingSwap, card, userId);
       loadSwapThumbnail(card);
       return;
     }
@@ -823,9 +931,13 @@
 
   function scanFriendsCards() {
     if (!featureEnabled || !isFriendsRoute()) return;
-    const list = document.querySelector('.friends-content ul.avatar-cards, ul.hlist.avatar-cards');
-    if (!list) return;
-    for (const card of list.querySelectorAll('li.avatar-card[id]')) inspectDeletedFriendCard(card);
+    const lists = document.querySelectorAll('.friends-content ul.avatar-cards, ul.hlist.avatar-cards');
+    for (const list of lists) {
+      if (list.closest('#RoImpr-mutual-friends-pane')) continue;
+      for (const card of list.querySelectorAll('li.avatar-card[id]')) {
+        inspectDeletedFriendCard(card);
+      }
+    }
   }
 
   function stopFriendsWatcher() {
@@ -859,7 +971,10 @@
       return;
     }
     const root = document.querySelector('#container-main') || document.querySelector('.friends-content') || document.documentElement;
-    if (friendsObserver && root === friendsObservedRoot) return;
+    if (friendsObserver && root === friendsObservedRoot) {
+      scanFriendsCards();
+      return;
+    }
     installStyles();
     friendsObserver?.disconnect();
     friendsObservedRoot = root;
