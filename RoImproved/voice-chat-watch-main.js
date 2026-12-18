@@ -5,8 +5,8 @@
   const EVENT = 'roimpr:voice-settings-response';
   if (window[KEY]) return;
   window[KEY] = true;
-  // Registered only while the voice-status feature is enabled. Observe existing
-  // Roblox requests passively; never create a polling request here.
+                                                                                
+                                                                    
   function isRobloxApiRequest(input) {
     try {
       const raw = typeof input === 'string'

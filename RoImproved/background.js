@@ -1118,7 +1118,7 @@ function retryAfterMs(response, payload) {
   if (response.status === 429) {
     const retryMsHeader = headers.get('retry-after-ms') || headers.get('retry-in-ms');
     const retryHeader = headers.get('retry-after') || headers.get('retry-in');
-    // x-ratelimit-reset (seconds until the limit resets) decides the wait; the other headers are fallbacks.
+                                                                                                            
     let duration = resetMs || parseRetryValue(retryMsHeader, 'milliseconds') ||
       parseRetryValue(retryHeader);
 
@@ -1461,8 +1461,8 @@ async function fetchOutfitThumbnails(message) {
   url.searchParams.set('format', 'Png');
   url.searchParams.set('isCircular', 'false');
 
-  // Never reuse a Pending or partial thumbnail response. The gallery retries
-  // unresolved IDs and needs each attempt to reach the live thumbnail service.
+                                                                             
+                                                                               
   return pacedFetch(url, {
     method: 'GET',
     credentials: 'omit',
@@ -3274,7 +3274,7 @@ async function fetchMutualFriendIds(userId, scanController) {
     if (scanController?.signal.aborted) {
       return { ok: false, status: 0, message: 'Mutual-friend search stopped after the other friend list failed.' };
     }
-    // Plain documented endpoint: the whole friend list in one response, with no paging parameters.
+                                                                                                   
     const url = new URL(`/v1/users/${userId}/friends`, FRIENDS_ORIGIN);
 
     const cacheKey = `mutual-friends-page-v1:${userId}:${cursor || 'first'}`;

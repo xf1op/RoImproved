@@ -87,7 +87,7 @@
     if (status) status.textContent = message;
   }
 
-  // Talks to avatar-deferred.js (page world). Without it the panel keeps its original apply-to-Roblox flow.
+                                                                                                            
   let bridgeSeq = 0;
   function bridge(op, data, timeout = 6000) {
     return new Promise((resolve) => {

@@ -41,7 +41,7 @@
   const userId = () => document.querySelector('meta[name="user-data"]')?.dataset.userid || '';
   const hex = (value) => String(value || '').replace('#', '').toUpperCase();
 
-  // ---------- models ----------
+                                 
   function remember(asset) {
     const id = String(asset?.id ?? '');
     if (!/^\d{1,20}$/.test(id)) return;
@@ -98,7 +98,7 @@
     };
   }
 
-  // ---------- network ----------
+                                  
   async function send(method, url, body) {
     let res;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -176,7 +176,7 @@
   }
 
   const currentMode = () => {
-    // The toggle offers the other view: "2D" means 3D is showing. It stays mounted while the 3D viewer reloads.
+                                                                                                                
     const label = document.querySelector('#UserAvatar .toggle-three-dee')?.textContent.trim();
     if (label === '2D') return '3d';
     if (label === '3D') return '2d';
@@ -184,7 +184,7 @@
   };
   const draftKey = () => JSON.stringify([assetKey(draft.assets), colorKey(draft.bodyColors), scaleKey(draft.scales), draft.playerAvatarType]);
 
-  // Renders the 3D model for the current draft (also when the viewer is waiting on it) and hands it to the viewer's poll.
+                                                                                                                          
   function ensure3d() {
     if (!draft || !armed || !support3d) return;
     const token = renderToken;
@@ -218,7 +218,7 @@
   let nativeChangeAt = 0;
   const bgUrls = new Map();
 
-  // The render API returns a transparent avatar: paint the saved background behind it while a draft is shown.
+                                                                                                              
   async function bgFrame() {
     const root = document.documentElement;
     const id = server?.background;
@@ -250,7 +250,7 @@
     };
   }
 
-  // Renders only the view that is on screen (2D image or 3D model); the other one is made on demand.
+                                                                                                     
   async function renderMode() {
     if (!draft || !armed || reloading || rendering === renderToken) return;
     const token = renderToken;
@@ -304,7 +304,7 @@
         if (fresh3d && served3dAt < readyAt && currentMode() === '3d' && token === renderToken) reload3d();
       }, 250);
     }
-    // Render the other view in the background so switching 2D/3D is instant.
+                                                                             
     const other = otherOf[mode];
     const otherField = other === '2d' ? 'flat' : 'solid';
     if (!entry[otherField] && !failed.has(key + other) && !(other === '3d' && !support3d) && token === renderToken) {
@@ -326,7 +326,7 @@
     ui();
   }
 
-  // After the delay: render the draft, or, if every change was undone, show the saved avatar again.
+                                                                                                    
   function settle() {
     if (draft) {
       armed = true;
@@ -365,7 +365,7 @@
     return assets.map((a) => ({ id: String(a.id), meta: a.meta || null }));
   }
 
-  // ---------- fetch hook ----------
+                                     
   async function bodyText(input, init) {
     if (typeof init?.body === 'string') return init.body;
     if (input instanceof Request) return input.clone().text().catch(() => '');
@@ -403,7 +403,7 @@
     return reply({ success: true, validation: null });
   }
 
-  // Saving an outfit while a draft is pending: Roblox builds the request from the saved avatar, so swap in the draft.
+                                                                                                                      
   async function outfitSave(input, init, args, url, method) {
     let body;
     try { body = JSON.parse(await bodyText(input, init)); } catch { return nativeFetch.apply(window, args); }
@@ -428,7 +428,7 @@
     const known = hold && preview.state === 'ready' ? preview.url : shown;
 
     if (hold && known) {
-      // Pending draft: the real thumbnail is never requested; answer with the image we already have.
+                                                                                                     
       const out = mine.map((i) => ({
         requestId: i.requestId, errorCode: 0, errorMessage: '', targetId: Number(i.targetId),
         state: 'Completed', imageUrl: known, version: 'TN3'
@@ -452,8 +452,8 @@
       nativeChangeAt = 0;
       return res;
     }
-    // Only "Completed" may change the thumbnail: hide Pending/other states behind the last good image,
-    // except while Roblox itself is expected to produce a new one (redraw, background change).
+                                                                                                       
+                                                                                               
     if (known && Date.now() - nativeChangeAt > 25000 && Array.isArray(payload?.data)) {
       const data = payload.data.map((d) => (String(d?.requestId).startsWith(`Avatar:${uid}:`) && d.state !== 'Completed'
         ? { ...d, errorCode: 0, errorMessage: '', state: 'Completed', imageUrl: known, version: 'TN3' } : d));
@@ -524,9 +524,9 @@
     return res;
   };
 
-  // ---------- apply / reset ----------
+                                        
   let realToken = 0;
-  // After Apply: poll the real avatar thumbnail every 500ms and swap it in once Roblox returns the new one.
+                                                                                                            
   async function refreshReal(old) {
     const uid = userId();
     const mine = ++realToken;
@@ -603,8 +603,8 @@
     }
   }
 
-  // Reset: drop every pending change and show the saved avatar again. The editor's own state is rebuilt
-  // by a client-side remount (no page reload); if that is not available we fall back to a reload.
+                                                                                                        
+                                                                                                  
   async function reset() {
     draftRevision++;
     dirty = false;
@@ -641,7 +641,7 @@
     event.returnValue = '';
   });
 
-  // ---------- UI ----------
+                             
   const STYLE = `html.RoImpr-hold .avatar-back{margin:0!important;border-radius:0!important;background-image:var(--roimpr-bg,none)!important;background-size:cover!important}
 html.RoImpr-hold #UserAvatar *{transition:none!important;animation:none!important}
 #UserAvatar [class*="spinner" i],#UserAvatar [class*="loading" i]{display:none!important}
@@ -661,7 +661,7 @@ html.RoImpr-hold #UserAvatar *{transition:none!important;animation:none!importan
     return note || modeError || (preview.state === 'error' ? preview.error : '');
   }
 
-  // Re-open the 3D viewer so it loads the model we just provided (only if it is currently showing).
+                                                                                                    
   function reload3d() {
     const host = document.getElementById('UserAvatar');
     const toggle = host?.querySelector(':scope > button');
@@ -740,7 +740,7 @@ html.RoImpr-hold #UserAvatar *{transition:none!important;animation:none!importan
     if (armed && draft && rendering !== renderToken) renderMode();
   }
 
-  // ---------- bridge for the accessory adjustment panel ----------
+                                                                    
   window.addEventListener('message', async (event) => {
     const data = event.data;
     if (event.source !== window || event.origin !== location.origin || data?.__roImprDraftReq !== true) return;

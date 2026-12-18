@@ -7,7 +7,7 @@
 
   const ENDPOINT_PATH = '/discovery-api/omni-recommendation';
   const KEEP_TOPIC_IDS = new Set([100000001, 100000003, 600000000]);
-  // This script is only registered while "Clean Home page" is on, so it starts enabled.
+                                                                                        
   let cleanHomePage = true;
 
   function applySettings(value) {

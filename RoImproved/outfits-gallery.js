@@ -93,8 +93,8 @@
         for (const button of wrapper.querySelectorAll('button,[role="button"],a')) {
           if (button.id === BUTTON_ID || !is3DControl(button)) continue;
           const candidate = { container, wrapper, button };
-          // Prefer a laid-out control, but do not miss it when Roblox has inserted
-          // the avatar controls before their first layout pass.
+                                                                                   
+                                                                
           const rect = button.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) return candidate;
           if (!fallback) fallback = candidate;
@@ -245,9 +245,9 @@
 
     const anchor = find3DControl();
     if (!anchor) {
-      // Roblox briefly removes/rebuilds the native 3D control during profile
-      // hydration. Keep an already-mounted Outfits button instead of deleting it
-      // just because its temporary positioning anchor is missing.
+                                                                             
+                                                                                 
+                                                                  
       if (trigger?.isConnected && triggerWrapper?.isConnected && trigger.parentElement === triggerWrapper) {
         return true;
       }
@@ -255,8 +255,8 @@
       return false;
     }
 
-    // Reuse the existing button when Roblox replaces only the native 3D control.
-    // This avoids a visible remove/recreate flicker and preserves the click handler.
+                                                                                 
+                                                                                     
     if (trigger?.isConnected && triggerWrapper?.isConnected && trigger.parentElement === triggerWrapper) {
       anchor.container.insertBefore(triggerWrapper, anchor.wrapper);
       controlElement = anchor.button;
@@ -318,8 +318,8 @@
         }
       }
     });
-    // Watch only page insertions globally. Attribute changes are watched only
-    // inside the avatar-control container to avoid observing the whole Roblox UI.
+                                                                              
+                                                                                  
     discoveryObserver.observe(document.documentElement, { childList: true, subtree: true });
     trackProfileContainers(document.documentElement);
   }

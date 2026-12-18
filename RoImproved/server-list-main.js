@@ -3,7 +3,7 @@
   if (window.__roImprServerListMain) return;
   window.__roImprServerListMain = true;
 
-  // Roblox's own public server list is replaced by server-list.js: its requests are answered locally (empty).
+                                                                                                              
   const BLOCK = /^https:\/\/games\.roblox\.com\/v\d+\/games\/\d+\/servers\/Public(?:\?|$)/;
   const EMPTY = '{"previousPageCursor":null,"nextPageCursor":null,"data":[]}';
   const absolute = (value) => {
@@ -42,7 +42,7 @@
     }, 0);
   };
 
-  // Join bridge: the launcher lives in the page world.
+                                                       
   window.addEventListener('message', (event) => {
     if (event.source !== window || event.origin !== location.origin || !event.data?.__roImprJoinServer) return;
     const placeId = String(event.data.placeId || '');

@@ -356,8 +356,8 @@
       let cursor = '';
       let complete = false;
 
-      // Continue until Roblox stops providing a nextPageCursor. There is no
-      // local transaction-count ceiling; cursor checks only guard against loops.
+                                                                            
+                                                                                 
       while (!currentScan.cancelled) {
         const result = await fetchPageWithRetry(baseUrl, cursor, currentScan);
         if (!result || !isCurrentScan(currentScan)) break;
@@ -562,8 +562,8 @@
 
   function startObserver() {
     if (observer || !enabled || !onTransactionsPage() || !document.documentElement) return;
-    // Observe the stable document root so replacing the transactions container
-    // does not leave the observer attached to a detached page subtree.
+                                                                               
+                                                                       
     observer = new MutationObserver(() => {
       if (!onTransactionsPage() || !enabled) {
         syncPage();

@@ -695,8 +695,8 @@
     if (label) label.hidden = !unavailable;
   }
 
-  // A deleted/banned friend is shown as our own card. Roblox's card stays untouched (only hidden by CSS),
-  // so React never sees a changed node.
+                                                                                                          
+                                        
   function applyBannedFriendCard(card, details) {
     if (!card?.isConnected || details?.isBanned !== true) return;
     const userId = String(card.id || '');
@@ -899,9 +899,9 @@
     const userId = String(card?.id || '');
     if (!featureEnabled || !/^\d{1,20}$/.test(userId) || !card?.isConnected) return;
 
-    // The page can reuse a card element after pagination and restore its original
-    // placeholder markup. Reapply the cached result even when our marker remains.
-    // A reused card element must not keep another user's swapped card.
+                                                                                  
+                                                                                  
+                                                                       
     const existingSwap = swapOf(card);
     if (existingSwap && existingSwap.dataset.userId !== userId) removeSwap(card);
 

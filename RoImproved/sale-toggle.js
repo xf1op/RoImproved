@@ -142,7 +142,7 @@
       path.setAttribute('d', ROBUX_PATH);
       icon.appendChild(path);
     } else {
-      // Keep Roblox's native SVG and its original path intact.
+                                                               
       icon.classList.add('MuiSvgIcon-fontSizeSmall', 'RoImpr-robuxIcon');
       icon.setAttribute('focusable', 'false');
       icon.setAttribute('aria-hidden', 'true');

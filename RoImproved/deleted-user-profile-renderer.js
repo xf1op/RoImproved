@@ -593,9 +593,9 @@
     const startGeneration = async () => {
       if (generationStarted || !profileIsCurrent(userId)) return;
       generationStarted = true;
-      // Start both sources only after the avatar area approaches the viewport.
-      // The 2D renderer can finish before Open Cloud's long-running operation, so
-      // apply whichever valid image arrives first instead of waiting for both.
+                                                                               
+                                                                                  
+                                                                               
       const staticFallbackPromise = loadStaticFallback();
       staticFallbackPromise.then((fallback) => {
         if (!fallback || !profileIsCurrent(userId)) return;
@@ -611,8 +611,8 @@
       if (generatedHeadshot) setAvatarImage(headshotImage, generatedHeadshot, generated?.headshotSource === 'open-cloud' || generated?.source === 'open-cloud' ? 'AvatarHeadshot' : 'Avatar', 'generated', true);
       if (generatedFullAvatar) setAvatarImage(fullAvatarImage, generatedFullAvatar, 'Avatar', 'generated', false);
 
-      // If the render fallback has not returned yet, leave the placeholder in place.
-      // If it already failed and Open Cloud did not provide an image, mark unavailable.
+                                                                                     
+                                                                                        
       const fallback = await staticFallbackPromise;
       if (!profileIsCurrent(userId)) return;
       for (const image of images) {
@@ -958,8 +958,8 @@
       if (!profileIsCurrent(userId)) return;
       const userMap = new Map((Array.isArray(usersResponse?.data) ? usersResponse.data : []).map((row) => [String(row.id), row]));
       const thumbMap = makeThumbnailMap(thumbs);
-      // Do not generate missing avatars for every friend up front. Cards without a
-      // public thumbnail request a generated fallback only as they approach view.
+                                                                                   
+                                                                                  
       const cards = rows.map((friend) => {
         const id = String(friend?.id ?? '');
         const hidden = id === '-1';

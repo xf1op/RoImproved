@@ -34,7 +34,7 @@
     40: 'Mesh'
   });
 
-  // Thumbnail settings
+                       
   const THUMBNAIL_BATCH_SIZE = 50;
   const THUMBNAIL_RETRIES = 2;
 
@@ -54,7 +54,7 @@
   let rows = [];
   let rowKeys = new Set();
 
-  // Thumbnail cache
+                    
   let thumbnailUrls = new Map();
   let thumbnailStates = new Map();
   let assetNames = new Map();
@@ -197,9 +197,9 @@
     return normalized;
   }
 
-  // --------------------------------------------------
-  // THUMBNAILS
-  // --------------------------------------------------
+                                                       
+               
+                                                       
 
   function validThumbnailUrl(value) {
     if (typeof value !== 'string') return false;
@@ -439,7 +439,7 @@
     const image = document.createElement('img');
     image.className = 'RoImpr-deps-thumb';
     image.alt = entry.type + ' dependency thumbnail';
-    image.loading = 'eager'; // lazy images inside a hidden element never load
+    image.loading = 'eager';                                                  
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     image.hidden = true;
@@ -473,7 +473,7 @@
     return wrapper;
   }
 
-  // --------------------------------------------------
+                                                       
 
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -700,7 +700,7 @@
     });
     render();
 
-    // Fetch previews and display names for newly discovered dependencies.
+                                                                          
     if (addedRows.length) {
       loadThumbnails(addedRows);
       loadAssetNames(addedRows);
@@ -774,12 +774,12 @@
     const favorites = document.getElementById('favorites-button');
     if (!favorites || !favorites.isConnected) return null;
 
-    // Avoid mounting into a stale favorites widget during Roblox SPA navigation.
+                                                                                 
     const favoritesAssetId = String(favorites.getAttribute('data-asset-id') || '');
     if (favoritesAssetId !== assetId) return null;
 
-    // Append inside #favorites-button, after its existing favorite control,
-    // so Dependencies always appears directly underneath it.
+                                                                            
+                                                             
     return { node: favorites, mode: 'append' };
   }
 
@@ -863,7 +863,7 @@
       rows = [];
       rowKeys = new Set();
 
-      // Clear previous catalog item's thumbnails.
+                                                  
       thumbnailUrls.clear();
       thumbnailStates.clear();
       assetNames.clear();

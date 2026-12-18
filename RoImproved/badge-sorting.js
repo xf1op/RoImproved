@@ -180,7 +180,7 @@
       const target = event.target.closest?.('button[data-page]');
       if (target && !target.disabled && !busy) load(Number(target.dataset.page));
     });
-    // Replaces the native tab content instead of nesting inside it.
+                                                                    
     root = el('div', { id: ROOT_ID, className: 'current-items' });
     const header = host.querySelector('.container-header');
     if (header) root.append(header.cloneNode(true));

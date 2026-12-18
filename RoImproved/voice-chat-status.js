@@ -36,7 +36,7 @@
   const routeHandler = () => scheduleAttach();
   const observedHandler = (event) => acceptObservedPayload(event.detail);
 
-  // Roblox sends nothing when a suspension starts or ends, so the status is re-read regularly while the tab is visible.
+                                                                                                                        
   const refreshNow = () => { if (featureEnabled && document.visibilityState === 'visible') loadStatus(true); };
   const visibilityHandler = () => refreshNow();
 
@@ -369,7 +369,7 @@
   let sizedList = null;
   let bodyObserver = null;
 
-  // Fixed in the viewport like the privacy button, placed just left of it (or of the navbar icons).
+                                                                                                    
   function place() {
     if (!item?.isConnected) return;
     const bar = (document.getElementById('header') || document.getElementById('right-navigation-header'))?.getBoundingClientRect();
@@ -420,7 +420,7 @@
     window.addEventListener('focus', visibilityHandler);
     pollTimer = window.setInterval(refreshNow, POLL_MS);
     loadStatus(true);
-    // the privacy button is added to <body>: re-place when it appears or goes away
+                                                                                   
     bodyObserver = new MutationObserver(() => scheduleAttach());
     if (document.body) bodyObserver.observe(document.body, { childList: true });
   }

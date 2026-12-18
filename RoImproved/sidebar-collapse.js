@@ -409,7 +409,7 @@
       nativeEventNext
     } = state;
 
-    // Put Roblox-owned elements back into their original list before restoring the original nav.
+                                                                                                 
     const restoreNativeItem = (item, parent, next) => {
       if (!item || !parent || !originalNav?.contains(parent)) return;
       if (next?.parentElement === parent) parent.insertBefore(item, next);
@@ -437,7 +437,7 @@
       return;
     }
 
-    // If Roblox rebuilt the sidebar, restore the previous native elements before replacing it again.
+                                                                                                     
     if (staticSidebarState) restoreStaticSidebar();
 
     const shell = navWrapper.querySelector('.padding-x-large.padding-y-medium') || navWrapper.querySelector('[class*="padding-x-large"]');
