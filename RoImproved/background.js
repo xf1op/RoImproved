@@ -1215,6 +1215,29 @@ async function fetchUserPrivacySettings() {
   }
 }
 
+async function fetchUserPrivacyExtendedSettings() {
+  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/v2/user-settings/settings-and-options-subset`;
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload || typeof payload !== 'object') {
+      return {
+        ok: false,
+        status: response.status,
+        message: payload?.errors?.[0]?.message || payload?.message || 'Could not read extended Roblox privacy settings.'
+      };
+    }
+    return { ok: true, status: response.status, payload };
+  } catch {
+    return { ok: false, status: 0, message: 'Could not connect to extended Roblox privacy settings.' };
+  }
+}
+
 async function fetchUserPrivacyValues() {
   try {
     const response = await fetch(`${USER_SETTINGS_ORIGIN}/user-settings-api/v1/user-settings`, {
@@ -1231,7 +1254,13 @@ async function fetchUserPrivacyValues() {
 }
 
 async function postUserPrivacySettings(values) {
+  const extendedKeys = [
+    'whoCanSeeMyFriendsList',
+    'whoCanSeeMyAboutSection',
+    'whoCanSeeMyPastUsernames'
+  ];
   const allowedKeys = [
+    ...extendedKeys,
     'whoCanSeeMyInventory',
     'whoCanSeeMyOnlineStatus',
     'whoCanJoinMeInExperiences',
@@ -1256,8 +1285,13 @@ async function postUserPrivacySettings(values) {
         typeof value !== 'string' || !value || value.length > 64)) {
     return { ok: false, status: 400, message: 'Invalid privacy settings.' };
   }
+  const usesExtendedKeys = entries.some(([key]) => extendedKeys.includes(key));
+  if (usesExtendedKeys && entries.some(([key]) => !extendedKeys.includes(key))) {
+    return { ok: false, status: 400, message: 'Privacy settings from different Roblox API versions cannot be combined.' };
+  }
 
-  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/v1/user-settings`;
+  const apiVersion = usesExtendedKeys ? 'v2' : 'v1';
+  const url = `${USER_SETTINGS_ORIGIN}/user-settings-api/${apiVersion}/user-settings`;
   const request = async (csrfToken) => {
     const headers = {
       Accept: 'application/json',
@@ -3695,6 +3729,7 @@ const MESSAGE_OPERATIONS = new Map([
   ['ROIMPR_OUTFITS_DETAILS_ENRICH', (message) => fetchOutfitDetailsEnrichment(message)],
   ['ROIMPR_OUTFITS_BUNDLES_ENRICH', (message) => fetchOutfitDetailsBundleEnrichment(message)],
   ['ROIMPR_PRIVACY_GET', () => fetchUserPrivacySettings()],
+  ['ROIMPR_PRIVACY_EXTENDED_GET', () => fetchUserPrivacyExtendedSettings()],
   ['ROIMPR_PRIVACY_SET', (message) => postUserPrivacySettings(message.values)],
   ['ROIMPR_PRIVACY_VALUES', () => fetchUserPrivacyValues()],
   ['ROIMPR_PERSONALIZED_CONTENT_GET', () => fetchPersonalizedContentSettings()],
