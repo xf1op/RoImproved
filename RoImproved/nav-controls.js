@@ -29,6 +29,9 @@
       rows: [
         ['whoCanSeeMyOnlineStatus', 'Online status', VISIBILITY_TRUSTED],
         ['whoCanJoinMeInExperiences', 'Current experience', JOIN],
+        ['whoCanSeeMyFriendsList', 'Friends list', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
+        ['whoCanSeeMyAboutSection', 'Bio', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
+        ['whoCanSeeMyPastUsernames', 'Previous names', VISIBILITY_TRUSTED, '', 'ROIMPR_PRIVACY_EXTENDED_GET'],
         ['whoCanSeeMyInventory', 'Inventory', VISIBILITY]
       ]
     },
@@ -220,12 +223,12 @@
     current.menu.setAttribute('aria-label', TITLE);
     for (const section of sections) {
       current.menu.appendChild(el('div', { className: 'RoImpr-nc-head', textContent: section.title }));
-      for (const [key, label, values, type] of section.rows) {
+      for (const [key, label, values, type, sourceOverride] of section.rows) {
         const id = `${MENU_ID}-${key}`;
         const control = values
           ? el('select', { id, className: 'form-control RoImpr-nc-select', disabled: true })
           : el('input', { type: 'checkbox', id, className: 'RoImpr-nc-switch', disabled: true });
-        const source = type === 'personalizedContent' ? 'ROIMPR_PERSONALIZED_CONTENT_GET' : section.source;
+        const source = sourceOverride || (type === 'personalizedContent' ? 'ROIMPR_PERSONALIZED_CONTENT_GET' : section.source);
         const row = { key, values, control, source, type: type || '' };
         control.addEventListener('change', () => save(row, values ? control.value : (control.checked ? 'Enabled' : 'Disabled')));
         current.rows.push(row);
