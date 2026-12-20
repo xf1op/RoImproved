@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "xf1op/RobloxJS",
+    "branch": "privacy-speed-test",
+    "commit": "07149aedf22f4505da369c6413bb2f12931ccf09"
+  },
+  "capture": {
+    "source_file": "www.roblox.com.har",
+    "page": "/home",
+    "date": "2026-11-24",
+    "script_requests": 140,
+    "unique_hosts": 21
+  },
+  "matching": {
+    "initiatorDomains": [
+      "roblox.com"
+    ],
+    "resourceTypes": [
+      "script"
+    ],
+    "requestDomains": [
+      "js.rbxcdn.com",
+      "www.roblox.com"
+    ],
+    "policy": "Exact URL path match; only mapped files are redirected. Unknown/new scripts pass through."
+  },
+  "replacements": [
+    {
+      "originalUrl": "https://js.rbxcdn.com/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
+      "sourcePath": "0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
+      "extensionPath": "/script-replacements/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
+      "ruleId": 51001,
+      "harResponseBytes": 385215
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/098e80c8e9f4dad5295663f4a79f9a64.js",
+      "sourcePath": "098e80c8e9f4dad5295663f4a79f9a64.js",
+      "extensionPath": "/script-replacements/098e80c8e9f4dad5295663f4a79f9a64.js",
+      "ruleId": 51002,
+      "harResponseBytes": 1741
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
+      "sourcePath": "0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
+      "extensionPath": "/script-replacements/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
+      "ruleId": 51003,
+      "harResponseBytes": 180928
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
+      "sourcePath": "154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
+      "extensionPath": "/script-replacements/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
+      "ruleId": 51004,
+      "harResponseBytes": 32230
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
+      "sourcePath": "197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
+      "extensionPath": "/script-replacements/197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
+      "ruleId": 51005,
+      "harResponseBytes": 344268
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
+      "sourcePath": "23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
+      "extensionPath": "/script-replacements/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
+      "ruleId": 51006,
+      "harResponseBytes": 94294
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
+      "sourcePath": "2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
+      "extensionPath": "/script-replacements/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
+      "ruleId": 51007,
+      "harResponseBytes": 180377
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/3549e188c34f5a2d6fd6ff275813b3bc.js",
+      "sourcePath": "3549e188c34f5a2d6fd6ff275813b3bc.js",
+      "extensionPath": "/script-replacements/3549e188c34f5a2d6fd6ff275813b3bc.js",
+      "ruleId": 51008,
+      "harResponseBytes": 155267
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
+      "sourcePath": "35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
+      "extensionPath": "/script-replacements/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
+      "ruleId": 51009,
+      "harResponseBytes": 10892
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
+      "sourcePath": "3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
+      "extensionPath": "/script-replacements/3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
+      "ruleId": 51010,
+      "harResponseBytes": 1719106
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
+      "sourcePath": "3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
+      "extensionPath": "/script-replacements/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
+      "ruleId": 51011,
+      "harResponseBytes": 344564
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
+      "sourcePath": "40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
+      "extensionPath": "/script-replacements/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
+      "ruleId": 51012,
+      "harResponseBytes": 353878
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
+      "sourcePath": "4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
+      "extensionPath": "/script-replacements/4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
+      "ruleId": 51013,
+      "harResponseBytes": 4999
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/50fc9b1cd8481cba36f39a8a3241048d.js",
+      "sourcePath": "50fc9b1cd8481cba36f39a8a3241048d.js",
+      "extensionPath": "/script-replacements/50fc9b1cd8481cba36f39a8a3241048d.js",
+      "ruleId": 51014,
+      "harResponseBytes": 139496
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
+      "sourcePath": "594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
+      "extensionPath": "/script-replacements/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
+      "ruleId": 51015,
+      "harResponseBytes": 913424
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
+      "sourcePath": "664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
+      "extensionPath": "/script-replacements/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
+      "ruleId": 51016,
+      "harResponseBytes": 41359
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/6c59c8907af0ea4f4768d5cd04c47b8463cf5e41bd0c5f6536d0009ee986f0fd.js",
+      "sourcePath": "6c59c8907af0ea4f4768d5cd04c47b8463cf5e41bd0c5f6536d0009ee986f0fd.js",
+      "extensionPath": "/script-replacements/6c59c8907af0ea4f4768d5cd04c47b8463cf5e41bd0c5f6536d0009ee986f0fd.js",
+      "ruleId": 51017,
+      "harResponseBytes": 3399
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
+      "sourcePath": "7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
+      "extensionPath": "/script-replacements/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
+      "ruleId": 51018,
+      "harResponseBytes": 2161075
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
+      "sourcePath": "80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
+      "extensionPath": "/script-replacements/80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
+      "ruleId": 51019,
+      "harResponseBytes": 249781
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
+      "sourcePath": "8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
+      "extensionPath": "/script-replacements/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
+      "ruleId": 51020,
+      "harResponseBytes": 509426
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
+      "sourcePath": "8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
+      "extensionPath": "/script-replacements/8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
+      "ruleId": 51021,
+      "harResponseBytes": 404906
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
+      "sourcePath": "95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
+      "extensionPath": "/script-replacements/95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
+      "ruleId": 51022,
+      "harResponseBytes": 532901
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
+      "sourcePath": "9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
+      "extensionPath": "/script-replacements/9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
+      "ruleId": 51023,
+      "harResponseBytes": 21179
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
+      "sourcePath": "b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
+      "extensionPath": "/script-replacements/b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
+      "ruleId": 51024,
+      "harResponseBytes": 1080096
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
+      "sourcePath": "b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
+      "extensionPath": "/script-replacements/b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
+      "ruleId": 51025,
+      "harResponseBytes": 744067
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
+      "sourcePath": "bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
+      "extensionPath": "/script-replacements/bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
+      "ruleId": 51026,
+      "harResponseBytes": 604089
+    },
+    {
+      "originalUrl": "https://www.roblox.com/js/utilities/bundleVerifier.js?v=d8be7ec8aee81a9acf17014aae64dd2e",
+      "sourcePath": "bundleVerifier.js",
+      "extensionPath": "/script-replacements/bundleVerifier.js",
+      "ruleId": 51027,
+      "harResponseBytes": 11448
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
+      "sourcePath": "c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
+      "extensionPath": "/script-replacements/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
+      "ruleId": 51028,
+      "harResponseBytes": 927868
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
+      "sourcePath": "c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
+      "extensionPath": "/script-replacements/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
+      "ruleId": 51029,
+      "harResponseBytes": 216560
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/da2c6c1888784c2cc3e7a1210a613782.js",
+      "sourcePath": "da2c6c1888784c2cc3e7a1210a613782.js",
+      "extensionPath": "/script-replacements/da2c6c1888784c2cc3e7a1210a613782.js",
+      "ruleId": 51030,
+      "harResponseBytes": 310711
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
+      "sourcePath": "e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
+      "extensionPath": "/script-replacements/e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
+      "ruleId": 51031,
+      "harResponseBytes": 614577
+    },
+    {
+      "originalUrl": "https://js.rbxcdn.com/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
+      "sourcePath": "ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
+      "extensionPath": "/script-replacements/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
+      "ruleId": 51032,
+      "harResponseBytes": 352898
+    }
+  ]
+}

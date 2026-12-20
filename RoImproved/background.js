@@ -22,11 +22,13 @@ const DEFAULT_RETRY_MS = 15000;
 const MAX_RETRY_MS = 3600000;
 
 const LEGACY_TRACKING_RULE_IDS = [43001, 73001];
+const SCRIPT_REPLACEMENT_RULESET_ID = 'roblox-script-replacements';
 
 const DEFAULT_SETTINGS = Object.freeze({
   cleanHomePage: false,
   removePageFooter: false,
   removeLinkParameters: false,
+  privacyScriptReplacementsEnabled: true,
   deletedUserSearchEnabled: false,
   avatarAccessoryAdjustmentEnabled: false,
   badgeSortingEnabled: false,
@@ -259,6 +261,20 @@ async function syncContentScriptRegistrations() {
   return contentScriptSyncPromise;
 }
 
+async function syncPrivacyScriptReplacements() {
+  try {
+    const stored = await chrome.storage.local.get('privacyScriptReplacementsEnabled');
+    const shouldEnable = stored.privacyScriptReplacementsEnabled !== false;
+    const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
+    const isEnabled = enabled.includes(SCRIPT_REPLACEMENT_RULESET_ID);
+    if (shouldEnable === isEnabled) return;
+    await chrome.declarativeNetRequest.updateEnabledRulesets({
+      enableRulesetIds: shouldEnable ? [SCRIPT_REPLACEMENT_RULESET_ID] : [],
+      disableRulesetIds: shouldEnable ? [] : [SCRIPT_REPLACEMENT_RULESET_ID]
+    });
+  } catch {}
+}
+
 async function removeLegacyTrackingRules() {
   try {
     await chrome.declarativeNetRequest.updateDynamicRules({
@@ -269,7 +285,10 @@ async function removeLegacyTrackingRules() {
 
 function runStartupTasks() {
   removeLegacyTrackingRules();
-  initializeDefaultSettings().then(syncContentScriptRegistrations).catch(() => {});
+  initializeDefaultSettings().then(() => {
+    syncContentScriptRegistrations();
+    syncPrivacyScriptReplacements();
+  }).catch(() => {});
   migrateLegacyThumbnailApiKey().catch(() => {});
 }
 
@@ -277,8 +296,9 @@ chrome.runtime.onInstalled.addListener(runStartupTasks);
 chrome.runtime.onStartup.addListener(runStartupTasks);
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !Object.keys(changes).some((key) => contentSettingKeys.has(key))) return;
-  syncContentScriptRegistrations();
+  if (area !== 'local') return;
+  if (Object.keys(changes).some((key) => contentSettingKeys.has(key))) syncContentScriptRegistrations();
+  if (Object.hasOwn(changes, 'privacyScriptReplacementsEnabled')) syncPrivacyScriptReplacements();
 });
 
 function routeFeatureFiles(href, settings) {

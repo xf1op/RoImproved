@@ -4,6 +4,7 @@ const DEFAULTS = Object.freeze({
   cleanHomePage: false,
   removePageFooter: false,
   removeLinkParameters: false,
+  privacyScriptReplacementsEnabled: true,
   deletedUserSearchEnabled: false,
   avatarAccessoryAdjustmentEnabled: false,
   badgeSortingEnabled: false,

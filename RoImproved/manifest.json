@@ -3,7 +3,7 @@
   "minimum_chrome_version": "111",
   "name": "RoImproved",
   "short_name": "RoImproved",
-  "version": "1.2",
+  "version": "1.3",
   "description": "A lightweight extension that improves browser experience.",
   "permissions": [
     "storage",
@@ -32,9 +32,27 @@
       "matches": [
         "https://www.roblox.com/*"
       ]
+    },
+    {
+      "resources": [
+        "script-replacements/*.js"
+      ],
+      "matches": [
+        "https://roblox.com/*",
+        "https://*.roblox.com/*"
+      ]
     }
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rbxcdn.com https://*.rbxcdn.com https://robloxusercontent.com https://*.robloxusercontent.com https://*.roblox.com https://thumbnailsresizer.roblox.com;"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "roblox-script-replacements",
+        "enabled": true,
+        "path": "script-replacement-rules.json"
+      }
+    ]
   }
 }
