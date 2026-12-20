@@ -96,6 +96,14 @@ The extension requests access to Roblox domains and Roblox asset domains.
 RoImproved communicates with Roblox services when a feature needs information such as account details, thumbnails, transactions, badges or game servers.
 This does not mean that the extension makes no network requests. Its network activity depends on the enabled features.
 
+## HAR-backed privacy script replacements
+
+The test2 branch includes 32 locally packaged JavaScript replacements based on the Roblox Home HAR capture from 2026-11-24. RoImproved uses Manifest V3 declarativeNetRequest redirects to serve the patched local file for the exact captured script URL, only when the request is a script initiated by a Roblox page. The original script URL is not broadly blocked, and requests to Roblox APIs, chat, thumbnails, images, stylesheets, and other scripts continue normally.
+
+The popup setting **Replace Roblox tracking scripts** enables or disables this ruleset. Reload Roblox tabs after changing the setting or updating the extension. The rules cover these exact captured script paths across Roblox subdomains; new Roblox bundle hashes or scripts not present in the capture continue loading normally until reviewed and added.
+
+This is a test snapshot, not a guarantee that every Roblox telemetry path is removed. Some reporting may originate in other bundles, endpoints, or page versions. Test Home, profile, avatar, games, chat, trade, account settings, and creator pages before relying on it.
+
 ## Compatibility
 
 - Chromium-based browsers.
