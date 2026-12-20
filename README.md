@@ -90,7 +90,7 @@ The extension uses the following Chrome permissions:
 |---|---|
 | `storage` | Saves extension settings and optional credentials. |
 | `scripting` | Registers and manages feature scripts. |
-| `declarativeNetRequest` | Applies selected request and URL modifications. |
+| `declarativeNetRequestWithHostAccess` | Applies narrowly scoped local script redirects using the already-declared Roblox host permissions. |
 
 The extension requests access to Roblox domains and Roblox asset domains.
 RoImproved communicates with Roblox services when a feature needs information such as account details, thumbnails, transactions, badges or game servers.
