@@ -98,11 +98,15 @@ This does not mean that the extension makes no network requests. Its network act
 
 ## HAR-backed privacy script replacements
 
-The test2 branch includes 32 locally packaged JavaScript replacements based on the Roblox Home HAR capture from 2026-11-24. RoImproved uses Manifest V3 declarativeNetRequest redirects to serve the patched local file for the exact captured script URL, only when the request is a script initiated by a Roblox page. The original script URL is not broadly blocked, and requests to Roblox APIs, chat, thumbnails, images, stylesheets, and other scripts continue normally.
+The `test2` branch packages all **140 captured JavaScript response bodies** from `xf1op/RobloxJS` (`privacy-speed-test`, capture date 2026-12-20). One additional request had no response body and is intentionally not replaced.
 
-The popup setting **Replace Roblox tracking scripts** enables or disables this ruleset. Reload Roblox tabs after changing the setting or updating the extension. The rules cover these exact captured script paths across Roblox subdomains; new Roblox bundle hashes or scripts not present in the capture continue loading normally until reviewed and added.
+Manifest V3 declarativeNetRequest applies **140 exact URL redirects**. A replacement is loaded only when a Roblox page requests its matching script URL. The extension does not preload or execute the other packaged files. Rules are limited to script requests initiated by Roblox pages and the exact captured hosts and paths.
 
-This is a test snapshot, not a guarantee that every Roblox telemetry path is removed. Some reporting may originate in other bundles, endpoints, or page versions. Test Home, profile, avatar, games, chat, trade, account settings, and creator pages before relying on it.
+Of the 140 files, **32 are modified** in the source branch and **108 are byte-identical captured copies**. The unchanged copies are included for complete URL coverage; they are not privacy patches themselves.
+
+The popup setting **Replace Roblox tracking scripts** enables or disables the whole ruleset. Reload open Roblox tabs after changing the setting or updating the extension. Unknown/new bundle hashes and scripts absent from the capture continue loading normally.
+
+This remains a capture-based test snapshot, not a guarantee that every Roblox telemetry path is removed. Some reporting may originate in other bundles, endpoints, or page versions. Test Home, profile, avatar, games, chat, trade, account settings, and creator pages before relying on it.
 
 ## Compatibility
 
