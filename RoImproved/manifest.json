@@ -8,7 +8,7 @@
   "permissions": [
     "storage",
     "scripting",
-    "declarativeNetRequest"
+    "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [
     "https://*.roblox.com/*",
