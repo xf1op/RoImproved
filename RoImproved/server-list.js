@@ -171,6 +171,11 @@
     let error = '';
     try { page = await loadPage(index); } catch (e) { error = e.message || 'Could not load servers.'; }
     if (token !== state.token || !section) return;
+    if (!error && page && Array.isArray(page.data)) {
+      document.documentElement.setAttribute(ATTR, 'on');
+    } else {
+      document.documentElement.removeAttribute(ATTR);
+    }
     section.dataset.busy = 'false';
     list.replaceChildren(...(page ? page.data.map(serverRow) : []));
     message.textContent = error ? `${error}. Press Refresh to try again.` : (page?.data.length ? '' : 'No Servers Found.');
@@ -249,7 +254,6 @@
       style.textContent = CSS;
       (document.head || document.documentElement).appendChild(style);
     }
-    document.documentElement.setAttribute(ATTR, 'on');
     if (!section?.isConnected || section.dataset.placeId !== placeId) {
       state.placeId = placeId;
       section = build(native);
