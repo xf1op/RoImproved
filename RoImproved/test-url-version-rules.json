@@ -1,0 +1,68 @@
+[
+  {
+    "id": 61101,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "v"
+            ]
+          }
+        }
+      },
+      "condition": {
+        "urlFilter": "||www.roblox.com/js/utilities/bundleVerifier.js^",
+        "initiatorDomains": [
+          "roblox.com"
+        ]
+      }
+    }
+  },
+  {
+    "id": 61102,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "v"
+            ]
+          }
+        }
+      },
+      "condition": {
+        "urlFilter": "||roblox.com/js/hsts.js^",
+        "initiatorDomains": [
+          "roblox.com"
+        ]
+      }
+    }
+  },
+  {
+    "id": 61103,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "v"
+            ]
+          }
+        }
+      },
+      "condition": {
+        "urlFilter": "||www.roblox.com/worker-resources/script/^",
+        "initiatorDomains": [
+          "roblox.com"
+        ]
+      }
+    }
+  }
+]
