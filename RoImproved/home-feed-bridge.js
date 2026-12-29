@@ -5,7 +5,7 @@
   if (window[KEY]) return;
   window[KEY] = true;
 
-  const DEFAULTS = { cleanHomePage: false, removeLinkParameters: true };
+  const DEFAULTS = { cleanHomePage: false, omniRecommendationFilterEnabled: false, removeLinkParameters: true };
   const TRACKING_PARAMETERS = new Set([
     'adid',
     'adindex',
@@ -67,7 +67,7 @@
     checkedLinks = new WeakSet();
     window.postMessage({
       __roImprFeedBridge: 'settings',
-      settings: { cleanHomePage }
+      settings: { omniRecommendationFilterEnabled: value?.omniRecommendationFilterEnabled === true }
     }, location.origin);
 
     syncPageState();
