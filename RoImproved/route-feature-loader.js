@@ -22,7 +22,21 @@
     }, location.origin);
   }
 
+  function applyBundleFeatureSettings(settings) {
+    const apply = () => {
+      const root = document.documentElement;
+      if (!root) return false;
+      if (settings.cleanHomePage === true) root.setAttribute('data-roimpr-clean-home', '1');
+      else root.removeAttribute('data-roimpr-clean-home');
+      if (settings.removePageFooter === true) root.setAttribute('data-roimpr-remove-footer', '1');
+      else root.removeAttribute('data-roimpr-remove-footer');
+      return true;
+    };
+    if (!apply()) document.addEventListener('DOMContentLoaded', apply, { once: true });
+  }
+
   function applyStoredSettings(settings) {
+    applyBundleFeatureSettings(settings);
     publishMainWorldSettings(settings);
     navFeaturesEnabled = settings.privacyControlsEnabled === true || settings.voiceChatStatusEnabled === true ||
       settings.chatSettingsEnabled === true || settings.adsPreferencesEnabled === true;
@@ -40,6 +54,8 @@
   }
 
   const ROUTE_SETTINGS_DEFAULTS = {
+    cleanHomePage: false,
+    removePageFooter: false,
     accessoryLimitEnabled: false,
     voiceChatStatusEnabled: false,
     privacyControlsEnabled: false,
@@ -55,7 +71,7 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !Object.keys(changes).some((key) =>
-      ['accessoryLimitEnabled', 'voiceChatStatusEnabled', 'privacyControlsEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'profileOutfitsEnabled', 'favoritePlacesEnabled'].includes(key))) return;
+      ['cleanHomePage', 'removePageFooter', 'accessoryLimitEnabled', 'voiceChatStatusEnabled', 'privacyControlsEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'profileOutfitsEnabled', 'favoritePlacesEnabled'].includes(key))) return;
     chrome.storage.local.get(ROUTE_SETTINGS_DEFAULTS).then((settings) => {
       applyStoredSettings(settings);
       if (Object.hasOwn(changes, 'profileOutfitsEnabled') && settings.profileOutfitsEnabled === true && routeKey(location.href) === 'profile') {
