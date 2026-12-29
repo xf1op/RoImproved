@@ -25,6 +25,7 @@ const LEGACY_TRACKING_RULE_IDS = [43001, 73001];
 
 const DEFAULT_SETTINGS = Object.freeze({
   cleanHomePage: false,
+  omniRecommendationFilterEnabled: false,
   removePageFooter: false,
   removeLinkParameters: false,
   deletedUserSearchEnabled: false,
@@ -110,7 +111,7 @@ const ROBLOX_USER_FRIEND_PAGES = [
 const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
   'betterServerListEnabled', 'quickSaleToggleEnabled',
-  'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
+  'cleanHomePage', 'omniRecommendationFilterEnabled', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
   'transactionCounterEnabled', 'mutualFriendsEnabled', 'pendingRobuxEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
   'privacyControlsEnabled', 'voiceChatStatusEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'accessoryLimitEnabled', 'avatarDeferredApplyEnabled', 'removeShimmerEnabled',
@@ -122,7 +123,7 @@ let contentScriptSyncRequested = false;
 function buildContentScriptRegistrations(settings) {
   const registrations = [];
   const routeFeatureNeeded = Boolean(
-    settings.cleanHomePage || settings.removeLinkParameters || settings.deletedUserSearchEnabled ||
+    settings.cleanHomePage || settings.omniRecommendationFilterEnabled || settings.removeLinkParameters || settings.deletedUserSearchEnabled ||
     settings.profileOutfitsEnabled || settings.transactionCounterEnabled || settings.mutualFriendsEnabled ||
     settings.gameQuickJoinEnabled || settings.gameServerListsEnabled ||
     settings.privacyControlsEnabled || settings.voiceChatStatusEnabled || settings.chatSettingsEnabled || settings.adsPreferencesEnabled || settings.badgeSortingEnabled || settings.favoritePlacesEnabled ||
@@ -140,7 +141,7 @@ function buildContentScriptRegistrations(settings) {
     });
   }
 
-  if (settings.cleanHomePage) registrations.push({
+  if (settings.omniRecommendationFilterEnabled) registrations.push({
     id: 'roimpr-home-feed-filter', matches: ROBLOX_HOME_PAGES, js: ['home-feed-filter.js'],
     runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
   });
@@ -288,7 +289,7 @@ function routeFeatureFiles(href, settings) {
   const path = url.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, '/').replace(/\/+$/, '') || '/';
   if (path === '/' || path === '/home') {
     const files = [];
-    if (settings.cleanHomePage || settings.removeLinkParameters) files.push({ file: 'home-feed-bridge.js', world: 'ISOLATED' });
+    if (settings.cleanHomePage || settings.omniRecommendationFilterEnabled || settings.removeLinkParameters) files.push({ file: 'home-feed-bridge.js', world: 'ISOLATED' });
     if (settings.removeLinkParameters) files.push({ file: 'home-chart-links.js', world: 'ISOLATED' });
     if (settings.gameQuickJoinEnabled || settings.gameServerListsEnabled) files.push({ file: 'home-game-actions.js', world: 'ISOLATED' });
     return files;
