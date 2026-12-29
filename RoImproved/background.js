@@ -145,10 +145,6 @@ function buildContentScriptRegistrations(settings) {
     id: 'roimpr-home-feed-filter', matches: ROBLOX_HOME_PAGES, js: ['home-feed-filter.js'],
     runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
   });
-  if (settings.badgeSortingEnabled) registrations.push({
-    id: 'roimpr-badge-native-block', matches: ROBLOX_INVENTORY_PAGES, js: ['badge-native-block.js'],
-    runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
-  });
   if (settings.voiceChatStatusEnabled) registrations.push({
     id: 'roimpr-voice-chat-watch', matches: ROBLOX_ALL_PAGES, js: ['voice-chat-watch-main.js'],
     runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
