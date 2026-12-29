@@ -1,0 +1,148 @@
+[
+  {
+    "id": 61001,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||client.px-cloud.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61002,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||collector-pxbf8propw.px-cloud.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61003,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||ift.px-cloud.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61004,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||withpersona.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61005,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||google-analytics.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61006,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||googletagmanager.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61007,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||analytics.google.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61008,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||stats.g.doubleclick.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61009,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||sentry.io^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61010,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||sentry-cdn.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 61020,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js^",
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  }
+]
