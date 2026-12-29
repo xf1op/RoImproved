@@ -1,0 +1,15 @@
+[
+  {
+    "id": 61401,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||www.roblox.com/worker-resources/script/",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  }
+]
