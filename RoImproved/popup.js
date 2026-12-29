@@ -2,7 +2,6 @@
 
 const DEFAULTS = Object.freeze({
   cleanHomePage: false,
-  omniRecommendationFilterEnabled: false,
   privacyScriptReplacementsEnabled: true,
   removePageFooter: false,
   removeLinkParameters: false,
