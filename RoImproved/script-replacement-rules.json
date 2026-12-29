@@ -440,28 +440,6 @@
     }
   },
   {
-    "id": 51021,
-    "priority": 100,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "extensionPath": "/script-replacements/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js"
-      }
-    },
-    "condition": {
-      "urlFilter": "||js.rbxcdn.com/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js^",
-      "requestDomains": [
-        "js.rbxcdn.com"
-      ],
-      "initiatorDomains": [
-        "roblox.com"
-      ],
-      "resourceTypes": [
-        "script"
-      ]
-    }
-  },
-  {
     "id": 51022,
     "priority": 100,
     "action": {
