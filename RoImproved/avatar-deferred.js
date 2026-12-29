@@ -485,15 +485,26 @@
     }
   }
 
-  window.fetch = async function (input, init) {
+  window.fetch = function (input, init) {
     const args = arguments;
     let url = '';
     let method = 'GET';
     try {
       url = String(input instanceof Request ? input.url : input);
       method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    } catch { return nativeFetch.apply(window, args); }
-    if (method !== 'GET' && url.startsWith(AVATAR)) {
+    } catch {
+      return Reflect.apply(nativeFetch, this, args);
+    }
+
+    const avatarApiRequest = url.startsWith(`${AVATAR}/`);
+    const batchRequest = method === 'POST' && url.startsWith(`${THUMBS}/v1/batch`);
+    const avatar3dRequest = method === 'GET' && /^https:\/\/thumbnails\.roblox\.com\/v1\/users\/avatar-3d\?/.test(url);
+    if (!avatarApiRequest && !batchRequest && !avatar3dRequest) {
+      return Reflect.apply(nativeFetch, this, args);
+    }
+
+    const context = this;
+    if (method !== 'GET' && avatarApiRequest) {
       try {
         const token = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined)).get('x-csrf-token');
         if (token) csrf = token;
@@ -503,8 +514,8 @@
     if (draft && ((method === 'POST' && /^https:\/\/avatar\.roblox\.com\/v4\/outfits\/create\/?(?:\?|$)/.test(url))
       || (method === 'PATCH' && /^https:\/\/avatar\.roblox\.com\/v4\/outfits\/\d+\/?(?:\?|$)/.test(url)))) return outfitSave(input, init, args, url, method);
     if (method === 'PATCH' && /^https:\/\/avatar\.roblox\.com\/v4\/avatar\/?(?:\?|$)/.test(url)) return stage(input, init, args);
-    if (method === 'POST' && url.startsWith(`${THUMBS}/v1/batch`)) return avatarBatch(input, init, args);
-    if (hold && method === 'GET' && /^https:\/\/thumbnails\.roblox\.com\/v1\/users\/avatar-3d\?/.test(url)) {
+    if (batchRequest) return avatarBatch(input, init, args);
+    if (hold && avatar3dRequest) {
       polled3d = true;
       ensure3d();
       const waiting = draft && !fresh3d && support3d && !modeError;
@@ -514,17 +525,23 @@
         return reply({ targetId: Number(userId()), state: waiting ? 'Pending' : 'Completed', imageUrl: waiting ? '' : image, version: 'TN3' });
       }
     }
-    const res = await nativeFetch.apply(window, args);
-    try {
-      if (method === 'GET') collect(url, res);
-      else if (!hold && method === 'GET' && /^https:\/\/thumbnails\.roblox\.com\/v1\/users\/avatar-3d\?/.test(url)) {
-        res.clone().json().then((payload) => { if (payload?.state === 'Completed' && payload.imageUrl) base3d = shown3d = payload.imageUrl; }).catch(() => {});
-      }
-    } catch {}
-    return res;
+
+    return (async () => {
+      const res = await Reflect.apply(nativeFetch, context, args);
+      try {
+        if (method === 'GET') {
+          collect(url, res);
+          if (!hold && avatar3dRequest) {
+            res.clone().json().then((payload) => {
+              if (payload?.state === 'Completed' && payload.imageUrl) base3d = shown3d = payload.imageUrl;
+            }).catch(() => {});
+          }
+        }
+      } catch {}
+      return res;
+    })();
   };
 
-                                        
   let realToken = 0;
                                                                                                             
   async function refreshReal(old) {
