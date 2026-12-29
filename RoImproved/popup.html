@@ -51,24 +51,14 @@
     #saveStatus{max-width:225px}
     input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:2px}
   </style>
-  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
     <div><h1>RoImproved</h1><p>LOCAL extension</p></div>
-    <span class="version">1.6</span>
+    <span class="version">1.7</span>
   </header>
   <main>
-    <section class="group test-group">
-      <h2>Test</h2>
-      <p class="test-note">Experimental privacy filters. All OFF by default. Reload Roblox tabs after changing.</p>
-      <label class="setting" for="testBlockThirdPartyProviders"><span><strong>Block third-party providers</strong><small>Px-cloud, Persona, Google Analytics/Tag Manager and Sentry requests.</small></span><input type="checkbox" id="testBlockThirdPartyProviders"></label>
-      <label class="setting" for="testStripDeviceFingerprint"><span><strong>Strip device fingerprint fields</strong><small>Removes cpuCores, maxResolution and maxMemory from Home JSON and Explore query.</small></span><input type="checkbox" id="testStripDeviceFingerprint"></label>
-      <label class="setting" for="testStripGetSortsSessionId"><span><strong>Strip Explore sessionId</strong><small>Removes sessionId from get-sorts query.</small></span><input type="checkbox" id="testStripGetSortsSessionId"></label>
-      <label class="setting" for="testStripVersionParams"><span><strong>Strip script v parameters</strong><small>Removes v from hsts.js, bundleVerifier.js and worker-resources/script.</small></span><input type="checkbox" id="testStripVersionParams"></label>
-      <label class="setting" for="testBlockWebsiteWorkers"><span><strong>Block website worker scripts</strong><small>Blocks worker-resources/script requests. May affect heartbeat or page features.</small></span><input type="checkbox" id="testBlockWebsiteWorkers"></label>
-      <label class="setting" for="testStripThumbnailFlags"><span><strong>Strip thumbnail frame flags</strong><small>Removes includeProfileFrame and includeBackground from thumbnail batch JSON.</small></span><input type="checkbox" id="testStripThumbnailFlags"></label>
-    </section>
+    
     
     <section class="group">
       <h2>Animations</h2>
@@ -86,6 +76,7 @@
     <section class="group">
       <h2>Privacy</h2>
       <label class="setting" for="privacyScriptReplacementsEnabled"><span><strong>Replace Roblox scripts</strong><small>Use local patched copies of 140 captured scripts. Unknown or updated scripts pass through normally.</small></span><input type="checkbox" id="privacyScriptReplacementsEnabled"></label>
+      <label class="setting" for="privacyCleanTelemetryEnabled"><span><strong>Clean tracking and device telemetry</strong><small>Uses cleaned local bundle copies, strips Home device data and thumbnail flags, removes Persona hosts, strips Explore query fields, and blocks Px-cloud, Sentry, Google trackers and the ns1p pixel. Persona age/ID verification is unavailable while enabled.</small></span><input type="checkbox" id="privacyCleanTelemetryEnabled"></label>
       <label class="setting" for="removeExperimentsEnabled"><span><strong>Remove experiments</strong><small>Opt in to disabling Roblox experiment enrollment. Off uses Roblox’s native experiment service and feed variants.</small></span><input type="checkbox" id="removeExperimentsEnabled"></label>
     </section>
     <section class="group">

@@ -3,7 +3,7 @@
   "minimum_chrome_version": "111",
   "name": "RoImproved",
   "short_name": "RoImproved",
-  "version": "1.6",
+  "version": "1.7",
   "description": "A lightweight extension that improves browser experience.",
   "permissions": [
     "storage",
@@ -21,7 +21,9 @@
     "https://analytics.google.com/*",
     "https://stats.g.doubleclick.net/*",
     "https://*.sentry.io/*",
-    "https://*.sentry-cdn.com/*"
+    "https://*.sentry-cdn.com/*",
+    "https://*.withpersona-staging.com/*",
+    "https://cs.ns1p.net/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -43,7 +45,8 @@
     },
     {
       "resources": [
-        "script-replacements/*.js"
+        "script-replacements/*.js",
+        "script-replacements-privacy/*.js"
       ],
       "matches": [
         "https://roblox.com/*",
@@ -67,29 +70,9 @@
         "path": "script-replacement-experiments-rules.json"
       },
       {
-        "id": "roimpr-test-third-party",
+        "id": "roimpr-privacy-cleanup",
         "enabled": false,
-        "path": "test-third-party-rules.json"
-      },
-      {
-        "id": "roimpr-test-url-versions",
-        "enabled": false,
-        "path": "test-url-version-rules.json"
-      },
-      {
-        "id": "roimpr-test-get-sorts-device",
-        "enabled": false,
-        "path": "test-get-sorts-device-rules.json"
-      },
-      {
-        "id": "roimpr-test-get-sorts-session",
-        "enabled": false,
-        "path": "test-get-sorts-session-rules.json"
-      },
-      {
-        "id": "roimpr-test-website-workers",
-        "enabled": false,
-        "path": "test-website-worker-rules.json"
+        "path": "privacy-cleanup-rules.json"
       }
     ]
   }
