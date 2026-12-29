@@ -127,6 +127,8 @@
   function paint() {
     if (!wrap) return;
     const data = pages.get(page);
+    if (data) document.documentElement.setAttribute(ATTR, 'on');
+    else document.documentElement.removeAttribute(ATTR);
     const list = el('ul', { className: 'hlist item-cards item-cards-embed' });
     if (data) list.append(...data.items.map((item) => card(item, data.icons[item.id])));
     statusEl = el('div', { className: 'roimpr-status', textContent: status });
@@ -186,7 +188,6 @@
     if (header) root.append(header.cloneNode(true));
     root.append(wrap);
     host.after(root);
-    document.documentElement.setAttribute(ATTR, 'on');
     if (pages.has(page)) paint(); else load(page);
   }
 
