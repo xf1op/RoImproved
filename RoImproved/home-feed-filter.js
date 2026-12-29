@@ -8,10 +8,10 @@
   const ENDPOINT_PATH = '/discovery-api/omni-recommendation';
   const KEEP_TOPIC_IDS = new Set([100000001, 100000003, 600000000]);
                                                                                         
-  let cleanHomePage = true;
+  let filterEnabled = false;
 
   function applySettings(value) {
-    cleanHomePage = value?.cleanHomePage === true;
+    filterEnabled = value?.omniRecommendationFilterEnabled === true;
   }
 
   window.addEventListener('message', (event) => {
@@ -55,54 +55,23 @@
     return { ids, types };
   }
 
-  function isExcludedLayoutNode(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    for (const key of ['topicId', 'sortId', 'feedTopicId']) {
-      const id = Number(value[key]);
-      if ([100000000, 100000008].includes(id)) return true;
-    }
-    for (const key of ['topic', 'title', 'name', 'label', 'sortName', 'displayName']) {
-      const label = String(value[key] || '').trim().toLowerCase();
-      if (['standout games', 'recommended for you'].includes(label)) return true;
-    }
-    return false;
-  }
-
-  function pruneLayout(value) {
-    if (!value || typeof value !== 'object') return value;
-    if (Array.isArray(value)) return value.filter((item) => !isExcludedLayoutNode(item)).map(pruneLayout);
-    for (const key of Object.keys(value)) {
-      if (isExcludedLayoutNode(value[key])) delete value[key];
-      else if (value[key] && typeof value[key] === 'object') value[key] = pruneLayout(value[key]);
-    }
-    return value;
-  }
-
   function filterPayload(payload) {
-    if (!isHomePage() || !cleanHomePage || !payload || typeof payload !== 'object' ||
+    if (!isHomePage() || !filterEnabled || !payload || typeof payload !== 'object' ||
         (payload.pageType && payload.pageType !== 'Home') || !Array.isArray(payload.sorts)) return false;
 
-    const originalLength = payload.sorts.length;
     const keptSorts = payload.sorts.filter(shouldKeepSort);
-    if (keptSorts.length === originalLength) return false;
-    payload.sorts = keptSorts;
+    if (!keptSorts.length || keptSorts.length === payload.sorts.length) return false;
 
     const retained = collectRetainedIds(keptSorts);
-    const metadata = payload.contentMetadata;
-    if (metadata && typeof metadata === 'object' && !Array.isArray(metadata)) {
-      const games = metadata.Game;
-      if (games && typeof games === 'object' && !Array.isArray(games)) {
-        for (const id of Object.keys(games)) if (!retained.ids.has(String(id))) delete games[id];
+    if (!retained.ids.size) return false;
+
+    payload.sorts = keptSorts;
+
+    const games = payload.contentMetadata?.Game;
+    if (games && typeof games === 'object' && !Array.isArray(games)) {
+      for (const id of Object.keys(games)) {
+        if (!retained.ids.has(String(id))) delete games[id];
       }
-      for (const key of Object.keys(metadata)) if (!retained.types.has(key)) delete metadata[key];
-    }
-
-    if (retained.types.size === 1 && retained.types.has('Game') && payload.contentMetadataByStringId) {
-      delete payload.contentMetadataByStringId;
-    }
-
-    for (const key of ['globalLayoutData', 'sdui']) {
-      if (payload[key] && typeof payload[key] === 'object') payload[key] = pruneLayout(payload[key]);
     }
 
     return true;
