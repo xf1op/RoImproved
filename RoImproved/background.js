@@ -29,6 +29,12 @@ const DEFAULT_SETTINGS = Object.freeze({
   cleanHomePage: false,
   privacyScriptReplacementsEnabled: true,
   removeExperimentsEnabled: false,
+  testBlockThirdPartyProviders: false,
+  testStripDeviceFingerprint: false,
+  testStripGetSortsSessionId: false,
+  testStripVersionParams: false,
+  testBlockWebsiteWorkers: false,
+  testStripThumbnailFlags: false,
   removePageFooter: false,
   removeLinkParameters: false,
   deletedUserSearchEnabled: false,
@@ -120,6 +126,7 @@ const ROBLOX_USER_FRIEND_PAGES = [
 const CREATOR_HUB_PAGES = ['https://create.roblox.com/*'];
 const contentSettingKeys = new Set([
   'betterServerListEnabled', 'quickSaleToggleEnabled',
+  'testStripDeviceFingerprint', 'testStripThumbnailFlags',
   'cleanHomePage', 'removePageFooter', 'removeLinkParameters', 'deletedUserSearchEnabled',
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
   'transactionCounterEnabled', 'mutualFriendsEnabled', 'pendingRobuxEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
@@ -150,6 +157,10 @@ function buildContentScriptRegistrations(settings) {
     });
   }
 
+  if (settings.testStripDeviceFingerprint || settings.testStripThumbnailFlags) {
+    registrations.push({ id: 'roimpr-test-request-filter-loader', matches: ROBLOX_ALL_PAGES, js: ['privacy-request-filter-loader.js'], runAt: 'document_start', world: 'ISOLATED', persistAcrossSessions: true });
+    registrations.push({ id: 'roimpr-test-request-filters', matches: ROBLOX_ALL_PAGES, js: ['privacy-request-filters.js'], runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true });
+  }
   if (settings.voiceChatStatusEnabled) registrations.push({
     id: 'roimpr-voice-chat-watch', matches: ROBLOX_ALL_PAGES, js: ['voice-chat-watch-main.js'],
     runAt: 'document_start', world: 'MAIN', persistAcrossSessions: true
@@ -261,7 +272,8 @@ async function syncPrivacyScriptReplacements() {
   try {
     const stored = await chrome.storage.local.get([
       'privacyScriptReplacementsEnabled',
-      'removeExperimentsEnabled'
+      'removeExperimentsEnabled', 'testBlockThirdPartyProviders', 'testStripDeviceFingerprint',
+      'testStripGetSortsSessionId', 'testStripVersionParams', 'testBlockWebsiteWorkers', 'testStripThumbnailFlags'
     ]);
     const shouldEnableReplacements = stored.privacyScriptReplacementsEnabled !== false;
     const shouldRemoveExperiments = shouldEnableReplacements && stored.removeExperimentsEnabled === true;
@@ -283,6 +295,29 @@ async function syncPrivacyScriptReplacements() {
   } catch {}
 }
 
+const TEST_PRIVACY_RULESETS = {
+  testBlockThirdPartyProviders: 'roimpr-test-third-party',
+  testStripVersionParams: 'roimpr-test-url-versions',
+  testStripDeviceFingerprint: 'roimpr-test-get-sorts-device',
+  testStripGetSortsSessionId: 'roimpr-test-get-sorts-session',
+  testBlockWebsiteWorkers: 'roimpr-test-website-workers'
+};
+async function syncTestPrivacyRulesets() {
+  try {
+    await initializeDefaultSettings();
+    const stored = await chrome.storage.local.get(Object.keys(TEST_PRIVACY_RULESETS));
+    const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
+    const enableRuleSetIds = [], disableRuleSetIds = [];
+    for (const [setting, ruleset] of Object.entries(TEST_PRIVACY_RULESETS)) {
+      const shouldEnable = stored[setting] === true;
+      if (shouldEnable !== enabled.includes(ruleset)) (shouldEnable ? enableRuleSetIds : disableRuleSetIds).push(ruleset);
+    }
+    if (enableRuleSetIds.length || disableRuleSetIds.length) {
+      await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRuleSetIds, disableRuleSetIds });
+    }
+  } catch (error) { console.warn('[RoImproved] Could not synchronize test privacy rules:', error); }
+}
+
 async function removeLegacyTrackingRules() {
   try {
     await chrome.declarativeNetRequest.updateDynamicRules({
@@ -296,6 +331,7 @@ function runStartupTasks() {
   initializeDefaultSettings().then(() => {
     syncContentScriptRegistrations();
     syncPrivacyScriptReplacements();
+    syncTestPrivacyRulesets();
   }).catch(() => {});
   migrateLegacyThumbnailApiKey().catch(() => {});
 }
@@ -307,6 +343,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (Object.keys(changes).some((key) => contentSettingKeys.has(key))) syncContentScriptRegistrations();
   if (Object.hasOwn(changes, 'privacyScriptReplacementsEnabled') || Object.hasOwn(changes, 'removeExperimentsEnabled')) syncPrivacyScriptReplacements();
+  if (['testBlockThirdPartyProviders','testStripDeviceFingerprint','testStripGetSortsSessionId','testStripVersionParams','testBlockWebsiteWorkers'].some((key) => Object.hasOwn(changes, key))) syncTestPrivacyRulesets();
+  if (Object.hasOwn(changes, 'testStripDeviceFingerprint') || Object.hasOwn(changes, 'testStripThumbnailFlags')) syncContentScriptRegistrations();
 });
 
 function routeFeatureFiles(href, settings) {
