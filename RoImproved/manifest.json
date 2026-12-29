@@ -23,7 +23,8 @@
     "https://*.sentry.io/*",
     "https://*.sentry-cdn.com/*",
     "https://*.withpersona-staging.com/*",
-    "https://cs.ns1p.net/*"
+    "https://cs.ns1p.net/*",
+    "https://persona-disabled.invalid/*"
   ],
   "background": {
     "service_worker": "background.js"

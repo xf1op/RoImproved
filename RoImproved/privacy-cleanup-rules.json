@@ -276,5 +276,18 @@
         "xmlhttprequest"
       ]
     }
+  },
+  {
+    "id": 62109,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||persona-disabled.invalid^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
   }
 ]
