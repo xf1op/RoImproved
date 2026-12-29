@@ -3,7 +3,7 @@
   "minimum_chrome_version": "111",
   "name": "RoImproved",
   "short_name": "RoImproved",
-  "version": "1.4",
+  "version": "1.5",
   "description": "A lightweight extension that improves browser experience.",
   "permissions": [
     "storage",
