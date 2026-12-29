@@ -7,7 +7,6 @@
   const STYLE_ID = 'RoImpr-server-list-style';
   const ATTR = 'data-roimpr-servers';
   const LIMIT = 100;
-  const SERVERS_API = 'https://games.roblox.com/v2/games';
   const THUMBS_API = 'https://thumbnails.roblox.com/v1/batch';
   const DEFAULT_SORTS = [
     ['Recommended', 'Recommended For You'], ['BestLatency', 'Best Connection (Ping)'],
@@ -65,11 +64,18 @@
     for (let i = pages.length; i <= index; i += 1) {
       const cursor = i === 0 ? '' : pages[i - 1].next;
       if (i > 0 && !cursor) break;
-      const query = new URLSearchParams({
-        cursor: cursor || '', sortOrder: 'Desc', excludeFullGames: String(state.exclude), orderBy: state.sort, limit: String(LIMIT)
+      const response = await chrome.runtime.sendMessage({
+        type: 'ROIMPR_GAME_SERVERS',
+        placeId: state.placeId,
+        kind: 'public',
+        cursor,
+        sortOrder: state.sort === 'OccupancyAsc' ? 'Asc' : 'Desc',
+        excludeFullGames: state.exclude
       });
-      const payload = await fetchJson(`${SERVERS_API}/${state.placeId}/servers/Public?${query}`);
-      if (!payload || !Array.isArray(payload.data)) throw new Error('Roblox returned an unexpected server response');
+      const payload = response?.payload;
+      if (!response?.ok || !payload || !Array.isArray(payload.data)) {
+        throw new Error(response?.message || `Roblox server request failed${response?.status ? ` (status ${response.status})` : ''}`);
+      }
       pages[i] = { data: payload.data, next: payload.nextPageCursor || '' };
     }
     return pages[index] || null;
