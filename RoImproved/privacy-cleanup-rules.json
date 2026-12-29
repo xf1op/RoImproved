@@ -1,0 +1,280 @@
+[
+  {
+    "id": 62001,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements-privacy/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 62002,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements-privacy/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 62003,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements-privacy/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 62004,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements-privacy/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 62005,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements-privacy/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 62100,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||px-cloud.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62101,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||withpersona.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62102,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||withpersona-staging.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62103,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||google-analytics.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62104,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||googletagmanager.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62105,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||analytics.google.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62106,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||doubleclick.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62107,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||sentry.io^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62108,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||sentry-cdn.com^",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 62200,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||cs.ns1p.net^",
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "image",
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 62201,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "cpuCores",
+              "maxResolution",
+              "maxMemory",
+              "sessionId"
+            ]
+          }
+        }
+      }
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/explore-api/v1/get-sorts^",
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]
