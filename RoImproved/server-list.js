@@ -69,7 +69,8 @@
         cursor: cursor || '', sortOrder: 'Desc', excludeFullGames: String(state.exclude), orderBy: state.sort, limit: String(LIMIT)
       });
       const payload = await fetchJson(`${SERVERS_API}/${state.placeId}/servers/Public?${query}`);
-      pages[i] = { data: Array.isArray(payload.data) ? payload.data : [], next: payload.nextPageCursor || '' };
+      if (!payload || !Array.isArray(payload.data)) throw new Error('Roblox returned an unexpected server response');
+      pages[i] = { data: payload.data, next: payload.nextPageCursor || '' };
     }
     return pages[index] || null;
   }
