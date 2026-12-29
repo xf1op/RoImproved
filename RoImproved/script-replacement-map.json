@@ -1017,5 +1017,19 @@
       "ruleId": 51140,
       "originalBytes": 310711
     }
-  ]
+  ],
+  "featureToggles": {
+    "cleanHomePage": {
+      "enabledBy": "RoImproved storage setting: cleanHomePage",
+      "replacement": "7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
+      "behavior": "When enabled, keep Friends, Continue and Favorites from the Omni recommendation response; when disabled, pass the full response through.",
+      "default": false
+    },
+    "removePageFooter": {
+      "enabledBy": "RoImproved storage setting: removePageFooter",
+      "replacement": "567e96bd1bc34bff2b0f28c6854eba5fbb173211887c724c0b89e5aff2a2c2d0-Footer.js",
+      "behavior": "Hide the native footer from the Footer bundle; when disabled, restore it.",
+      "default": false
+    }
+  }
 }
