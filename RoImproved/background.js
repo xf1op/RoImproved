@@ -69,7 +69,7 @@ const DEFAULT_SETTINGS = Object.freeze({
 });
 
 let defaultSettingsPromise = null;
-const HOME_FILTER_RESET_KEY = 'roimprHomeFilterResetV2';
+const HOME_FILTER_RESET_KEY = 'roimprHomeFilterResetV3';
 
 async function initializeDefaultSettings() {
   if (!defaultSettingsPromise) {
@@ -78,8 +78,8 @@ async function initializeDefaultSettings() {
       for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
         if (typeof stored[key] !== 'boolean') missing[key] = value;
       }
-      // The old migration could force the Home feed into a three-topic mode.
-      // Reset that legacy state once; later user changes remain persistent.
+      // Reset the Home filter once after restoring the native Home bundle.
+      // The full feed stays the default; later user changes remain persistent.
       if (stored[HOME_FILTER_RESET_KEY] !== true) {
         missing.cleanHomePage = false;
         missing[HOME_FILTER_RESET_KEY] = true;
