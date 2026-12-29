@@ -1,0 +1,1 @@
+!function(){"use strict";window.Roblox&&window.Roblox.BundleDetector&&window.Roblox.BundleDetector.bundleDetected(document.currentScript&&document.currentScript.getAttribute("data-bundlename")||"Builder")}();

@@ -18,6 +18,9 @@ The project is independently developed and is not affiliated with Roblox Corpora
 ### Game Links
 - **Remove tracking parameters** – Removes selected tracking parameters from Roblox links.
 
+### Privacy
+- **Roblox script replacements** – Uses local patched copies for 140 exact captured script URLs. Unknown or updated URLs pass through normally. Enabled by default; can be disabled in popup settings.
+
 ### Search
 - **User search** – Find Roblox users by username in searcbar/friendslists including banned accounts.
 
@@ -90,7 +93,7 @@ The extension uses the following Chrome permissions:
 |---|---|
 | `storage` | Saves extension settings and optional credentials. |
 | `scripting` | Registers and manages feature scripts. |
-| `declarativeNetRequest` | Applies selected request and URL modifications. |
+| `declarativeNetRequestWithHostAccess` | Redirects exact Roblox script URLs to local replacement files when enabled. |
 
 The extension requests access to Roblox domains and Roblox asset domains.
 RoImproved communicates with Roblox services when a feature needs information such as account details, thumbnails, transactions, badges or game servers.
