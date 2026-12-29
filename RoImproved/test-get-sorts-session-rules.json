@@ -1,0 +1,24 @@
+[
+  {
+    "id": 61301,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "sessionId"
+            ]
+          }
+        }
+      },
+      "condition": {
+        "urlFilter": "||apis.roblox.com/explore-api/v1/get-sorts^",
+        "initiatorDomains": [
+          "roblox.com"
+        ]
+      }
+    }
+  }
+]
