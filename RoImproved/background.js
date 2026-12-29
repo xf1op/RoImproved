@@ -69,7 +69,7 @@ const DEFAULT_SETTINGS = Object.freeze({
 });
 
 let defaultSettingsPromise = null;
-const HOME_FILTER_RESET_KEY = 'roimprHomeFilterResetV1';
+const HOME_FILTER_RESET_KEY = 'roimprHomeFilterResetV2';
 
 async function initializeDefaultSettings() {
   if (!defaultSettingsPromise) {
