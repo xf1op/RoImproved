@@ -23,10 +23,12 @@ const MAX_RETRY_MS = 3600000;
 
 const LEGACY_TRACKING_RULE_IDS = [43001, 73001];
 const SCRIPT_REPLACEMENT_RULESET_ID = 'roblox-script-replacements';
+const EXPERIMENT_REMOVAL_RULESET_ID = 'roblox-experiment-removal';
 
 const DEFAULT_SETTINGS = Object.freeze({
   cleanHomePage: false,
   privacyScriptReplacementsEnabled: true,
+  removeExperimentsEnabled: false,
   removePageFooter: false,
   removeLinkParameters: false,
   deletedUserSearchEnabled: false,
@@ -257,15 +259,27 @@ async function syncContentScriptRegistrations() {
 
 async function syncPrivacyScriptReplacements() {
   try {
-    const stored = await chrome.storage.local.get('privacyScriptReplacementsEnabled');
-    const shouldEnable = stored.privacyScriptReplacementsEnabled !== false;
+    const stored = await chrome.storage.local.get([
+      'privacyScriptReplacementsEnabled',
+      'removeExperimentsEnabled'
+    ]);
+    const shouldEnableReplacements = stored.privacyScriptReplacementsEnabled !== false;
+    const shouldRemoveExperiments = shouldEnableReplacements && stored.removeExperimentsEnabled === true;
     const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
-    const isEnabled = enabled.includes(SCRIPT_REPLACEMENT_RULESET_ID);
-    if (shouldEnable === isEnabled) return;
-    await chrome.declarativeNetRequest.updateEnabledRulesets({
-      enableRulesetIds: shouldEnable ? [SCRIPT_REPLACEMENT_RULESET_ID] : [],
-      disableRulesetIds: shouldEnable ? [] : [SCRIPT_REPLACEMENT_RULESET_ID]
-    });
+    const enableRuleSetIds = [];
+    const disableRuleSetIds = [];
+    if (shouldEnableReplacements !== enabled.includes(SCRIPT_REPLACEMENT_RULESET_ID)) {
+      (shouldEnableReplacements ? enableRuleSetIds : disableRuleSetIds).push(SCRIPT_REPLACEMENT_RULESET_ID);
+    }
+    if (shouldRemoveExperiments !== enabled.includes(EXPERIMENT_REMOVAL_RULESET_ID)) {
+      (shouldRemoveExperiments ? enableRuleSetIds : disableRuleSetIds).push(EXPERIMENT_REMOVAL_RULESET_ID);
+    }
+    if (enableRuleSetIds.length || disableRuleSetIds.length) {
+      await chrome.declarativeNetRequest.updateEnabledRulesets({
+        enableRulesetIds: enableRuleSetIds,
+        disableRulesetIds: disableRuleSetIds
+      });
+    }
   } catch {}
 }
 
@@ -292,7 +306,7 @@ chrome.runtime.onStartup.addListener(runStartupTasks);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (Object.keys(changes).some((key) => contentSettingKeys.has(key))) syncContentScriptRegistrations();
-  if (Object.hasOwn(changes, 'privacyScriptReplacementsEnabled')) syncPrivacyScriptReplacements();
+  if (Object.hasOwn(changes, 'privacyScriptReplacementsEnabled') || Object.hasOwn(changes, 'removeExperimentsEnabled')) syncPrivacyScriptReplacements();
 });
 
 function routeFeatureFiles(href, settings) {
