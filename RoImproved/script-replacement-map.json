@@ -182,7 +182,9 @@
       "sourcePath": "35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
       "extensionPath": "/script-replacements/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
       "ruleId": 51021,
-      "originalBytes": 10892
+      "originalBytes": 10892,
+      "ruleset": "roblox-experiment-removal",
+      "feature": "removeExperimentsEnabled"
     },
     {
       "originalUrl": "https://js.rbxcdn.com/e33477c956a2adf0925fd9ce93004152929801c5bfc09f91ac19caa377b8e99f-ReactStyleGuide.js",
