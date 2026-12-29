@@ -6,7 +6,6 @@
   const SECTION_ID = 'RoImpr-server-list';
   const STYLE_ID = 'RoImpr-server-list-style';
   const ATTR = 'data-roimpr-servers';
-  const LIMIT = 100;
   const THUMBS_API = 'https://thumbnails.roblox.com/v1/batch';
   const DEFAULT_SORTS = [
     ['Recommended', 'Recommended For You'], ['BestLatency', 'Best Connection (Ping)'],
