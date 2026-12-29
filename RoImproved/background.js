@@ -67,15 +67,20 @@ const DEFAULT_SETTINGS = Object.freeze({
 });
 
 let defaultSettingsPromise = null;
+const HOME_FILTER_RESET_KEY = 'roimprHomeFilterResetV1';
+
 async function initializeDefaultSettings() {
   if (!defaultSettingsPromise) {
-    defaultSettingsPromise = chrome.storage.local.get([...Object.keys(DEFAULT_SETTINGS), 'omniRecommendationFilterEnabled']).then(async (stored) => {
+    defaultSettingsPromise = chrome.storage.local.get([...Object.keys(DEFAULT_SETTINGS), 'omniRecommendationFilterEnabled', HOME_FILTER_RESET_KEY]).then(async (stored) => {
       const missing = {};
       for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
         if (typeof stored[key] !== 'boolean') missing[key] = value;
       }
-      if (stored.omniRecommendationFilterEnabled === true && stored.cleanHomePage !== true) {
-        missing.cleanHomePage = true;
+      // The old migration could force the Home feed into a three-topic mode.
+      // Reset that legacy state once; later user changes remain persistent.
+      if (stored[HOME_FILTER_RESET_KEY] !== true) {
+        missing.cleanHomePage = false;
+        missing[HOME_FILTER_RESET_KEY] = true;
       }
       if (Object.keys(missing).length) await chrome.storage.local.set(missing);
       if (Object.hasOwn(stored, 'omniRecommendationFilterEnabled')) {
@@ -2510,14 +2515,13 @@ async function fetchGameServers(message) {
   }
 
   const path = kind === 'public'
-    ? `/v2/games/${placeId}/servers/Public`
+    ? `/v1/games/${placeId}/servers/Public`
     : `/v1/games/${placeId}/private-servers`;
   const url = new URL(path, GAMES_ORIGIN);
-  url.searchParams.set('cursor', cursor);
-  url.searchParams.set('sortOrder', 'Desc');
-  url.searchParams.set('excludeFullGames', kind === 'public' ? 'true' : 'false');
+  url.searchParams.set('sortOrder', message.sortOrder === 'Asc' ? 'Asc' : 'Desc');
+  url.searchParams.set('excludeFullGames', String(kind === 'public' && message.excludeFullGames !== false));
   url.searchParams.set('limit', '100');
-  if (kind === 'public') url.searchParams.set('orderBy', 'BestLatency');
+  if (cursor) url.searchParams.set('cursor', cursor);
 
   try {
     const result = await pacedFetch(url, {
@@ -2548,7 +2552,10 @@ async function fetchGameServers(message) {
           maxPlayers: Number(server?.maxPlayers) || 0,
           ping: typeof server?.ping === 'number' && Number.isFinite(server.ping) ? server.ping : null,
           fps: typeof server?.fps === 'number' && Number.isFinite(server.fps) ? server.fps : null,
-          friendCount: Number(server?.friendCount) || 0
+          friendCount: Number(server?.friendCount) || 0,
+          playerTokens: Array.isArray(server?.playerTokens)
+            ? server.playerTokens.filter((token) => typeof token === 'string').slice(0, 5)
+            : []
         };
       }
       const owner = server?.owner && typeof server.owner === 'object' ? server.owner : {};
