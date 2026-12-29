@@ -17,7 +17,8 @@
       if (typeof raw !== 'string') return false;
       const url = new URL(raw, location.href);
       return url.protocol === 'https:' &&
-        (url.hostname === 'roblox.com' || url.hostname.endsWith('.roblox.com'));
+        url.hostname === 'voice.roblox.com' &&
+        url.pathname === '/v1/settings';
     } catch {
       return false;
     }
