@@ -3,6 +3,7 @@
 const DEFAULTS = Object.freeze({
   cleanHomePage: false,
   privacyScriptReplacementsEnabled: true,
+  removeExperimentsEnabled: false,
   removePageFooter: false,
   removeLinkParameters: false,
   deletedUserSearchEnabled: false,
