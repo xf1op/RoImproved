@@ -88,11 +88,6 @@ async function initializeDefaultSettings() {
 
 const DYNAMIC_SCRIPT_PREFIX = 'roimpr-';
 const ROBLOX_ALL_PAGES = ['https://www.roblox.com/*'];
-const ROBLOX_HOME_PAGES = [
-  'https://www.roblox.com/',
-  'https://www.roblox.com/home*',
-  'https://www.roblox.com/*/home*'
-];
 const ROBLOX_INVENTORY_PAGES = [
   'https://www.roblox.com/users/inventory*',
   'https://www.roblox.com/users/*/inventory*',
