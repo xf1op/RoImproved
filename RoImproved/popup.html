@@ -76,8 +76,8 @@
     <section class="group">
       <h2>Privacy</h2>
       <label class="setting" for="privacyScriptReplacementsEnabled"><span><strong>Replace Roblox scripts</strong><small>Use local patched copies of 140 captured scripts. Unknown or updated scripts pass through normally.</small></span><input type="checkbox" id="privacyScriptReplacementsEnabled"></label>
-      <label class="setting" for="privacyCleanTelemetryEnabled"><span><strong>Clean tracking and device telemetry</strong><small>Uses cleaned local bundle copies, strips Home device data and thumbnail flags, removes Persona hosts, strips Explore query fields, and blocks Px-cloud, Sentry, Google trackers and the ns1p pixel. Persona age/ID verification is unavailable while enabled.</small></span><input type="checkbox" id="privacyCleanTelemetryEnabled"></label>
-      <label class="setting" for="removeExperimentsEnabled"><span><strong>Remove experiments</strong><small>Opt in to disabling Roblox experiment enrollment. Off uses Roblox’s native experiment service and feed variants.</small></span><input type="checkbox" id="removeExperimentsEnabled"></label>
+      <label class="setting" for="privacyCleanTelemetryEnabled"><span><strong>Clean tracking and device telemetry</strong><small>Uses cleaned local bundles; removes Home device/session fields; strips Explore device/session query data; blocks PX, ns1p, Sentry, Persona, Google trackers, and Roblox analytics/event endpoints. Persona age/ID verification is unavailable while enabled.</small></span><input type="checkbox" id="privacyCleanTelemetryEnabled"></label>
+      <label class="setting" for="removeExperimentsEnabled"><span><strong>Remove experiments</strong><small>Blocks Roblox experiment enrollment API requests and redirects the experiment bundle to a local stub. Off restores native experiments.</small></span><input type="checkbox" id="removeExperimentsEnabled"></label>
     </section>
     <section class="group">
       <h2>Search</h2>
