@@ -116,10 +116,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||px-cloud.net^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||px-cloud.net^"
     }
   },
   {
@@ -129,10 +126,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||withpersona.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||withpersona.com^"
     }
   },
   {
@@ -142,10 +136,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||withpersona-staging.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||withpersona-staging.com^"
     }
   },
   {
@@ -155,10 +146,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||google-analytics.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||google-analytics.com^"
     }
   },
   {
@@ -168,10 +156,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||googletagmanager.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||googletagmanager.com^"
     }
   },
   {
@@ -181,10 +166,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||analytics.google.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||analytics.google.com^"
     }
   },
   {
@@ -194,10 +176,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||doubleclick.net^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||doubleclick.net^"
     }
   },
   {
@@ -207,10 +186,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||sentry.io^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||sentry.io^"
     }
   },
   {
@@ -220,10 +196,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||sentry-cdn.com^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||sentry-cdn.com^"
     }
   },
   {
@@ -233,10 +206,7 @@
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||cs.ns1p.net^",
-      "initiatorDomains": [
-        "roblox.com"
-      ],
+      "urlFilter": "||ns1p.net^",
       "resourceTypes": [
         "script",
         "image",
@@ -266,9 +236,6 @@
     },
     "condition": {
       "urlFilter": "||apis.roblox.com/explore-api/v1/get-sorts^",
-      "initiatorDomains": [
-        "roblox.com"
-      ],
       "requestMethods": [
         "get"
       ],
@@ -278,16 +245,53 @@
     }
   },
   {
-    "id": 62109,
+    "id": 62202,
     "priority": 200,
     "action": {
       "type": "block"
     },
     "condition": {
-      "urlFilter": "||persona-disabled.invalid^",
-      "initiatorDomains": [
-        "roblox.com"
-      ]
+      "urlFilter": "||sentry-relay.rbxinfra.com^"
+    }
+  },
+  {
+    "id": 62203,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/experience-signals-ingest/public/"
+    }
+  },
+  {
+    "id": 62204,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||metrics.roblox.com/v1/games/report-event"
+    }
+  },
+  {
+    "id": 62205,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||ecsv2.roblox.com/www/e.png^"
+    }
+  },
+  {
+    "id": 62206,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/user-heartbeats-api/pulse"
     }
   }
 ]
