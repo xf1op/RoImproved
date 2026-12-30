@@ -126,13 +126,21 @@ const contentSettingKeys = new Set([
   'avatarAccessoryAdjustmentEnabled', 'badgeSortingEnabled', 'favoritePlacesEnabled', 'profileOutfitsEnabled',
   'transactionCounterEnabled', 'mutualFriendsEnabled', 'pendingRobuxEnabled', 'gameQuickJoinEnabled', 'gameServerListsEnabled',
   'privacyControlsEnabled', 'voiceChatStatusEnabled', 'chatSettingsEnabled', 'adsPreferencesEnabled', 'accessoryLimitEnabled', 'avatarDeferredApplyEnabled', 'removeShimmerEnabled',
-  'sidebarEnabled', 'sidebarCollapsed', 'sidebarButtonsEnabled'
+  'sidebarEnabled', 'sidebarCollapsed', 'sidebarButtonsEnabled',
+  'privacyScriptReplacementsEnabled', 'privacyCleanTelemetryEnabled'
 ]);
 let contentScriptSyncPromise = null;
 let contentScriptSyncRequested = false;
 
 function buildContentScriptRegistrations(settings) {
   const registrations = [];
+  if (settings.privacyScriptReplacementsEnabled !== false && settings.privacyCleanTelemetryEnabled === true) {
+    registrations.push({
+      id: 'roimpr-privacy-network-cleaner', matches: ROBLOX_ALL_PAGES,
+      js: ['privacy-network-cleaner-main.js'], runAt: 'document_start',
+      world: 'MAIN', persistAcrossSessions: true
+    });
+  }
   const routeFeatureNeeded = Boolean(
     settings.cleanHomePage || settings.removePageFooter || settings.removeLinkParameters || settings.deletedUserSearchEnabled ||
     settings.profileOutfitsEnabled || settings.transactionCounterEnabled || settings.mutualFriendsEnabled ||
@@ -259,34 +267,175 @@ async function syncContentScriptRegistrations() {
   return contentScriptSyncPromise;
 }
 
-async function syncPrivacyScriptReplacements() {
-  try {
-    const stored = await chrome.storage.local.get([
-      'privacyScriptReplacementsEnabled',
-      'removeExperimentsEnabled',
-      'privacyCleanTelemetryEnabled'
-    ]);
-    const shouldEnableReplacements = stored.privacyScriptReplacementsEnabled !== false;
-    const desired = new Map([
-      [SCRIPT_REPLACEMENT_RULESET_ID, shouldEnableReplacements],
-      [EXPERIMENT_REMOVAL_RULESET_ID, shouldEnableReplacements && stored.removeExperimentsEnabled === true],
-      [PRIVACY_CLEANUP_RULESET_ID, shouldEnableReplacements && stored.privacyCleanTelemetryEnabled === true]
-    ]);
-    const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
-    const enableRuleSetIds = [], disableRuleSetIds = [];
-    for (const [rulesetId, shouldEnable] of desired) {
-      if (shouldEnable !== enabled.includes(rulesetId)) {
-        (shouldEnable ? enableRuleSetIds : disableRuleSetIds).push(rulesetId);
+const PRIVACY_DYNAMIC_RULE_MIN = 64000;
+const PRIVACY_DYNAMIC_RULE_MAX = 64999;
+let privacyRulesSyncQueue = Promise.resolve();
+
+function buildPrivacyDynamicRules(settings) {
+  const masterEnabled = settings.privacyScriptReplacementsEnabled !== false;
+  const privacyEnabled = masterEnabled && settings.privacyCleanTelemetryEnabled === true;
+  const experimentsEnabled = masterEnabled && settings.removeExperimentsEnabled === true;
+  const rules = [];
+  let id = PRIVACY_DYNAMIC_RULE_MIN + 1;
+
+  if (privacyEnabled) {
+    const privacyBundles = [
+      ['7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js',
+        '/script-replacements-privacy/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js'],
+      ['40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js',
+        '/script-replacements-privacy/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js'],
+      ['664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js',
+        '/script-replacements-privacy/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js'],
+      ['3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js',
+        '/script-replacements-privacy/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js'],
+      ['8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js',
+        '/script-replacements-privacy/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js']
+    ];
+    for (const [filename, extensionPath] of privacyBundles) {
+      rules.push({
+        id: id++, priority: 200,
+        action: { type: 'redirect', redirect: { extensionPath } },
+        condition: {
+          urlFilter: '||js.rbxcdn.com/' + filename + '^',
+          requestDomains: ['js.rbxcdn.com'],
+          initiatorDomains: ['roblox.com'],
+          resourceTypes: ['script']
+        }
+      });
+    }
+
+    const blockedFilters = [
+      '||px-cloud.net^',
+      '||ns1p.net^',
+      '||sentry.io^',
+      '||sentry-cdn.com^',
+      '||sentry-relay.rbxinfra.com^',
+      '||withpersona.com^',
+      '||withpersona-staging.com^',
+      '||google-analytics.com^',
+      '||googletagmanager.com^',
+      '||analytics.google.com^',
+      '||doubleclick.net^',
+      '||apis.roblox.com/experience-signals-ingest/public/',
+      '||metrics.roblox.com/v1/games/report-event',
+      '||ecsv2.roblox.com/www/e.png^',
+      '||apis.roblox.com/user-heartbeats-api/pulse'
+    ];
+    for (const urlFilter of blockedFilters) {
+      rules.push({
+        id: id++, priority: 200,
+        action: { type: 'block' },
+        condition: { urlFilter }
+      });
+    }
+
+    rules.push({
+      id: id++, priority: 200,
+      action: {
+        type: 'redirect',
+        redirect: {
+          transform: {
+            queryTransform: {
+              removeParams: ['cpuCores', 'maxResolution', 'maxMemory', 'sessionId']
+            }
+          }
+        }
+      },
+      condition: {
+        urlFilter: '||apis.roblox.com/explore-api/v1/get-sorts^',
+        requestMethods: ['get'],
+        resourceTypes: ['xmlhttprequest']
       }
-    }
-    if (enableRuleSetIds.length || disableRuleSetIds.length) {
-      await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRuleSetIds, disableRuleSetIds });
-    }
-  } catch (error) {
-    console.warn('[RoImproved] Could not synchronize privacy rules:', error);
+    });
   }
+
+  if (experimentsEnabled) {
+    rules.push({
+      id: 64201, priority: 200,
+      action: {
+        type: 'redirect',
+        redirect: {
+          extensionPath: '/script-replacements/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js'
+        }
+      },
+      condition: {
+        urlFilter: '||js.rbxcdn.com/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js^',
+        requestDomains: ['js.rbxcdn.com'],
+        initiatorDomains: ['roblox.com'],
+        resourceTypes: ['script']
+      }
+    });
+    rules.push({
+      id: 64202, priority: 200,
+      action: { type: 'block' },
+      condition: { urlFilter: '||apis.roblox.com/product-experimentation-platform/' }
+    });
+  }
+  return rules;
 }
 
+async function syncPrivacyScriptReplacementsNow() {
+  await initializeDefaultSettings();
+  const stored = await chrome.storage.local.get([
+    'privacyScriptReplacementsEnabled',
+    'removeExperimentsEnabled',
+    'privacyCleanTelemetryEnabled'
+  ]);
+  const masterEnabled = stored.privacyScriptReplacementsEnabled !== false;
+  const desiredRules = buildPrivacyDynamicRules(stored);
+  const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
+  const removeRuleIds = existingRules
+    .filter(rule => rule.id >= PRIVACY_DYNAMIC_RULE_MIN && rule.id <= PRIVACY_DYNAMIC_RULE_MAX)
+    .map(rule => rule.id);
+
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds,
+    addRules: desiredRules
+  });
+
+  const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
+  const desiredStatic = new Map([
+    [SCRIPT_REPLACEMENT_RULESET_ID, masterEnabled],
+    [EXPERIMENT_REMOVAL_RULESET_ID, false],
+    [PRIVACY_CLEANUP_RULESET_ID, false]
+  ]);
+  const enableRuleSetIds = [], disableRuleSetIds = [];
+  for (const [rulesetId, shouldEnable] of desiredStatic) {
+    if (shouldEnable !== enabled.includes(rulesetId)) {
+      (shouldEnable ? enableRuleSetIds : disableRuleSetIds).push(rulesetId);
+    }
+  }
+  if (enableRuleSetIds.length || disableRuleSetIds.length) {
+    await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRuleSetIds, disableRuleSetIds });
+  }
+
+  const [verifiedDynamic, verifiedStatic] = await Promise.all([
+    chrome.declarativeNetRequest.getDynamicRules(),
+    chrome.declarativeNetRequest.getEnabledRulesets()
+  ]);
+  const actualIds = new Set(verifiedDynamic.map(rule => rule.id));
+  const missing = desiredRules.filter(rule => !actualIds.has(rule.id)).map(rule => rule.id);
+  if (missing.length) throw new Error('Privacy rules missing after update: ' + missing.join(','));
+  for (const [rulesetId, shouldEnable] of desiredStatic) {
+    if (verifiedStatic.includes(rulesetId) !== shouldEnable) {
+      throw new Error('Static ruleset activation mismatch: ' + rulesetId);
+    }
+  }
+  return {
+    privacyEnabled: masterEnabled && stored.privacyCleanTelemetryEnabled === true,
+    experimentsEnabled: masterEnabled && stored.removeExperimentsEnabled === true,
+    dynamicRuleCount: desiredRules.length
+  };
+}
+
+function syncPrivacyScriptReplacements() {
+  const operation = privacyRulesSyncQueue.then(
+    syncPrivacyScriptReplacementsNow,
+    syncPrivacyScriptReplacementsNow
+  );
+  privacyRulesSyncQueue = operation.catch(() => {});
+  return operation;
+}
 async function removeLegacyTrackingRules() {
   try {
     await chrome.declarativeNetRequest.updateDynamicRules({
@@ -297,10 +446,12 @@ async function removeLegacyTrackingRules() {
 
 function runStartupTasks() {
   removeLegacyTrackingRules();
-  initializeDefaultSettings().then(() => {
-    syncContentScriptRegistrations();
-    syncPrivacyScriptReplacements();
-  }).catch(() => {});
+  initializeDefaultSettings().then(() => Promise.all([
+    syncContentScriptRegistrations(),
+    syncPrivacyScriptReplacements()
+  ])).catch(error => {
+    console.warn('[RoImproved] Startup synchronization failed:', error);
+  });
   migrateLegacyThumbnailApiKey().catch(() => {});
 }
 
@@ -310,7 +461,11 @@ chrome.runtime.onStartup.addListener(runStartupTasks);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (Object.keys(changes).some((key) => contentSettingKeys.has(key))) syncContentScriptRegistrations();
-  if (['privacyScriptReplacementsEnabled', 'removeExperimentsEnabled', 'privacyCleanTelemetryEnabled'].some((key) => Object.hasOwn(changes, key))) syncPrivacyScriptReplacements();
+  if (['privacyScriptReplacementsEnabled', 'removeExperimentsEnabled', 'privacyCleanTelemetryEnabled'].some((key) => Object.hasOwn(changes, key))) {
+    syncPrivacyScriptReplacements().catch(error =>
+      console.warn('[RoImproved] Privacy rules synchronization failed:', error)
+    );
+  }
 });
 
 function routeFeatureFiles(href, settings) {
@@ -3819,6 +3974,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     syncContentScriptRegistrations()
       .then(() => sendResponse({ ok: true }))
       .catch(() => sendResponse({ ok: false, status: 0 }));
+    return true;
+  }
+  if (message?.type === 'ROIMPR_SYNC_PRIVACY_FEATURES') {
+    if (!isTrustedThumbnailKeyPopup(sender)) {
+      sendResponse({ ok: false, message: 'This action is only available from the RoImproved popup.' });
+      return false;
+    }
+    Promise.all([syncContentScriptRegistrations(), syncPrivacyScriptReplacements()])
+      .then(async ([, privacyState]) => {
+        const stored = await chrome.storage.local.get([
+          'privacyScriptReplacementsEnabled', 'privacyCleanTelemetryEnabled', 'removeExperimentsEnabled'
+        ]);
+        const shouldHaveCleaner = stored.privacyScriptReplacementsEnabled !== false &&
+          stored.privacyCleanTelemetryEnabled === true;
+        const registered = await chrome.scripting.getRegisteredContentScripts();
+        const cleanerActive = registered.some(script => script.id === 'roimpr-privacy-network-cleaner');
+        if (cleanerActive !== shouldHaveCleaner) throw new Error('Privacy request cleaner registration did not match settings.');
+        return {
+          ok: true,
+          privacyEnabled: privacyState.privacyEnabled,
+          experimentsEnabled: privacyState.experimentsEnabled,
+          dynamicRuleCount: privacyState.dynamicRuleCount,
+          networkCleanerActive: cleanerActive
+        };
+      })
+      .then(sendResponse)
+      .catch(error => sendResponse({
+        ok: false,
+        message: error?.message || 'Could not apply privacy settings.'
+      }));
     return true;
   }
   if (message?.type === 'ROIMPR_DELETED_PROFILE_API') {
