@@ -99,21 +99,32 @@ async function saveSetting(key, value) {
   try {
     await write;
     if (key.startsWith('sidebar')) {
-      await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_CONTENT_SCRIPTS' }).catch(() => {});
+      const result = await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_CONTENT_SCRIPTS' });
+      if (!result?.ok) throw new Error(result?.message || 'Could not synchronize sidebar scripts.');
+    }
+    if ([
+      'privacyScriptReplacementsEnabled', 'removeExperimentsEnabled', 'privacyCleanTelemetryEnabled'
+    ].includes(key)) {
+      const result = await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_PRIVACY_FEATURES' });
+      if (!result?.ok) throw new Error(result?.message || 'Could not apply privacy settings.');
     }
     if (pendingWrites.get(key) === write) {
       pendingWrites.delete(key);
-      setStatus('Saved. Reload open Roblox tabs to fully apply.');
+      const privacyKey = [
+        'privacyScriptReplacementsEnabled', 'removeExperimentsEnabled', 'privacyCleanTelemetryEnabled'
+      ].includes(key);
+      setStatus(privacyKey
+        ? 'Saved. Chrome confirmed the privacy rules; reload open Roblox tabs.'
+        : 'Saved. Reload open Roblox tabs to fully apply.');
     }
   } catch {
     if (pendingWrites.get(key) === write) {
       pendingWrites.delete(key);
-      setStatus('Could not save this setting.');
+      setStatus('Could not apply this setting.');
       await loadSettings().catch(() => {});
     }
   }
 }
-
 async function resetSettings() {
   if (!resetButton || resetButton.disabled) return;
   resetButton.disabled = true;
@@ -123,7 +134,8 @@ async function resetSettings() {
   try {
     await Promise.allSettled([...pendingWrites.values()]);
     await chrome.storage.local.set(DEFAULTS);
-    await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_CONTENT_SCRIPTS' }).catch(() => {});
+    const sync = await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_PRIVACY_FEATURES' });
+    if (!sync?.ok) throw new Error(sync?.message || 'Could not apply default settings.');
     updateInputs(DEFAULTS);
     setStatus('Defaults restored. Reload open Roblox tabs to fully apply.');
   } catch {
@@ -158,11 +170,21 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 setInputsDisabled(true);
 loadSettings()
-  .then(() => {
-    setInputsDisabled(false);
-    setStatus('Settings are local. Reload open Roblox tabs after changes.');
+  .then(async () => {
+    try {
+      const result = await chrome.runtime.sendMessage({ type: 'ROIMPR_SYNC_PRIVACY_FEATURES' });
+      setInputsDisabled(false);
+      if (!result?.ok) throw new Error(result?.message || 'Privacy rules could not be applied.');
+      setStatus('Privacy rules verified. Reload open Roblox tabs after changes.');
+    } catch (error) {
+      setInputsDisabled(false);
+      setStatus(error?.message || 'Privacy rules could not be applied.');
+    }
   })
-  .catch(() => setStatus('Could not load settings.'));
+  .catch(() => {
+    setInputsDisabled(false);
+    setStatus('Could not load settings.');
+  });
 
 const thumbnailApiKeyInput = document.getElementById('openCloudThumbnailApiKey');
 const rememberThumbnailApiKeyInput = document.getElementById('rememberThumbnailApiKey');
