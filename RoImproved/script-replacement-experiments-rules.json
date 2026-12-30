@@ -13,12 +13,19 @@
       "requestDomains": [
         "js.rbxcdn.com"
       ],
-      "initiatorDomains": [
-        "roblox.com"
-      ],
       "resourceTypes": [
         "script"
       ]
+    }
+  },
+  {
+    "id": 51022,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/product-experimentation-platform/"
     }
   }
 ]
