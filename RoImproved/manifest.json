@@ -3,28 +3,17 @@
   "minimum_chrome_version": "111",
   "name": "RoImproved",
   "short_name": "RoImproved",
-  "version": "1.7",
+  "version": "1.7.1",
   "description": "A lightweight extension that improves browser experience.",
   "permissions": [
     "storage",
     "scripting",
-    "declarativeNetRequestWithHostAccess"
+    "declarativeNetRequest"
   ],
   "host_permissions": [
     "https://*.roblox.com/*",
     "https://*.rbxcdn.com/*",
-    "https://*.robloxusercontent.com/*",
-    "https://*.px-cloud.net/*",
-    "https://*.withpersona.com/*",
-    "https://*.google-analytics.com/*",
-    "https://*.googletagmanager.com/*",
-    "https://analytics.google.com/*",
-    "https://stats.g.doubleclick.net/*",
-    "https://*.sentry.io/*",
-    "https://*.sentry-cdn.com/*",
-    "https://*.withpersona-staging.com/*",
-    "https://cs.ns1p.net/*",
-    "https://persona-disabled.invalid/*"
+    "https://*.robloxusercontent.com/*"
   ],
   "background": {
     "service_worker": "background.js"
