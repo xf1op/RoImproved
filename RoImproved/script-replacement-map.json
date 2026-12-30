@@ -109,8 +109,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/1d87d1231072878a0f6164e84b8cfa6f90a1b31b18ba5d8f410b947d4b029fe8.js",
-      "sourcePath": "SafeExternalLinkHelper.js",
-      "extensionPath": "/script-replacements/SafeExternalLinkHelper.js",
+      "sourcePath": "Linkify.js",
+      "extensionPath": "/script-replacements/Linkify.js",
       "ruleId": 51011,
       "originalBytes": 3150
     },
@@ -580,8 +580,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/cf914e6dfd0335b7c977f71ed6944152.js",
-      "sourcePath": "LegacyReportAbuseModal.js",
-      "extensionPath": "/script-replacements/LegacyReportAbuseModal.js",
+      "sourcePath": "LegacyDialogAndAbuseReportDispatcher.js",
+      "extensionPath": "/script-replacements/LegacyDialogAndAbuseReportDispatcher.js",
       "ruleId": 51078,
       "originalBytes": 11116
     },
@@ -902,15 +902,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/ef0d5bf50bd1c7c225e07156087085a29bb9b23ee09368dee2338a64fe9a7745.js",
-      "sourcePath": "GlobalPrivacyControlSettingsBundle.js",
-      "extensionPath": "/script-replacements/GlobalPrivacyControlSettingsBundle.js",
+      "sourcePath": "GlobalPrivacyControlChecker.js",
+      "extensionPath": "/script-replacements/GlobalPrivacyControlChecker.js",
       "ruleId": 51124,
       "originalBytes": 5878
     },
     {
       "originalUrl": "https://js.rbxcdn.com/6692c40d5c88e6f0839419dc7455a0ecfe9ffc15eff4f9c530690fd8ef77e012.js",
-      "sourcePath": "AvatarShopRecommendedItems.js",
-      "extensionPath": "/script-replacements/AvatarShopRecommendedItems.js",
+      "sourcePath": "AvatarShopHomepageRecommendations.js",
+      "extensionPath": "/script-replacements/AvatarShopHomepageRecommendations.js",
       "ruleId": 51125,
       "originalBytes": 2443
     },

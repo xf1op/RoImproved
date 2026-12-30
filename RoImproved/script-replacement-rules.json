@@ -225,7 +225,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/SafeExternalLinkHelper.js"
+        "extensionPath": "/script-replacements/Linkify.js"
       }
     },
     "condition": {
@@ -1677,7 +1677,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/LegacyReportAbuseModal.js"
+        "extensionPath": "/script-replacements/LegacyDialogAndAbuseReportDispatcher.js"
       }
     },
     "condition": {
@@ -2689,7 +2689,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/GlobalPrivacyControlSettingsBundle.js"
+        "extensionPath": "/script-replacements/GlobalPrivacyControlChecker.js"
       }
     },
     "condition": {
@@ -2711,7 +2711,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/AvatarShopRecommendedItems.js"
+        "extensionPath": "/script-replacements/AvatarShopHomepageRecommendations.js"
       }
     },
     "condition": {
