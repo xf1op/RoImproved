@@ -27,7 +27,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/ddf71f4bf086237706507ee77fae4381d9213ff637c663a5613da97ef27d1e8a-EnvironmentUrls.js"
+        "extensionPath": "/script-replacements/EnvironmentUrls.js"
       }
     },
     "condition": {
@@ -71,7 +71,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/b55169deb70d61d1eccbdfd52c082a8e5912c1d3df927c45394f5981c1eacf28-Polyfill.js"
+        "extensionPath": "/script-replacements/Polyfill.js"
       }
     },
     "condition": {
@@ -115,7 +115,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/69792ba68738c4df0266885d6e3f59a121c1a727d1399b3fb83590023892b9b7-HeaderScripts.js"
+        "extensionPath": "/script-replacements/HeaderScripts.js"
       }
     },
     "condition": {
@@ -137,7 +137,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/91949ca310de66377f8e5c0cfab7880cca42e5c1eaac63972ed95c40c2a406dc-CrossTabCommunication.js"
+        "extensionPath": "/script-replacements/CrossTabCommunication.js"
       }
     },
     "condition": {
@@ -159,7 +159,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js"
+        "extensionPath": "/script-replacements/RealTime.js"
       }
     },
     "condition": {
@@ -181,7 +181,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/dba157ce2c065c9e63b3196a1297ea9accb0bd203ee564088eeec92586ee0f35-Theme.js"
+        "extensionPath": "/script-replacements/Theme.js"
       }
     },
     "condition": {
@@ -291,7 +291,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/f3a217cc73f72b82894dc26c4057369ae7a26d8b60e579dc807fc1963ff91598-InternationalCore.js"
+        "extensionPath": "/script-replacements/InternationalCore.js"
       }
     },
     "condition": {
@@ -313,7 +313,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/d16e6f3b83d217e09e5c46ddcc078aeca8fa3b69fc40979b173ea1c0079cf481-TranslationResources.js"
+        "extensionPath": "/script-replacements/TranslationResources.js"
       }
     },
     "condition": {
@@ -357,7 +357,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js"
+        "extensionPath": "/script-replacements/CoreUtilities.js"
       }
     },
     "condition": {
@@ -379,7 +379,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/b1eec88f581c575b721433689f5e4e1b5b47ec1df1bfbe5595660480ba2b104c-React.js"
+        "extensionPath": "/script-replacements/React.js"
       }
     },
     "condition": {
@@ -401,7 +401,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/c2842bfcd97e55a576b1e191a6db391103a029714ef58c8932cd301be2bede05-WebBlox.js"
+        "extensionPath": "/script-replacements/WebBlox.js"
       }
     },
     "condition": {
@@ -423,7 +423,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/9e399780dec175c3269eaad417da2d20a9bb50dc5302b422df7bb1cf7b6cdec2-ReactUtilities.js"
+        "extensionPath": "/script-replacements/ReactUtilities.js"
       }
     },
     "condition": {
@@ -445,7 +445,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/e33477c956a2adf0925fd9ce93004152929801c5bfc09f91ac19caa377b8e99f-ReactStyleGuide.js"
+        "extensionPath": "/script-replacements/ReactStyleGuide.js"
       }
     },
     "condition": {
@@ -467,7 +467,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js"
+        "extensionPath": "/script-replacements/Sentry.js"
       }
     },
     "condition": {
@@ -511,7 +511,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js"
+        "extensionPath": "/script-replacements/AngularJsUtilities.js"
       }
     },
     "condition": {
@@ -555,7 +555,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js"
+        "extensionPath": "/script-replacements/Thumbnails.js"
       }
     },
     "condition": {
@@ -577,7 +577,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js"
+        "extensionPath": "/script-replacements/PresenceStatus.js"
       }
     },
     "condition": {
@@ -621,7 +621,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js"
+        "extensionPath": "/script-replacements/PresenceRegistration.js"
       }
     },
     "condition": {
@@ -643,7 +643,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js"
+        "extensionPath": "/script-replacements/EmailVerifyCodeModal.js"
       }
     },
     "condition": {
@@ -731,7 +731,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js"
+        "extensionPath": "/script-replacements/Challenge.js"
       }
     },
     "condition": {
@@ -1149,7 +1149,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js"
+        "extensionPath": "/script-replacements/VerificationUpsell.js"
       }
     },
     "condition": {
@@ -1215,7 +1215,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js"
+        "extensionPath": "/script-replacements/AccountSwitcher.js"
       }
     },
     "condition": {
@@ -1303,7 +1303,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js"
+        "extensionPath": "/script-replacements/SearchLandingPage.js"
       }
     },
     "condition": {
@@ -1457,7 +1457,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js"
+        "extensionPath": "/script-replacements/Navigation.js"
       }
     },
     "condition": {
@@ -1699,7 +1699,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/77b9ab0a229bf0a145a162debadd094d663390f4936149a18ed8e2e67c5d5aa7-StyleGuide.js"
+        "extensionPath": "/script-replacements/StyleGuide.js"
       }
     },
     "condition": {
@@ -1721,7 +1721,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/5edc9a517522b0b50dbfc5c8889d9e958248b994440e89030423b84c1089b472-Builder.js"
+        "extensionPath": "/script-replacements/Builder.js"
       }
     },
     "condition": {
@@ -1743,7 +1743,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/de2199ce57718c301fcb7b72cd57b144bc52f9a3bef37fe5ea5744f3310a5750-CookieBannerV3.js"
+        "extensionPath": "/script-replacements/CookieBannerV3.js"
       }
     },
     "condition": {
@@ -1765,7 +1765,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/567e96bd1bc34bff2b0f28c6854eba5fbb173211887c724c0b89e5aff2a2c2d0-Footer.js"
+        "extensionPath": "/script-replacements/Footer.js"
       }
     },
     "condition": {
@@ -1831,7 +1831,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/83f631e96d65e1f0ed1c8c18c4731bcc2f6e2b5c70bda403b2db4c393ea4915d-Routing.js"
+        "extensionPath": "/script-replacements/Routing.js"
       }
     },
     "condition": {
@@ -1853,7 +1853,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js"
+        "extensionPath": "/script-replacements/SendrNotificationStream.js"
       }
     },
     "condition": {
@@ -2007,7 +2007,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js"
+        "extensionPath": "/script-replacements/ItemPurchaseUpsell.js"
       }
     },
     "condition": {
@@ -2117,7 +2117,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js"
+        "extensionPath": "/script-replacements/ItemDetailsHydrationService.js"
       }
     },
     "condition": {
@@ -2139,7 +2139,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js"
+        "extensionPath": "/script-replacements/ItemPurchase.js"
       }
     },
     "condition": {
@@ -2205,7 +2205,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js"
+        "extensionPath": "/script-replacements/ReactChat.js"
       }
     },
     "condition": {
@@ -2315,7 +2315,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js"
+        "extensionPath": "/script-replacements/IdVerification.js"
       }
     },
     "condition": {
@@ -2359,7 +2359,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js"
+        "extensionPath": "/script-replacements/AccessManagementUpsell.js"
       }
     },
     "condition": {
@@ -2403,7 +2403,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js"
+        "extensionPath": "/script-replacements/GameLaunch.js"
       }
     },
     "condition": {
@@ -2491,7 +2491,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/8bca0349742a77e3c2fd01a073a3dec40050ce8300ca3a66257dcc3cdc168ee1-UserAgreementsChecker.js"
+        "extensionPath": "/script-replacements/UserAgreementsChecker.js"
       }
     },
     "condition": {
@@ -2535,7 +2535,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js"
+        "extensionPath": "/script-replacements/AccessManagementUpsellV2.js"
       }
     },
     "condition": {
@@ -2645,7 +2645,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js"
+        "extensionPath": "/script-replacements/AccountSecurityPrompt.js"
       }
     },
     "condition": {
@@ -2843,7 +2843,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/da78b98bd02705666b05e71e32983253c727ff0af9368acb1d41ca1a97dde59c-HomePageUpsellCard.js"
+        "extensionPath": "/script-replacements/HomePageUpsellCard.js"
       }
     },
     "condition": {
@@ -2887,7 +2887,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js"
+        "extensionPath": "/script-replacements/PromptsOrchestrator.js"
       }
     },
     "condition": {
@@ -2909,7 +2909,7 @@
     "action": {
       "type": "redirect",
       "redirect": {
-        "extensionPath": "/script-replacements/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js"
+        "extensionPath": "/script-replacements/PlacesList.js"
       }
     },
     "condition": {

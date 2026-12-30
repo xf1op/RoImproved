@@ -46,8 +46,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/ddf71f4bf086237706507ee77fae4381d9213ff637c663a5613da97ef27d1e8a-EnvironmentUrls.js",
-      "sourcePath": "ddf71f4bf086237706507ee77fae4381d9213ff637c663a5613da97ef27d1e8a-EnvironmentUrls.js",
-      "extensionPath": "/script-replacements/ddf71f4bf086237706507ee77fae4381d9213ff637c663a5613da97ef27d1e8a-EnvironmentUrls.js",
+      "sourcePath": "EnvironmentUrls.js",
+      "extensionPath": "/script-replacements/EnvironmentUrls.js",
       "ruleId": 51002,
       "originalBytes": 8813
     },
@@ -60,8 +60,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/b55169deb70d61d1eccbdfd52c082a8e5912c1d3df927c45394f5981c1eacf28-Polyfill.js",
-      "sourcePath": "b55169deb70d61d1eccbdfd52c082a8e5912c1d3df927c45394f5981c1eacf28-Polyfill.js",
-      "extensionPath": "/script-replacements/b55169deb70d61d1eccbdfd52c082a8e5912c1d3df927c45394f5981c1eacf28-Polyfill.js",
+      "sourcePath": "Polyfill.js",
+      "extensionPath": "/script-replacements/Polyfill.js",
       "ruleId": 51004,
       "originalBytes": 229974
     },
@@ -74,29 +74,29 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/69792ba68738c4df0266885d6e3f59a121c1a727d1399b3fb83590023892b9b7-HeaderScripts.js",
-      "sourcePath": "69792ba68738c4df0266885d6e3f59a121c1a727d1399b3fb83590023892b9b7-HeaderScripts.js",
-      "extensionPath": "/script-replacements/69792ba68738c4df0266885d6e3f59a121c1a727d1399b3fb83590023892b9b7-HeaderScripts.js",
+      "sourcePath": "HeaderScripts.js",
+      "extensionPath": "/script-replacements/HeaderScripts.js",
       "ruleId": 51006,
       "originalBytes": 6920
     },
     {
       "originalUrl": "https://js.rbxcdn.com/91949ca310de66377f8e5c0cfab7880cca42e5c1eaac63972ed95c40c2a406dc-CrossTabCommunication.js",
-      "sourcePath": "91949ca310de66377f8e5c0cfab7880cca42e5c1eaac63972ed95c40c2a406dc-CrossTabCommunication.js",
-      "extensionPath": "/script-replacements/91949ca310de66377f8e5c0cfab7880cca42e5c1eaac63972ed95c40c2a406dc-CrossTabCommunication.js",
+      "sourcePath": "CrossTabCommunication.js",
+      "extensionPath": "/script-replacements/CrossTabCommunication.js",
       "ruleId": 51007,
       "originalBytes": 6846
     },
     {
       "originalUrl": "https://js.rbxcdn.com/95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
-      "sourcePath": "95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
-      "extensionPath": "/script-replacements/95aad7f7b1cdec3dc13afca4629d0d47d8fb30a40e4210acaca32664fe47b9ba-RealTime.js",
+      "sourcePath": "RealTime.js",
+      "extensionPath": "/script-replacements/RealTime.js",
       "ruleId": 51008,
       "originalBytes": 532901
     },
     {
       "originalUrl": "https://js.rbxcdn.com/dba157ce2c065c9e63b3196a1297ea9accb0bd203ee564088eeec92586ee0f35-Theme.js",
-      "sourcePath": "dba157ce2c065c9e63b3196a1297ea9accb0bd203ee564088eeec92586ee0f35-Theme.js",
-      "extensionPath": "/script-replacements/dba157ce2c065c9e63b3196a1297ea9accb0bd203ee564088eeec92586ee0f35-Theme.js",
+      "sourcePath": "Theme.js",
+      "extensionPath": "/script-replacements/Theme.js",
       "ruleId": 51009,
       "originalBytes": 7746
     },
@@ -130,15 +130,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/f3a217cc73f72b82894dc26c4057369ae7a26d8b60e579dc807fc1963ff91598-InternationalCore.js",
-      "sourcePath": "f3a217cc73f72b82894dc26c4057369ae7a26d8b60e579dc807fc1963ff91598-InternationalCore.js",
-      "extensionPath": "/script-replacements/f3a217cc73f72b82894dc26c4057369ae7a26d8b60e579dc807fc1963ff91598-InternationalCore.js",
+      "sourcePath": "InternationalCore.js",
+      "extensionPath": "/script-replacements/InternationalCore.js",
       "ruleId": 51014,
       "originalBytes": 24423
     },
     {
       "originalUrl": "https://js.rbxcdn.com/d16e6f3b83d217e09e5c46ddcc078aeca8fa3b69fc40979b173ea1c0079cf481-TranslationResources.js",
-      "sourcePath": "d16e6f3b83d217e09e5c46ddcc078aeca8fa3b69fc40979b173ea1c0079cf481-TranslationResources.js",
-      "extensionPath": "/script-replacements/d16e6f3b83d217e09e5c46ddcc078aeca8fa3b69fc40979b173ea1c0079cf481-TranslationResources.js",
+      "sourcePath": "TranslationResources.js",
+      "extensionPath": "/script-replacements/TranslationResources.js",
       "ruleId": 51015,
       "originalBytes": 6864
     },
@@ -151,36 +151,36 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
-      "sourcePath": "c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
-      "extensionPath": "/script-replacements/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js",
+      "sourcePath": "CoreUtilities.js",
+      "extensionPath": "/script-replacements/CoreUtilities.js",
       "ruleId": 51017,
       "originalBytes": 927868
     },
     {
       "originalUrl": "https://js.rbxcdn.com/b1eec88f581c575b721433689f5e4e1b5b47ec1df1bfbe5595660480ba2b104c-React.js",
-      "sourcePath": "b1eec88f581c575b721433689f5e4e1b5b47ec1df1bfbe5595660480ba2b104c-React.js",
-      "extensionPath": "/script-replacements/b1eec88f581c575b721433689f5e4e1b5b47ec1df1bfbe5595660480ba2b104c-React.js",
+      "sourcePath": "React.js",
+      "extensionPath": "/script-replacements/React.js",
       "ruleId": 51018,
       "originalBytes": 303887
     },
     {
       "originalUrl": "https://js.rbxcdn.com/c2842bfcd97e55a576b1e191a6db391103a029714ef58c8932cd301be2bede05-WebBlox.js",
-      "sourcePath": "c2842bfcd97e55a576b1e191a6db391103a029714ef58c8932cd301be2bede05-WebBlox.js",
-      "extensionPath": "/script-replacements/c2842bfcd97e55a576b1e191a6db391103a029714ef58c8932cd301be2bede05-WebBlox.js",
+      "sourcePath": "WebBlox.js",
+      "extensionPath": "/script-replacements/WebBlox.js",
       "ruleId": 51019,
       "originalBytes": 2049739
     },
     {
       "originalUrl": "https://js.rbxcdn.com/9e399780dec175c3269eaad417da2d20a9bb50dc5302b422df7bb1cf7b6cdec2-ReactUtilities.js",
-      "sourcePath": "9e399780dec175c3269eaad417da2d20a9bb50dc5302b422df7bb1cf7b6cdec2-ReactUtilities.js",
-      "extensionPath": "/script-replacements/9e399780dec175c3269eaad417da2d20a9bb50dc5302b422df7bb1cf7b6cdec2-ReactUtilities.js",
+      "sourcePath": "ReactUtilities.js",
+      "extensionPath": "/script-replacements/ReactUtilities.js",
       "ruleId": 51020,
       "originalBytes": 123763
     },
     {
       "originalUrl": "https://js.rbxcdn.com/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
-      "sourcePath": "35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
-      "extensionPath": "/script-replacements/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js",
+      "sourcePath": "Experimentation.js",
+      "extensionPath": "/script-replacements/Experimentation.js",
       "ruleId": 51021,
       "originalBytes": 10892,
       "ruleset": "roblox-experiment-removal",
@@ -188,15 +188,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/e33477c956a2adf0925fd9ce93004152929801c5bfc09f91ac19caa377b8e99f-ReactStyleGuide.js",
-      "sourcePath": "e33477c956a2adf0925fd9ce93004152929801c5bfc09f91ac19caa377b8e99f-ReactStyleGuide.js",
-      "extensionPath": "/script-replacements/e33477c956a2adf0925fd9ce93004152929801c5bfc09f91ac19caa377b8e99f-ReactStyleGuide.js",
+      "sourcePath": "ReactStyleGuide.js",
+      "extensionPath": "/script-replacements/ReactStyleGuide.js",
       "ruleId": 51022,
       "originalBytes": 530748
     },
     {
       "originalUrl": "https://js.rbxcdn.com/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
-      "sourcePath": "0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
-      "extensionPath": "/script-replacements/0099b9a4af0bc2a85e0a6ecc376d52fa8f69d9806745eca11a3972be882b63cb-Sentry.js",
+      "sourcePath": "Sentry.js",
+      "extensionPath": "/script-replacements/Sentry.js",
       "ruleId": 51023,
       "originalBytes": 385215
     },
@@ -209,8 +209,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
-      "sourcePath": "e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
-      "extensionPath": "/script-replacements/e3ee1d26df4ed304eedf103641f389dcfe507d24f0aa079d366824f187f14ffa-AngularJsUtilities.js",
+      "sourcePath": "AngularJsUtilities.js",
+      "extensionPath": "/script-replacements/AngularJsUtilities.js",
       "ruleId": 51025,
       "originalBytes": 614577
     },
@@ -223,15 +223,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
-      "sourcePath": "664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
-      "extensionPath": "/script-replacements/664879d899c5ae28f6b44ecd005e7995148312180c152c6884a96fc2ac2a1f25-Thumbnails.js",
+      "sourcePath": "Thumbnails.js",
+      "extensionPath": "/script-replacements/Thumbnails.js",
       "ruleId": 51027,
       "originalBytes": 41359
     },
     {
       "originalUrl": "https://js.rbxcdn.com/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
-      "sourcePath": "23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
-      "extensionPath": "/script-replacements/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
+      "sourcePath": "PresenceStatus.js",
+      "extensionPath": "/script-replacements/PresenceStatus.js",
       "ruleId": 51028,
       "originalBytes": 94294
     },
@@ -244,15 +244,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
-      "sourcePath": "154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
-      "extensionPath": "/script-replacements/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js",
+      "sourcePath": "PresenceRegistration.js",
+      "extensionPath": "/script-replacements/PresenceRegistration.js",
       "ruleId": 51030,
       "originalBytes": 32230
     },
     {
       "originalUrl": "https://js.rbxcdn.com/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
-      "sourcePath": "0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
-      "extensionPath": "/script-replacements/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
+      "sourcePath": "EmailVerifyCodeModal.js",
+      "extensionPath": "/script-replacements/EmailVerifyCodeModal.js",
       "ruleId": 51031,
       "originalBytes": 180928
     },
@@ -279,8 +279,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
-      "sourcePath": "594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
-      "extensionPath": "/script-replacements/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
+      "sourcePath": "Challenge.js",
+      "extensionPath": "/script-replacements/Challenge.js",
       "ruleId": 51035,
       "originalBytes": 913424
     },
@@ -412,8 +412,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
-      "sourcePath": "3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
-      "extensionPath": "/script-replacements/3c0e10b998687ae2f5abea55c21f70a91c47c927a12542e98adfbd37f8011916-VerificationUpsell.js",
+      "sourcePath": "VerificationUpsell.js",
+      "extensionPath": "/script-replacements/VerificationUpsell.js",
       "ruleId": 51054,
       "originalBytes": 344564
     },
@@ -433,8 +433,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
-      "sourcePath": "80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
-      "extensionPath": "/script-replacements/80c97117fc3e67bff30d187ae113d9bbf91537a604ff889e5f645e2d7c8934b6-AccountSwitcher.js",
+      "sourcePath": "AccountSwitcher.js",
+      "extensionPath": "/script-replacements/AccountSwitcher.js",
       "ruleId": 51057,
       "originalBytes": 249781
     },
@@ -461,8 +461,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
-      "sourcePath": "ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
-      "extensionPath": "/script-replacements/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
+      "sourcePath": "SearchLandingPage.js",
+      "extensionPath": "/script-replacements/SearchLandingPage.js",
       "ruleId": 51061,
       "originalBytes": 352898
     },
@@ -510,8 +510,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
-      "sourcePath": "b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
-      "extensionPath": "/script-replacements/b387298d9ee2e706ec0c7d8c695c39e78802d0270bdc187cebfd6fb8180a3f23-Navigation.js",
+      "sourcePath": "Navigation.js",
+      "extensionPath": "/script-replacements/Navigation.js",
       "ruleId": 51068,
       "originalBytes": 1080096
     },
@@ -587,29 +587,29 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/77b9ab0a229bf0a145a162debadd094d663390f4936149a18ed8e2e67c5d5aa7-StyleGuide.js",
-      "sourcePath": "77b9ab0a229bf0a145a162debadd094d663390f4936149a18ed8e2e67c5d5aa7-StyleGuide.js",
-      "extensionPath": "/script-replacements/77b9ab0a229bf0a145a162debadd094d663390f4936149a18ed8e2e67c5d5aa7-StyleGuide.js",
+      "sourcePath": "StyleGuide.js",
+      "extensionPath": "/script-replacements/StyleGuide.js",
       "ruleId": 51079,
       "originalBytes": 13058
     },
     {
       "originalUrl": "https://js.rbxcdn.com/5edc9a517522b0b50dbfc5c8889d9e958248b994440e89030423b84c1089b472-Builder.js",
-      "sourcePath": "5edc9a517522b0b50dbfc5c8889d9e958248b994440e89030423b84c1089b472-Builder.js",
-      "extensionPath": "/script-replacements/5edc9a517522b0b50dbfc5c8889d9e958248b994440e89030423b84c1089b472-Builder.js",
+      "sourcePath": "Builder.js",
+      "extensionPath": "/script-replacements/Builder.js",
       "ruleId": 51080,
       "originalBytes": 1545
     },
     {
       "originalUrl": "https://js.rbxcdn.com/de2199ce57718c301fcb7b72cd57b144bc52f9a3bef37fe5ea5744f3310a5750-CookieBannerV3.js",
-      "sourcePath": "de2199ce57718c301fcb7b72cd57b144bc52f9a3bef37fe5ea5744f3310a5750-CookieBannerV3.js",
-      "extensionPath": "/script-replacements/de2199ce57718c301fcb7b72cd57b144bc52f9a3bef37fe5ea5744f3310a5750-CookieBannerV3.js",
+      "sourcePath": "CookieBannerV3.js",
+      "extensionPath": "/script-replacements/CookieBannerV3.js",
       "ruleId": 51081,
       "originalBytes": 14603
     },
     {
       "originalUrl": "https://js.rbxcdn.com/567e96bd1bc34bff2b0f28c6854eba5fbb173211887c724c0b89e5aff2a2c2d0-Footer.js",
-      "sourcePath": "567e96bd1bc34bff2b0f28c6854eba5fbb173211887c724c0b89e5aff2a2c2d0-Footer.js",
-      "extensionPath": "/script-replacements/567e96bd1bc34bff2b0f28c6854eba5fbb173211887c724c0b89e5aff2a2c2d0-Footer.js",
+      "sourcePath": "Footer.js",
+      "extensionPath": "/script-replacements/Footer.js",
       "ruleId": 51082,
       "originalBytes": 168817
     },
@@ -629,15 +629,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/83f631e96d65e1f0ed1c8c18c4731bcc2f6e2b5c70bda403b2db4c393ea4915d-Routing.js",
-      "sourcePath": "83f631e96d65e1f0ed1c8c18c4731bcc2f6e2b5c70bda403b2db4c393ea4915d-Routing.js",
-      "extensionPath": "/script-replacements/83f631e96d65e1f0ed1c8c18c4731bcc2f6e2b5c70bda403b2db4c393ea4915d-Routing.js",
+      "sourcePath": "Routing.js",
+      "extensionPath": "/script-replacements/Routing.js",
       "ruleId": 51085,
       "originalBytes": 11449
     },
     {
       "originalUrl": "https://js.rbxcdn.com/8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
-      "sourcePath": "8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
-      "extensionPath": "/script-replacements/8d1821258017dff72bf5972c431e813e5fbf64262663aa4835c220fd94f18348-SendrNotificationStream.js",
+      "sourcePath": "SendrNotificationStream.js",
+      "extensionPath": "/script-replacements/SendrNotificationStream.js",
       "ruleId": 51086,
       "originalBytes": 404906
     },
@@ -685,8 +685,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
-      "sourcePath": "197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
-      "extensionPath": "/script-replacements/197da285be3a38274b6d414ac0ab0160ed8312a04eb40dcbc63b4d151493b2ba-ItemPurchaseUpsell.js",
+      "sourcePath": "ItemPurchaseUpsell.js",
+      "extensionPath": "/script-replacements/ItemPurchaseUpsell.js",
       "ruleId": 51093,
       "originalBytes": 344268
     },
@@ -720,15 +720,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
-      "sourcePath": "9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
-      "extensionPath": "/script-replacements/9826005e4a836934750d72bef700012a7da11d975a6315ed7fa71b8aaed952a3-ItemDetailsHydrationService.js",
+      "sourcePath": "ItemDetailsHydrationService.js",
+      "extensionPath": "/script-replacements/ItemDetailsHydrationService.js",
       "ruleId": 51098,
       "originalBytes": 21179
     },
     {
       "originalUrl": "https://js.rbxcdn.com/b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
-      "sourcePath": "b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
-      "extensionPath": "/script-replacements/b6f5c73942270edc5c6ffe3634ca087a40cc311b63c8c36302175205b7ecd44c-ItemPurchase.js",
+      "sourcePath": "ItemPurchase.js",
+      "extensionPath": "/script-replacements/ItemPurchase.js",
       "ruleId": 51099,
       "originalBytes": 744067
     },
@@ -748,8 +748,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
-      "sourcePath": "bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
-      "extensionPath": "/script-replacements/bb0efdf3aad238a1dcd982ea90f53fb9b02f9ee2202c2d0a912aec8eeb0b17b5-ReactChat.js",
+      "sourcePath": "ReactChat.js",
+      "extensionPath": "/script-replacements/ReactChat.js",
       "ruleId": 51102,
       "originalBytes": 604089
     },
@@ -783,8 +783,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
-      "sourcePath": "2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
-      "extensionPath": "/script-replacements/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
+      "sourcePath": "IdVerification.js",
+      "extensionPath": "/script-replacements/IdVerification.js",
       "ruleId": 51107,
       "originalBytes": 180377
     },
@@ -797,8 +797,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
-      "sourcePath": "4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
-      "extensionPath": "/script-replacements/4e3e9c2f50f98960207aef1cc243c85914cda72e2c1f78ea66f35f61096e2c8a-AccessManagementUpsell.js",
+      "sourcePath": "AccessManagementUpsell.js",
+      "extensionPath": "/script-replacements/AccessManagementUpsell.js",
       "ruleId": 51109,
       "originalBytes": 4999
     },
@@ -811,8 +811,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
-      "sourcePath": "40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
-      "extensionPath": "/script-replacements/40b1be7d8f2a2e2de40ef3a183267acf4245c02bfc70b1ee3dee7091675365df-GameLaunch.js",
+      "sourcePath": "GameLaunch.js",
+      "extensionPath": "/script-replacements/GameLaunch.js",
       "ruleId": 51111,
       "originalBytes": 353878
     },
@@ -839,8 +839,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/8bca0349742a77e3c2fd01a073a3dec40050ce8300ca3a66257dcc3cdc168ee1-UserAgreementsChecker.js",
-      "sourcePath": "8bca0349742a77e3c2fd01a073a3dec40050ce8300ca3a66257dcc3cdc168ee1-UserAgreementsChecker.js",
-      "extensionPath": "/script-replacements/8bca0349742a77e3c2fd01a073a3dec40050ce8300ca3a66257dcc3cdc168ee1-UserAgreementsChecker.js",
+      "sourcePath": "UserAgreementsChecker.js",
+      "extensionPath": "/script-replacements/UserAgreementsChecker.js",
       "ruleId": 51115,
       "originalBytes": 8534
     },
@@ -853,8 +853,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
-      "sourcePath": "8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
-      "extensionPath": "/script-replacements/8367e90f97411de4b9535ddb6b5abca41a0f4e69bf1831b554865eaa3a2f5af7-AccessManagementUpsellV2.js",
+      "sourcePath": "AccessManagementUpsellV2.js",
+      "extensionPath": "/script-replacements/AccessManagementUpsellV2.js",
       "ruleId": 51117,
       "originalBytes": 509426
     },
@@ -888,8 +888,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
-      "sourcePath": "c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
-      "extensionPath": "/script-replacements/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
+      "sourcePath": "AccountSecurityPrompt.js",
+      "extensionPath": "/script-replacements/AccountSecurityPrompt.js",
       "ruleId": 51122,
       "originalBytes": 216560
     },
@@ -951,8 +951,8 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/da78b98bd02705666b05e71e32983253c727ff0af9368acb1d41ca1a97dde59c-HomePageUpsellCard.js",
-      "sourcePath": "da78b98bd02705666b05e71e32983253c727ff0af9368acb1d41ca1a97dde59c-HomePageUpsellCard.js",
-      "extensionPath": "/script-replacements/da78b98bd02705666b05e71e32983253c727ff0af9368acb1d41ca1a97dde59c-HomePageUpsellCard.js",
+      "sourcePath": "HomePageUpsellCard.js",
+      "extensionPath": "/script-replacements/HomePageUpsellCard.js",
       "ruleId": 51131,
       "originalBytes": 3495
     },
@@ -965,15 +965,15 @@
     },
     {
       "originalUrl": "https://js.rbxcdn.com/3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
-      "sourcePath": "3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
-      "extensionPath": "/script-replacements/3838f7af8ba339a88b4081ee9b83e5cc5749e886cfa72b2b25bad0451def46ca-PromptsOrchestrator.js",
+      "sourcePath": "PromptsOrchestrator.js",
+      "extensionPath": "/script-replacements/PromptsOrchestrator.js",
       "ruleId": 51133,
       "originalBytes": 1719106
     },
     {
       "originalUrl": "https://js.rbxcdn.com/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
-      "sourcePath": "7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
-      "extensionPath": "/script-replacements/7b548363d3e1bdfe9d6efa117762c43d52c40a75485beac466a59d9ebac283c0-PlacesList.js",
+      "sourcePath": "PlacesList.js",
+      "extensionPath": "/script-replacements/PlacesList.js",
       "ruleId": 51134,
       "originalBytes": 2161075
     },
