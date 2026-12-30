@@ -35,8 +35,7 @@
     },
     {
       "resources": [
-        "script-replacements/*.js",
-        "script-replacements-privacy/*.js"
+        "script-replacements/*.js"
       ],
       "matches": [
         "https://roblox.com/*",
