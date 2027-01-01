@@ -1,0 +1,5 @@
+;!function(){try { var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof global?global:"undefined"!=typeof window?window:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&((e._debugIds|| (e._debugIds={}))[n]="33491482-57c0-a713-14ef-5f694573895c")}catch(e){}}();
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,763277,461957,e=>{"use strict";let t=e=>{"loading"===document.readyState?document.addEventListener("DOMContentLoaded",e):e()};e.s(["default",0,t],461957);let o=null,i=0,n=!1,l=[],d=()=>{n=!0;let e=l;l=[],e.forEach(e=>{try{e()}catch(e){setTimeout(()=>{throw e})}})};"u">typeof document&&t(()=>{!n&&window.Roblox&&d()}),e.s(["getRealtimeConfigVersion",0,()=>i,"getRealtimeGlobals",0,()=>o??window.Roblox??{},"initRealtimeConfig",0,e=>{o=e,i+=1,e&&!n&&d()},"onRealtimeConfigured",0,e=>{n?e():l.push(e)}],763277)}]);
+
+//# debugId=33491482-57c0-a713-14ef-5f694573895c
+//# sourceMappingURL=https://internal-assets.rbxcdn.com/_next/static/chunks/12n69rl9norvn.js.map
