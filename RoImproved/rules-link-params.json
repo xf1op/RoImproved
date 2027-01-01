@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "gameSetTypeId",
+              "gameSetTargetId",
+              "homePageSessionInfo",
+              "discoverPageSessionInfo",
+              "sortFiltersSessionInfo",
+              "sessionInfo",
+              "sessionId",
+              "isAd",
+              "nativeAdData",
+              "adsPositionInSort",
+              "sortPos",
+              "sortSubId",
+              "numberOfLoadedTiles",
+              "positionInRow",
+              "rowOnPage",
+              "playContext",
+              "appliedFilters",
+              "referrerId",
+              "refPage",
+              "refPageId",
+              "utm_source",
+              "utm_medium",
+              "utm_campaign",
+              "utm_content",
+              "utm_term",
+              "gclid",
+              "fbclid",
+              "msclkid",
+              "ttclid"
+            ]
+          }
+        }
+      }
+    },
+    "condition": {
+      "urlFilter": "||www.roblox.com/games/",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

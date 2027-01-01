@@ -1,0 +1,37 @@
+[
+  {
+    "id": 51021,
+    "priority": 200,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements/Experimentation.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/35639994051921a3460fc6295c3c45138ea72a065cab1d4f846279ac36a0ff3a-Experimentation.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  },
+  {
+    "id": 65001,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/product-experimentation-platform/",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  }
+]

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoImproved</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div><h1>RoImproved</h1><p>LOCAL extension</p></div>
+    <span class="version" id="extensionVersion"></span>
+  </header>
+  <main>
+    
+    
+    <section class="group">
+      <h2>Animations</h2>
+      <label class="setting" for="removeShimmerEnabled"><span><strong>Remove animations</strong><small>Blocks the shimmer / loading animation on cards.</small></span><input type="checkbox" id="removeShimmerEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Page Cleanup</h2>
+      <label class="setting" for="cleanHomePage"><span><strong>Clean Home page</strong><small>Requests only Friends, Continue and Favorites, and blocks the Home upsell card.</small></span><input type="checkbox" id="cleanHomePage"></label>
+      <label class="setting" for="removePageFooter"><span><strong>Remove bottom section</strong><small>Uses patched Footer.js. Requires Replace Roblox scripts; off restores Roblox's footer.</small></span><input type="checkbox" id="removePageFooter"></label>
+    </section>
+    <section class="group">
+      <h2>Game Links</h2>
+      <label class="setting" for="removeLinkParameters"><span><strong>Remove tracking parameters</strong><small>Cleans Roblox links from tracking data.</small></span><input type="checkbox" id="removeLinkParameters"></label>
+    </section>
+    <section class="group">
+      <h2>Privacy</h2>
+      <label class="setting" for="privacyScriptReplacementsEnabled"><span><strong>Replace Roblox scripts</strong><small>Use local patched copies of 140 captured scripts. Unknown or updated scripts pass through normally.</small></span><input type="checkbox" id="privacyScriptReplacementsEnabled"></label>
+      <label class="setting" for="privacyCleanTelemetryEnabled"><span><strong>Clean tracking and device telemetry</strong><small>Blocks analytics, error reporting, heartbeats and ID verification (Persona), and strips device data from Home and Charts requests.</small></span><input type="checkbox" id="privacyCleanTelemetryEnabled"></label>
+      <label class="setting" for="blockBotCheckEnabled"><span><strong>Block PerimeterX bot check</strong><small>Third-party device fingerprinting. Turn off if login or purchases fail.</small></span><input type="checkbox" id="blockBotCheckEnabled"></label>
+      <label class="setting" for="removeExperimentsEnabled"><span><strong>Remove experiments</strong><small>Blocks Roblox A/B experiment requests.</small></span><input type="checkbox" id="removeExperimentsEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Search</h2>
+      <label class="setting" for="deletedUserSearchEnabled"><span><strong>User search</strong><small>Finds active and banned accounts in the searchbar and friendslist.</small></span><input type="checkbox" id="deletedUserSearchEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Sidebar</h2>
+      <label class="setting" for="sidebarEnabled"><span><strong>Minimize sidebar</strong><small>Shows icons only.</small></span><input type="checkbox" id="sidebarEnabled"></label>
+      <label class="setting" for="sidebarButtonsEnabled"><span><strong>Enable button modification</strong><small>Choose which buttons appear.</small></span><input type="checkbox" id="sidebarButtonsEnabled"></label>
+      <details id="sidebarButtonOptions">
+        <summary>Choose which buttons are visible</summary>
+        <fieldset id="sidebarButtonList" class="option-list">
+          <label class="setting compact-setting" for="sidebarButtonHome"><span>Home</span><input type="checkbox" id="sidebarButtonHome"></label>
+          <label class="setting compact-setting" for="sidebarButtonProfile"><span>Profile</span><input type="checkbox" id="sidebarButtonProfile"></label>
+          <label class="setting compact-setting" for="sidebarButtonRobloxPlus"><span>Roblox Plus</span><input type="checkbox" id="sidebarButtonRobloxPlus"></label>
+          <label class="setting compact-setting" for="sidebarButtonMessages"><span>Messages</span><input type="checkbox" id="sidebarButtonMessages"></label>
+          <label class="setting compact-setting" for="sidebarButtonFriends"><span>Friends</span><input type="checkbox" id="sidebarButtonFriends"></label>
+          <label class="setting compact-setting" for="sidebarButtonAvatar"><span>Avatar</span><input type="checkbox" id="sidebarButtonAvatar"></label>
+          <label class="setting compact-setting" for="sidebarButtonInventory"><span>Inventory</span><input type="checkbox" id="sidebarButtonInventory"></label>
+          <label class="setting compact-setting" for="sidebarButtonTrade"><span>Trade</span><input type="checkbox" id="sidebarButtonTrade"></label>
+          <label class="setting compact-setting" for="sidebarButtonCommunities"><span>Communities</span><input type="checkbox" id="sidebarButtonCommunities"></label>
+          <label class="setting compact-setting" for="sidebarButtonNewsroom"><span>Newsroom</span><input type="checkbox" id="sidebarButtonNewsroom"></label>
+          <label class="setting compact-setting" for="sidebarButtonOfficialStore"><span>Official Store</span><input type="checkbox" id="sidebarButtonOfficialStore"></label>
+          <label class="setting compact-setting" for="sidebarButtonGiftCards"><span>Buy Gift Cards</span><input type="checkbox" id="sidebarButtonGiftCards"></label>
+        </fieldset>
+      </details>
+    </section>
+    <section class="group">
+      <h2>Game Cards</h2>
+      <label class="setting" for="gameQuickJoinEnabled"><span><strong>Quick Join</strong><small>Shows quick join button on home games.</small></span><input type="checkbox" id="gameQuickJoinEnabled"></label>
+      <label class="setting" for="gameServerListsEnabled"><span><strong>Public &amp; private server lists</strong><small>Shows the server list buttons on home games.</small></span><input type="checkbox" id="gameServerListsEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Account Controls</h2>
+      <label class="setting" for="privacyControlsEnabled"><span><strong>Inventory and presence controls</strong><small>Shows the inventory and presence settings in top bar.</small></span><input type="checkbox" id="privacyControlsEnabled"></label>
+      <label class="setting" for="voiceChatStatusEnabled"><span><strong>Voice chat status</strong><small>Shows the voice chat status in top bar.</small></span><input type="checkbox" id="voiceChatStatusEnabled"></label>
+      <label class="setting" for="chatSettingsEnabled"><span><strong>Chat settings</strong><small>Shows an icon to set game, party and direct chat settings.</small></span><input type="checkbox" id="chatSettingsEnabled"></label>
+      <label class="setting" for="adsPreferencesEnabled"><span><strong>Ad preferences</strong><small>Shows an icon to turn personalized ads and data selling on or off.</small></span><input type="checkbox" id="adsPreferencesEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Banned Profile Thumbnails</h2>
+      <details class="key-config" id="thumbnailKeyOptions">
+        <summary>Configure generated thumbnails</summary>
+        <p>Regular accounts use Roblox's public headshot service. For banned or deleted accounts that return blocked thumbnails, Open Cloud generation needs a key. In Creator Dashboard, create a key with the <strong>Thumbnails</strong> API and enable <strong>Generate User Thumbnail</strong> and <strong>Get User Thumbnail Generation Operation</strong>. The key is sent only to apis.roblox.com. Without a key, RoImproved still tries public headshot/bust thumbnails and an avatar-render fallback where Roblox permits it. A removed account may not have an accessible avatar definition. Never share the key or put it in scripts or public repositories.</p>
+        <label class="key-label" for="openCloudThumbnailApiKey">Open Cloud API key</label>
+        <input id="openCloudThumbnailApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Open Cloud API key">
+        <label class="key-remember"><input id="rememberThumbnailApiKey" type="checkbox">Remember this key on this device</label>
+        <div class="key-actions">
+          <button id="saveThumbnailApiKey" type="button">Save API key</button>
+          <button id="clearThumbnailApiKey" type="button">Clear</button>
+          <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noreferrer" class="text-button">Creator Dashboard</a>
+        </div>
+        <label class="key-label" for="thumbnailTestUserId">Banned user ID to test</label>
+        <input id="thumbnailTestUserId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Banned user ID to test (numbers only)">
+        <div class="key-actions">
+          <button id="testThumbnailApiKey" type="button">Test Open Cloud key</button>
+        </div>
+        <div class="key-preview" id="thumbnailTestPreview" hidden><img id="thumbnailTestImage" alt="Generated user thumbnail"><span id="thumbnailTestLabel"></span></div>
+        <div id="thumbnailKeyStatus" class="key-status" aria-live="polite">No API key configured. Public headshots remain enabled; Open Cloud fallback is disabled.</div>
+      </details>
+    </section>
+    <section class="group">
+      <h2>Profile</h2>
+      <label class="setting" for="mutualFriendsEnabled"><span><strong>Mutual friends tab</strong><small>Adds a Mutual tab to user friends pages.</small></span><input type="checkbox" id="mutualFriendsEnabled"></label>
+      <label class="setting" for="profileOutfitsEnabled"><span><strong>Outfits button</strong><small>Adds a button in profiles to view outfits.</small></span><input type="checkbox" id="profileOutfitsEnabled"></label>
+      <label class="setting" for="badgeSortingEnabled"><span><strong>Fix badge sorting</strong><small>Sorts badges in the most recent order.</small></span><input type="checkbox" id="badgeSortingEnabled"></label>
+      <label class="setting" for="favoritePlacesEnabled"><span><strong>Fix favorite games sorting</strong><small>Sorts favorite games from the most recent order.</small></span><input type="checkbox" id="favoritePlacesEnabled"></label>
+      <label class="setting" for="betterServerListEnabled"><span><strong>Better server list</strong><small>Game pages: 100 servers per page, ping, join and share.</small></span><input type="checkbox" id="betterServerListEnabled"></label>
+      <label class="setting" for="catalogDependenciesEnabled"><span><strong>Item dependencies</strong><small>Catalog pages: show an item's meshes and textures.</small></span><input type="checkbox" id="catalogDependenciesEnabled"></label>
+      <label class="setting" for="quickSaleToggleEnabled"><span><strong>Quick sale toggle</strong><small>Creator Hub: put items on or off sale from the list.</small></span><input type="checkbox" id="quickSaleToggleEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Pending Robux</h2>
+      <label class="setting" for="pendingRobuxEnabled"><span><strong>Pending Robux display</strong><small>Shows personal and selected group pending Robux.</small></span><input type="checkbox" id="pendingRobuxEnabled"></label>
+      <p class="hint">Group access needs Spend group funds permission.</p>
+      <div id="pendingRobuxGroupList"></div>
+      <button id="addPendingRobuxGroup" type="button" class="text-button">＋ Add group ID</button>
+    </section>
+    <section class="group">
+      <h2>Transactions</h2>
+      <label class="setting" for="transactionCounterEnabled"><span><strong>Transaction scanner</strong><small>Adds a button to scan spent or earned robux.</small></span><input type="checkbox" id="transactionCounterEnabled"></label>
+    </section>
+    <section class="group">
+      <h2>Avatar Editor</h2>
+      <label class="setting" for="accessoryLimitEnabled"><span><strong>Accessory limit</strong><small>Increase limit of worn accessories to 10.</small></span><input type="checkbox" id="accessoryLimitEnabled"></label>
+      <label class="setting" for="avatarDeferredApplyEnabled"><span><strong>Avatar preview &amp; apply button</strong><small>Adds apply/reset button and preview without changing avatar immediately.</small></span><input type="checkbox" id="avatarDeferredApplyEnabled"></label>
+      <label class="setting" for="avatarAccessoryAdjustmentEnabled"><span><strong>Accessory adjustment</strong><small>Allows you to adjust accessories in browser.</small></span><input type="checkbox" id="avatarAccessoryAdjustmentEnabled"></label>
+    </section>
+  </main>
+  <footer>
+    <span id="saveStatus" aria-live="polite">Settings are saved locally.</span>
+    <button id="resetSettings" type="button" class="text-button">Reset settings</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

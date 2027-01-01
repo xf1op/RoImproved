@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "priority": 200,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||apis.roblox.com/upsellCard/",
+      "initiatorDomains": [
+        "roblox.com"
+      ]
+    }
+  }
+]

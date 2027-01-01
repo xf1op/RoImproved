@@ -1,0 +1,102 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "111",
+  "name": "RoImproved",
+  "short_name": "RoImproved",
+  "version": "1.8.1",
+  "description": "A lightweight extension that improves browser experience.",
+  "permissions": [
+    "storage",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://roblox.com/*",
+    "https://www.roblox.com/*",
+    "https://create.roblox.com/*",
+    "https://apis.roblox.com/*",
+    "https://assetdelivery.roblox.com/*",
+    "https://avatar.roblox.com/*",
+    "https://badges.roblox.com/*",
+    "https://catalog.roblox.com/*",
+    "https://economy.roblox.com/*",
+    "https://friends.roblox.com/*",
+    "https://games.roblox.com/*",
+    "https://groups.roblox.com/*",
+    "https://inventory.roblox.com/*",
+    "https://itemconfiguration.roblox.com/*",
+    "https://presence.roblox.com/*",
+    "https://thumbnails.roblox.com/*",
+    "https://users.roblox.com/*",
+    "https://voice.roblox.com/*",
+    "https://rbxcdn.com/*",
+    "https://*.rbxcdn.com/*",
+    "https://robloxusercontent.com/*",
+    "https://*.robloxusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "deleted-user-profile.html",
+        "deleted-user-profile.js",
+        "deleted-user-profile-renderer.js",
+        "deleted-user-profile-renderer.css"
+      ],
+      "matches": [
+        "https://www.roblox.com/*"
+      ]
+    },
+    {
+      "resources": [
+        "script-replacements/*.js"
+      ],
+      "matches": [
+        "https://roblox.com/*",
+        "https://*.roblox.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self'; img-src 'self' data: blob: https://rbxcdn.com https://*.rbxcdn.com https://robloxusercontent.com https://*.robloxusercontent.com https://*.roblox.com https://thumbnailsresizer.roblox.com;"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "roblox-script-replacements",
+        "enabled": true,
+        "path": "script-replacement-rules.json"
+      },
+      {
+        "id": "roimpr-privacy",
+        "enabled": true,
+        "path": "rules-privacy.json"
+      },
+      {
+        "id": "roimpr-botcheck",
+        "enabled": true,
+        "path": "rules-botcheck.json"
+      },
+      {
+        "id": "roimpr-experiments",
+        "enabled": true,
+        "path": "rules-experiments.json"
+      },
+      {
+        "id": "roimpr-home-promo",
+        "enabled": false,
+        "path": "rules-home-promo.json"
+      },
+      {
+        "id": "roimpr-link-params",
+        "enabled": false,
+        "path": "rules-link-params.json"
+      }
+    ]
+  }
+}

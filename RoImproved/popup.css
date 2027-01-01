@@ -1,0 +1,48 @@
+    :root{color-scheme:dark;font:13px system-ui,sans-serif;color:#fff;background:#000}
+    *{box-sizing:border-box}
+    body{width:320px;max-height:600px;margin:0;overflow:auto;background:#000}
+    header,footer{padding:9px 11px}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242424}
+    h1{margin:0;font-size:17px;font-weight:650}
+    header p,.version,small,.hint{color:#aaa}
+    header p{margin:2px 0 0;font-size:11px}
+    .version{font-size:11px}
+    main{padding:0 11px}
+    .group{padding:8px 0;border-bottom:1px solid #242424}
+    h2{margin:0 0 4px;font-size:13px;font-weight:650}
+    .setting{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:4px 0;cursor:pointer}
+    .setting span{display:block;min-width:0}
+    .setting strong{font-size:13px;font-weight:550}
+    .setting small,.hint{display:block;margin-top:2px;font-size:11px;line-height:1.35}
+    input[type=checkbox]{flex:0 0 auto;width:14px;height:14px;margin:0;accent-color:#fff}
+    details{margin-top:5px}
+    summary{color:#fff;cursor:pointer}
+    fieldset{min-width:0;margin:5px 0 0;padding:0;border:0}
+    #sidebarButtonList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+    .compact-setting{min-height:23px}
+    .compact-setting span{font-size:12px}
+    #sidebarButtonList:disabled{opacity:.5}
+    button,a{font:inherit;color:#fff}
+    button{padding:4px 7px;border:1px solid #444;background:#111;cursor:pointer}
+    .text-button{padding:2px 0;border:0;background:none;color:#fff;font-size:11px;text-decoration:underline}
+    input[type=text],input[type=password]{width:100%;height:28px;padding:4px 6px;border:1px solid #444;background:#111;color:#fff;font:12px system-ui}
+    .key-config p{margin:5px 0;color:#aaa;font-size:11px;line-height:1.4}
+    .key-remember{display:flex;align-items:center;gap:6px;margin-top:7px;color:#aaa;font-size:11px}
+    .key-remember input{width:13px;height:13px;margin:0}
+    .key-actions{display:flex;align-items:center;gap:7px;margin-top:6px}
+    .key-actions button{font-size:11px}
+    .key-status{margin-top:5px;color:#aaa;font-size:11px}
+    .key-preview{display:flex;align-items:center;gap:8px;margin-top:6px}
+    .key-preview[hidden]{display:none}
+    .key-preview img{width:48px;height:48px;object-fit:cover;background:#222}
+    .key-preview span{color:#aaa;font-size:11px}
+    #pendingRobuxGroupList{display:grid;gap:4px;margin:5px 0}
+    .pending-robux-group-row{display:flex;gap:5px}
+    .pending-robux-group-row input{min-width:0;flex:1}
+    .pending-robux-group-row button{width:28px;height:28px;padding:0;font-size:16px}
+    footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aaa;font-size:11px}
+    #saveStatus{max-width:225px}
+    input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:2px}
+
+.key-label{display:block;margin-top:8px;color:#ddd;font-size:11px}
+.key-status[data-saved="true"]{color:#9fbea4}
