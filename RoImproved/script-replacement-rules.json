@@ -990,6 +990,28 @@
     }
   },
   {
+    "id": 46,
+    "priority": 100,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements/0kn3e.i-tjll2.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||www-assets.roblox.com/_next/static/chunks/0kn3e.i-tjll2.js^",
+      "requestDomains": [
+        "www-assets.roblox.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
     "id": 47,
     "priority": 100,
     "action": {
@@ -1264,6 +1286,28 @@
     },
     "condition": {
       "urlFilter": "||www-assets.roblox.com/_next/static/chunks/0rqkd_38g12jf.js^",
+      "requestDomains": [
+        "www-assets.roblox.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 60,
+    "priority": 100,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements/0rvb_8qhy9tte.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||www-assets.roblox.com/_next/static/chunks/0rvb_8qhy9tte.js^",
       "requestDomains": [
         "www-assets.roblox.com"
       ],
@@ -1728,6 +1772,28 @@
       "urlFilter": "||www-assets.roblox.com/_next/static/chunks/147pltkyueatn.js^",
       "requestDomains": [
         "www-assets.roblox.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 82,
+    "priority": 100,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/154cc34183b2485ddd64527271c4650de59b7ab8699f44a33635f918212771fe-PresenceRegistration.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
       ],
       "initiatorDomains": [
         "roblox.com"
@@ -4038,6 +4104,28 @@
       "urlFilter": "||www.roblox.com/js/utilities/bundleVerifier.js^",
       "requestDomains": [
         "www.roblox.com"
+      ],
+      "initiatorDomains": [
+        "roblox.com"
+      ],
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 188,
+    "priority": 100,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/script-replacements/c11860ae9325b054f1f95b3a6af8ff3d98ea2c168c9dc7301eec778d456c1b9e-CoreUtilities.js"
+      }
+    },
+    "condition": {
+      "urlFilter": "||js.rbxcdn.com/*-CoreUtilities.js^",
+      "requestDomains": [
+        "js.rbxcdn.com"
       ],
       "initiatorDomains": [
         "roblox.com"
