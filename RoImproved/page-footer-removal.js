@@ -4,7 +4,7 @@
   let style = null;
 
   function apply(settings) {
-    const enabled = settings.removePageFooter !== false;
+    const enabled = settings.removePageFooter === true;
     if (!enabled) {
       style?.remove();
       style = null;

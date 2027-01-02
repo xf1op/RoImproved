@@ -155,6 +155,10 @@ function buildContentScriptRegistrations(settings) {
   const privacy = settings.privacyCleanTelemetryEnabled === true;
   if (settings.cleanHomePage) registrations.push(early('roimpr-flag-clean-home', 'flag-clean-home.js'));
   if (settings.removePageFooter) registrations.push(early('roimpr-flag-remove-footer', 'flag-remove-footer.js'));
+  if (settings.removePageFooter) registrations.push({
+    id: 'roimpr-page-footer-removal', matches: ROBLOX_ALL_PAGES, js: ['page-footer-removal.js'],
+    runAt: 'document_start', world: 'ISOLATED', persistAcrossSessions: true
+  });
   if (privacy) registrations.push(early('roimpr-flag-private', 'flag-private.js'));
   if (privacy || settings.cleanHomePage) {
     registrations.push(early('roimpr-privacy-network-cleaner', 'privacy-network-cleaner-main.js'));
